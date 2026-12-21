@@ -7,7 +7,7 @@ require('./comun')(async (p, errs) => {const r=await p.evaluate(async pick=>{
  Camp.start(1);const talk=()=>{let n=0;while(Game.mode==='talk'&&n++<400){if(Talk.asking)Talk.pick(Math.min(pick===9?Talk.asking.length-1:pick,Talk.asking.length-1));else Talk.tap();}if(n>=400)log.push('BUCLE dialogo '+Talk.who+Camp.room.id);if(Game.mode==='menu')Menus.close();if(Game.mode==='menu')Menus.close();};
  const step=n=>{for(let i=0;i<n;i++){if(Game.mode==='talk'||Game.mode==='menu')talk();if(Game.mode==='play')Game.step(1/120);if(Game.mode==='fin')break;}};
  talk();Game.god=true;let kills=0;const pases=[];
- const slay=max=>{for(let k=0;k<max;k++){step(30);for(const e of [...Game.enemies])if(!e.dead&&!e.under&&!e.asleep&&!(e.rising>0)&&e.kind!=='dummy'){e.solid=true;if(e.kind==='custodio'||e.kind==='cuervo'||e.kind==='horror')e.damage(e.maxHp/14,{dir:-e.dir,fine:true,eye:true,blast:true});else e.damage(400,{dir:e.dir,blast:true});kills++;}if(!Game.fighting&&!Game.enemies.some(e=>e.kind!=='dummy'))break;}};
+ const slay=max=>{for(let k=0;k<max;k++){step(30);for(const e of [...Game.enemies])if(!e.dead&&!e.under&&!e.asleep&&!(e.rising>0)&&e.kind!=='dummy'){e.solid=true;if(KINDS[e.kind].boss)e.damage(e.maxHp/14,{dir:-e.dir,fine:true,eye:true,blast:true});else e.damage(400,{dir:e.dir,blast:true});kills++;}if(!Game.fighting&&!Game.enemies.some(e=>e.kind!=='dummy'))break;}};
  const F=()=>Object.keys(Camp.S.flags).length+Camp.S.docs.length;let was=-1,pass=0,last=null;
  while(F()!==was&&pass<14){was=F();if(pass)pases.push({bajas:kills,plata:Camp.S.silver,almas:Camp.S.souls});pass++;
   for(const id in ROOMS){if(Game.mode==='fin')Finale.end();const R=ROOMS[id];Camp.trans=null;Game.fighting=false;Camp.load(id,{x:80,y:200});talk();Game.setMode('play');

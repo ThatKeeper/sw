@@ -5,7 +5,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Capa | Archivos | Qué hace |
 |---|---|---|
 | Datos | `js/data/*`, `js/config.js` | Salas, biomas, textos, gente, misiones, mejoras, ajustes |
-| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `bosses`, `game` | Simulación a 1/120 s, sin dibujar |
+| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `foes-confines`, `bosses`, `boss-ventura`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
 | Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados |
@@ -22,6 +22,11 @@ Cada sala ocupa celdas de 32×18 casillas en un mapa común; las conexiones sale
 - `ops`: geometría. Con rectángulo `c0 r0 c1 r1`: `R` roca, `A` aire, `X` cajas, `K` pared agrietada, `O` lodo, `W` tablones, `Z` sello. Con tramo `c0 r c1`: `P` plataforma, `E` plataforma espectral, `S` pinchos. Además `H c r` gancho del lazo, `B c r` barril, `G bandera c0 r0 c1 r1` compuerta, `V c ancho techo suelo periodo fase` prensa, `N` gas.
 - `obj`: `tipo id columna fila argumentos` (`rest`, `chest`, `item`, `doc`, `npc`, `door`, `lever`, `lock`, `spot`, `sign`). `foes`: `tipo columna fila [élite]`.
 - `amb`: emboscada con oleadas. `boss`: jefe. `town`: asentamiento.
+
+- Una compuerta también acepta un recuento: `G #t_comp>=3 …` se abre con la tercera palanca.
+
+## Los Confines y las Bóvedas
+`salas-confines.js` añade 43 salas a las tres regiones. Sus textos, gente y encargos están en `confines.js` y `bovedas.js`, que se cargan los últimos y solo amplían las tablas. `Camp.check` abre a las partidas anteriores las cerraduras nuevas que ya habían dejado atrás.
 
 ## Añadir contenido
 - **Sala:** un objeto en `js/data/salas-*.js`. **Región:** además, una clave en `ZONES` y sus biomas.

@@ -30,7 +30,8 @@ class Player {
     if (I.take('KeyS', 'ArrowDown') && this.onPlat) { this.drop = 0.16; this.y += 1; }
 
     // Dash en ocho direcciones
-    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen);
+    if (this.embargo && (this.embargo.t -= dt) <= 0) this.embargo = null;
+    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * (Game.camp && Camp.up('galope') ? 1.5 : 1));
     if (I.take('ShiftLeft', 'ShiftRight') && this.dashes >= 1 && this.dashT <= 0) {
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;
@@ -88,6 +89,7 @@ class Player {
     if (I.take('Mouse2', 'KeyQ')) g.insert();
     if (I.take('KeyF', 'Mouse1')) this.whip();
     if (Eye.on || this.swap > 0) { if (I.take('Mouse0')) Eye.on && !Eye.firing && Eye.mark(m); }
+    else if (this.embargo && this.embargo.k === g.kind) { if (I.take('Mouse0')) { Sfx.play('nope'); UI.say('Arma embargada: cambia a otra'); } }
     else if (I.take('Mouse0')) g.trigger();
     else if (Game.skills.fan && I.held('Mouse0') && g.fan && g.state === 'closed') g.trigger(true);
     if (!I.held('Mouse0')) g.fan = false;
@@ -196,7 +198,7 @@ class Player {
   hurt(n, fromX) {
     if (this.inv > 0 || this.dead || Game.god) return false;
     if (Game.camp) { if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (Camp.S.easy) n = Math.ceil(n * 0.6); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
-    this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv; this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
+    this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
     VFX.playerHurt(this, this.x < fromX ? -1 : 1);

@@ -26,7 +26,7 @@ defRooms([
   { id: 'cementerio', zone: 'polvo', biome: 'polvo', x: 15, y: 0, w: 3, h: 1, ex: 'L0 R0 D1', name: 'Cementerio de la Frontera',
     ops: 'R 20 13 28 14;P 34 10 41;P 52 11 58;R 62 12 73 14;P 64 8 70;P 74 5 79;G f_cardenal 90 0 91 14;B 60 15',
     foes: 'raider 25 13;gunner 37 10;raider 55 15;raider 68 12;damned 80 15', obj: 'chest c_cementerio 77 5 ojo;doc d_cementerio 24 13;sign s_cardenal 86 15;spot q_confesion1 67 12;chest c_cem2 67 8 plata:45', d: 'grave 12 15;grave 16 15;cross 22 13;grave 26 13;tree 31 15;grave 36 15;cross 40 15;mausoleum 43 15;grave 57 15;grave 64 12;cross 71 12;tree 76 15;arch 88 15;fence 8 15;fence 54 15' },
-  { id: 'arroyo', zone: 'polvo', biome: 'cueva', x: 4, y: 3, w: 2, h: 1, ex: 'U1', name: 'Cauce Enterrado',
+  { id: 'arroyo', zone: 'polvo', biome: 'cueva', x: 4, y: 3, w: 2, h: 1, ex: 'U1 L0 R0', name: 'Cauce Enterrado',
     ops: 'P 45 5 50;P 51 9 56;P 38 11 43;R 16 12 24 14;S 30 14 35;P 31 10 34;P 26 9 29;K 9 2 9 14;X 20 11', foes: 'raider 22 12;miner 40 15;digger 56 15',
     obj: 'chest c_arroyo 4 15 petaca;spot b_dibujo1 60 15;doc d_arroyo 18 12', d: 'bones 40 15;skeleton 58 15;root 24 2;root 52 2;coffin 13 15;lamp 47 12;lamp 14 8' },
   { id: 'raices', zone: 'polvo', biome: 'cueva', x: 4, y: 2, w: 2, h: 1, ex: 'U1 R0 D1', name: 'Las Raíces',
@@ -50,5 +50,5 @@ defRooms([
   { id: 'patibulo', zone: 'polvo', biome: 'polvo', x: 14, y: 1, w: 2, h: 1, ex: 'L0 R0', name: 'El Patíbulo',
     ops: 'P 14 11 20;P 43 11 49;P 28 9 35', foes: '', boss: { id: 'cuervo', c: 46, r: 15, from: 16, to: 52 }, obj: 'item h_salto 32 15 cuervo', d: 'gallows 31 15;gallows 12 15;gallows 52 15;cross 22 15;cross 40 15;tree 57 15;banner 6 15' },
   { id: 'boca', zone: 'polvo', biome: 'cueva', x: 16, y: 1, w: 2, h: 1, ex: 'L0 U0 D1', name: 'Boca de la Mina',
-    ops: 'P 7 11 12;P 19 8 23;P 13 5 18;G f_boca 38 2 39 14;P 52 11 56', foes: 'miner 28 15;miner 56 15', obj: 'lock f_boca 35 15 k_mina;rest r_boca 26 15;doc d_boca 31 15;chest c_boca 54 11 almas:14', d: 'arch 38 15;beam 10 15;beam 24 15;beam 50 15;cart 58 15;rail 40 15;rail 54 15;lamp 30 8;lamp 44 8;crystal 60 15' },
+    ops: 'P 7 11 12;P 19 8 23;P 13 5 18;G f_boca 38 2 39 14;P 52 11 56', foes: 'miner 28 15;miner 56 15', obj: 'lock f_boca 35 15 k_mina&f_presa;rest r_boca 26 15;doc d_boca 31 15;chest c_boca 54 11 almas:14', d: 'arch 38 15;beam 10 15;beam 24 15;beam 50 15;cart 58 15;rail 40 15;rail 54 15;lamp 30 8;lamp 44 8;crystal 60 15' },
 ]);

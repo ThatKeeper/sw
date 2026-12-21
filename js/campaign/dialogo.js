@@ -50,7 +50,7 @@ const Folk = {
   face(id) {
     if (id === 'me') return { c: Sprites.get('hidle0,0', 1, g => Hero.draw(g, { a: 'idle', f: 0, sway: 0 })), x: 80, y: 62 };
     if (id === 'cuervo') return { c: Sprites.get('cuervoidle0,0', 1, g => Beasts.cuervo(g, 'idle', 0, 0)), x: 78, y: 58 };
-    if (KINDS[id]) { const [k, fn, o] = Beasts.frame({ kind: id, x: 0, vx: 0, ground: true, st: 'move', stun: 0, anim: 0, t: 0, dir: 1 }, 0), c = Sprites.get(k, 1, fn, o); return { c, x: c.ox - 24, y: c.oy - (id === 'custodio' ? 156 : 110) }; }
+    if (KINDS[id]) { const [k, fn, o] = Beasts.frame({ kind: id, x: 0, vx: 0, ground: true, st: 'move', stun: 0, anim: 0, t: 0, dir: 1 }, 0), c = Sprites.get(k, 1, fn, o); return { c, x: c.ox - 24, y: c.oy - ({ custodio: 156, ventura: 142 }[id] || 110) }; }
     const n = NPC[id]; if (!n || id === 'sign') return null; const y = n.look.dog ? 104 : n.look.child ? 88 : 70; return { c: this.sprite(id, 0, 1), x: 78, y };
   },
   sprite(id, f, dir) { const k = NPC[id].look; return Sprites.get('n' + id + f, dir, g => Gente.draw(g, k, f)); },

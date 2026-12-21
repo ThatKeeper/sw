@@ -57,7 +57,7 @@ class Enemy {
     const big = !!K.heavy;
     Game.freeze(big ? 0.12 : 0.035); Game.shake(big ? 8 : 3); Game.kills++;
     Game.style('kill-' + (o.melee ? 'melee' : o.blast ? 'blast' : o.fine ? 'fine' : 'shot'), big ? 50 : 18);
-    const n = KINDS[this.kind].souls + (o.melee ? 1 : 0);
+    const n = KINDS[this.kind].souls + (o.melee ? 1 : 0) + (Game.camp && o.fine && !o.melee && Camp.up('hambriento') ? 2 : 0); if (Game.camp && (o.melee || o.exec) && Camp.up('sangria')) Game.player.heal(8);
     for (let i = 0; i < n; i++) Game.souls.push({ x: this.x, y: this.y - this.h / 2, vx: rnd(-90, 90), vy: rnd(-150, -40), t: 7 });
     Eye.gain('kill'); if (Game.camp) Camp.killed(this, o);
   }

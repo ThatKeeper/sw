@@ -36,6 +36,9 @@ Las de navegador necesitan Playwright con Chromium:
 node tests/navegador/sistemas.js
 ```
 ```bash
+node tests/navegador/confines.js
+```
+```bash
 node tests/navegador/recorrido.js 0
 ```
 ```bash
