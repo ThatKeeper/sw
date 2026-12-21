@@ -1,0 +1,9 @@
+# Estado local de Claude Code / Game Studios
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/worktrees/
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
