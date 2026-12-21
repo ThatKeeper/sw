@@ -30,7 +30,7 @@ class Player {
       this.dashes--; this.dashT = P.dashTime; this.inv = Math.max(this.inv, P.dashInv);
       this.vx = dx / n * P.dashSpeed; this.vy = dy / n * P.dashSpeed * 0.85;
       if (dy > 0) this.drop = P.dashTime;
-      Sfx.play('dash'); FX.burst(this.x, this.y - 8, 9, ['#d9b98a', '#a07a50'], 90, 0.35);
+      Sfx.play('dash'); VFX.dash(this);
       if (this.gun.state !== 'closed') Game.style('dash', 4);
     }
 
@@ -48,7 +48,8 @@ class Player {
     if (this.jumpBuf > 0) {
       const base = this.ground || this.coyote > 0;
       if (base || this.airJumps > 0) {
-        if (!base) { this.airJumps--; this.spin = 1; FX.burst(this.x, this.y, 10, ['#efe0bd', '#c9a56b'], 90, 0.35); }
+        if (!base) { this.airJumps--; this.spin = 1; }
+        VFX.jump(this, !base);
         if (this.dashT > 0) { this.dashT = 0; this.vx = clamp(this.vx, -310, 310); }
         this.vy = -P.jump * (base ? 1 : 0.94); this.ground = false; this.coyote = 0; this.jumpBuf = 0; this.cut = true;
         Sfx.play(base ? 'jump' : 'jump2');
@@ -61,7 +62,7 @@ class Player {
     World.move(this, dt);
     if (this.ground) {
       this.coyote = P.coyote; this.airJumps = Game.skills.jump ? 1 : 0;
-      if (!was && this.fallV > 180) { Sfx.play('land'); FX.burst(this.x, this.y, 6, ['#c9a56b', '#8f6a42'], 60, 0.3); }
+      if (!was && this.fallV > 180) { Sfx.play('land'); VFX.land(this); Render.v.land = 0.09; }
       this.run += this.vx * dt * 0.085;
       if (Math.abs(this.vx) > 120 && Math.random() < dt * 14) FX.add(this.x, this.y - 1, -this.vx * 0.15, rnd(-30, -5), 0.35, '#b08a58', 2, 60);
     }
@@ -103,17 +104,17 @@ class Player {
       case 'shot': Game.shoot(this, d); break;
       case 'latch': case 'swing': case 'open': case 'dry': Sfx.play(ev); break;
       case 'close': Sfx.play('swing'); break;
-      case 'closed': case 'slam': Sfx.play('closed'); FX.burst(hx, hy, 4, ['#fff2c8', '#d0d4d8'], 70, 0.15, 1); break;
+      case 'closed': case 'slam': Sfx.play('closed'); break;
       case 'eject':
         Sfx.play('eject'); this.handT = 0.12;
         for (let i = 0; i < d; i++) FX.add(hx, hy + 2, -this.face * rnd(10, 90) + this.vx * 0.4, rnd(-150, -40), 5, '#d9a441', 2, 700, 0.45, true);
         if (d) Game.hotBrass(this, d);
         break;
-      case 'insert': Sfx.play(d.fine ? 'insertFine' : 'insert', d.chain); this.handT = 0.12; if (d.fine) FX.burst(hx, hy, 5, ['#ffe27a', '#fff6d0'], 60, 0.25, 1, 0); break;
+      case 'insert': Sfx.play(d.fine ? 'insertFine' : 'insert', d.chain); this.handT = 0.12; break;
       case 'fumble': Sfx.play('fumble'); FX.add(hx, hy, rnd(-30, 30), -110, 3, '#f0c860', 2, 700, 0.4, true); break;
       case 'blocked': case 'full': case 'needOpen': Sfx.play('nope'); break;
     }
-    UI.gunEvent(ev);
+    VFX.gun(this, ev, d); UI.gunEvent(ev);
   }
 
   whip() {
@@ -126,7 +127,7 @@ class Player {
     const cx = this.x + this.whipDir * 18, cy = this.y - 14, inside = (x, y, hw, hh) => Math.abs(x - cx) < 20 + hw && Math.abs(y - cy) < 19 + hh;
     for (const b of Game.shots) if (!b.mine && !b.wave && inside(b.x, b.y, 4, 4)) { // devolver la bala con el arma
       b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2;
-      Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); FX.ring(b.x, b.y, 22, '#fff6d0'); Game.style('parry', 30); this.heal(6); this.inv = Math.max(this.inv, 0.25);
+      Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); VFX.parry(this, b); Game.style('parry', 30); this.heal(6); this.inv = Math.max(this.inv, 0.25);
     }
     for (const e of Game.enemies) {
       if (e.rising > 0 || e.dead || this.whipDone.has(e) || !inside(e.x, e.y - e.h / 2, e.w / 2, e.h / 2)) continue;
@@ -142,7 +143,7 @@ class Player {
     this.hp -= n; this.inv = CFG.player.hurtInv; this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
-    FX.burst(this.x, this.y - 14, 10, ['#c8202a', '#7d1018'], 130, 0.5);
+    VFX.playerHurt(this, this.x < fromX ? -1 : 1);
     if (this.hp <= 0) { this.hp = 0; this.dead = true; Game.lose(); }
     return true;
   }

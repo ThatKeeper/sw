@@ -19,7 +19,7 @@ const Game = {
   enemies: [], shots: [], souls: [], dummyBack: [], queue: [], cam: { x: 0, y: 0 }, shakeV: 0, shakeOn: true, frozen: 0, slow: 0,
 
   start(wave = 0) {
-    World.build(); FX.clear();
+    World.build(); FX.clear(); VFX.clear();
     this.player = new Player(31 * T, 22 * T);
     this.enemies = []; this.shots = []; this.souls = []; this.dummyBack = []; this.queue = []; this.recent = [];
     this.styleV = 0; this.kills = 0; this.slow = 0; this.frozen = 0; this.brk = 0; this.spawnT = 0; this.acc = 0;
@@ -64,12 +64,12 @@ const Game = {
       for (const b of World.barrels) if (b.on && Math.abs(x - b.x) < 8 && y < b.y && y > b.y - 17) { b.fuse = 0.001; return true; }
       const bell = World.bell, tg = World.target;
       if (Math.hypot(x - bell.x, y - bell.y) < bell.r + 1) { this.ringBell(side); return true; }
-      if (!tg.hit && Math.hypot(x - tg.x, y - tg.y) < tg.r + 1) { World.openGate(); FX.burst(tg.x, tg.y, 12, ['#d8432f', '#efe0bd'], 120); return true; }
+      if (!tg.hit && Math.hypot(x - tg.x, y - tg.y) < tg.r + 1) { World.openGate(); VFX.burst(tg.x, tg.y, 34, [PAL.crimson[4], PAL.ember[4]], 0.16, 10); VFX.word('¡CLING!', tg.x, tg.y - 10); return true; }
       return false;
     });
     const near = Math.min(21, end.d);
-    FX.line(ox + dx * near, oy + dy * near, end.x, end.y, fine ? '#ffe27a' : '#fff1cf', fine ? 3 : 1, fine ? 0.12 : 0.07);
-    FX.burst(end.x, end.y, 6, ['#fff2b0', '#c9a56b'], 110, 0.25);
+    FX.line(ox + dx * near, oy + dy * near, end.x, end.y, fine ? PAL.ember[3] : PAL.bone[4], fine ? 3 : 1, fine ? 0.12 : 0.07);
+    VFX.shot(p, a, end, fine);
     p.muzzle = 0.045; p.kick = 1; Sfx.play(fine ? 'fine' : 'shot'); this.shake(fine ? 3.5 : 2.4);
     if (!p.ground) { // el retroceso en el aire también sirve para moverse
       p.vx -= dx * CFG.player.airRecoil * 0.6;
@@ -77,21 +77,18 @@ const Game = {
     }
   },
   ringBell(side) {
-    const b = World.bell; b.swing = side; Sfx.play('bell');
+    const b = World.bell; b.swing = side; Sfx.play('bell'); VFX.bell(b, this.fighting && b.cd <= 0);
     if (!this.fighting) {
       if (this.wave === 0) { this.nextWave(); b.cd = 6; } else this.brk = Math.min(this.brk, 0.01);
       return;
     }
     if (b.cd > 0) return;
-    b.cd = 14; FX.ring(b.x, b.y, 330, '#9ffbe0', 0.6); this.shake(4); this.style('bell', 24);
+    b.cd = 14; this.shake(4); this.style('bell', 24);
     for (const e of this.enemies) if (!(e.rising > 0) && Math.hypot(e.x - b.x, e.y - b.y) < 330) { e.stun = 1.8; e.go('move'); }
-  },
-  explodeFx(x, y, r) {
-    FX.burst(x, y, 36, ['#fff2b0', '#ffb347', '#e2571f', '#4a2018'], 260, 0.55, 3, 150); FX.ring(x, y, r, '#fff2b0', 0.22);
   },
   explode(b) {
     b.on = false; b.fuse = 0; const x = b.x, y = b.y - 8, rad = 64;
-    Sfx.play('boom'); this.shake(9); this.freeze(0.05); this.explodeFx(x, y, rad);
+    Sfx.play('boom'); this.shake(9); this.freeze(0.05); VFX.explosion(x, y, rad);
     for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - e.h / 2 - y) < rad) {
       e.damage(CFG.dmg.barrel, { dir: e.x < x ? -1 : 1, blast: true }); this.style('barrel', 16);
     }
@@ -130,7 +127,7 @@ const Game = {
     this.spawnT -= dt;
     if (this.queue.length && this.spawnT <= 0 && this.enemies.length < this.cap) { this.spawn(this.queue.shift()); this.spawnT = rnd(0.5, 1.3); }
     if (this.queue.length || this.enemies.length || this.player.dead) return;
-    this.fighting = false; this.brk = 8; this.slow = 0.5; World.refill();
+    this.fighting = false; this.brk = 8; this.slow = 0.5; World.refill(); Scenery.clean(0.5);
     if (this.wave > this.best) { this.best = this.wave; try { localStorage.setItem('seis-tumbas-mejor', this.best); } catch {} }
     const l = LEARN[this.wave];
     if (l && !this.skills[l[0]]) {
@@ -138,7 +135,7 @@ const Game = {
       Sfx.play('learn'); this.toast('Aprendes: ' + l[1], l[2]);
     } else this.toast('Oleada superada', this.wave === 5 ? 'Has completado la demo. A partir de aquí no hay final' : '');
   },
-  lose() { this.slow = 1.1; this.deadT = 0.9; FX.burst(this.player.x, this.player.y - 14, 30, ['#c8202a', '#7d1018', '#efe0bd'], 180, 1); },
+  lose() { this.slow = 1.1; this.deadT = 0.9; const p = this.player; VFX.ink(p.x, p.y - 14, 0, 26, PAL.ink, 1.6); VFX.ink(p.x, p.y - 14, 0, 14, PAL.crimson[3], 1.4); VFX.concentrate(p.x, p.y - 14, 0.35, PAL.crimson[1]); },
 
   step(dt) {
     if (this.frozen > 0) { this.frozen -= dt; return; }
@@ -163,11 +160,11 @@ const Game = {
       b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.wave) { // onda de choque: corre por el suelo, se salta
         if (World.solidPx(b.x, b.y) || (!World.solidPx(b.x, b.y + 8) && World.at(Math.floor(b.x / T), Math.floor((b.y + 8) / T)) !== PLAT)) b.life = 0;
-        if (Math.random() < dt * 60) FX.add(b.x, b.y + 4, rnd(-20, 20), rnd(-130, -50), 0.35, pick(['#c9a56b', '#8f6a42']), 3, 400);
+        if (Math.random() < dt * 60) FX.add(b.x, b.y + 4, rnd(-20, 20), rnd(-130, -50), 0.35, pick(['#bd9355', '#4d3120']), 3, 400);
         if (Math.abs(b.x - p.x) < 11 && p.y > b.y - 6 && p.y - p.h < b.y) p.hurt(b.dmg, b.x - b.vx);
         continue;
       }
-      if (World.solidPx(b.x, b.y)) { b.life = 0; FX.burst(b.x, b.y, 6, ['#9ffbe0', '#2d8f7d'], 90, 0.25); continue; }
+      if (World.solidPx(b.x, b.y)) { b.life = 0; VFX.burst(b.x, b.y, 13, [PAL.violet[3], PAL.violet[4]], 0.1, 6); continue; }
       if (b.mine) {
         for (const e of this.enemies) if (!e.dead && !(e.rising > 0) && Math.abs(b.x - e.x) < e.w / 2 + 5 && b.y < e.y && b.y > e.y - e.h - 4) {
           e.damage(CFG.dmg.parry, { dir: Math.sign(b.vx), fine: true, x: b.x, y: b.y }); Sfx.play('hit'); this.freeze(0.05); b.life = 0; break;
@@ -188,7 +185,7 @@ const Game = {
       else { s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + Math.sin(this.time * 4 + s.x) * 40 * dt; }
       const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
       if (!World.solidPx(nx, s.y)) s.x = nx; if (!World.solidPx(s.x, ny)) s.y = ny;
-      if (d < 12 && !p.dead) { s.t = 0; p.heal(4); this.soulN = ((this.soulN || 0) + 1) % 6; Sfx.play('soul', this.soulN); FX.burst(s.x, s.y, 4, ['#c8fff0', '#7fe0c4'], 50, 0.25, 1, 0); }
+      if (d < 12 && !p.dead) { s.t = 0; p.heal(4); this.soulN = ((this.soulN || 0) + 1) % 6; Sfx.play('soul', this.soulN); VFX.streaks(p.x, p.y - 14, -Math.PI / 2, 0.8, 3, 24, PAL.ember[3], 0.14, false); }
     }
     this.souls = this.souls.filter(s => s.t > 0);
   },
@@ -213,9 +210,9 @@ const Game = {
       this.acc += dt;
       while (this.acc >= STEP && this.mode === 'play') { this.step(STEP); this.acc -= STEP; }
     } else if (this.mode === 'title') {
-      this.time += dt; World.update(dt);
-      this.cam.x = clamp(150 + Math.sin(this.time * 0.09) * 130, 0, Math.max(0, WORLD_W - View.w)); this.cam.y = WORLD_H - View.h - 20;
+      this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
+      this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.7 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;
     }
-    Render.frame(); UI.update();
+    Render.tick(dt); Render.frame(); UI.update();
   },
 };

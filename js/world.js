@@ -47,7 +47,7 @@ const World = {
   breakPlanks() {
     if (this.at(68, 20) !== PLANKS) return;
     this.fill(68, 19, 68, 21, AIR); Sfx.play('crack'); Game.shake(4);
-    for (let i = 0; i < 26; i++) FX.add(68 * T + 8, 19 * T + Math.random() * 48, rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(['#8a5a30', '#5d3a20', '#3d2516']), 3, 700, 0.3);
+    for (let i = 0; i < 26; i++) FX.add(68 * T + 8, 19 * T + Math.random() * 48, rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(['#8a6438', '#46301f', '#2d1b14']), 3, 700, 0.3);
   },
 
   boxHits(l, t, r, b) {

@@ -31,17 +31,15 @@ class Enemy {
       if (o.melee || o.blast || head) this.go('move');
       this.vx = o.dir * (o.melee ? 230 : 95); if (o.melee || o.blast) { this.vy = -130; this.ground = false; }
     } else if (o.blast) { this.stun = Math.max(this.stun, 1.3); this.go('move'); }
-    FX.burst(o.x ?? this.x, o.y ?? this.y - this.h / 2, clean ? 7 : 5, clean ? (this.kind === 'dummy' ? ['#d9b45c', '#a8823a'] : ['#7fe0c4', '#2d8f7d', '#1b3b3a']) : ['#fff2b0', '#ffb347'], clean ? 130 : 170, 0.35);
+    VFX.hurt(this, n, o, clean, head);
     if (head) { Sfx.play('head'); Game.style('head', 12); }
     if (this.hp <= 0) this.die(o);
     return clean;
   }
   die(o) {
-    this.dead = true; Sfx.play('die');
-    if (this.kind === 'dummy') { FX.burst(this.x, this.y - 14, 26, ['#d9b45c', '#a8823a', '#6b4a24'], 150, 0.8); Game.dummyBack.push({ x: this.x, y: this.y, t: 2.5 }); return; }
+    this.dead = true; Sfx.play('die'); VFX.kill(this, o);
+    if (this.kind === 'dummy') { Game.dummyBack.push({ x: this.x, y: this.y, t: 2.5 }); return; }
     const big = this.kind === 'brute';
-    FX.burst(this.x, this.y - this.h / 2, big ? 50 : 22, ['#7fe0c4', '#2d8f7d', '#20343a', '#c9c3a5'], big ? 220 : 150, 0.8, 3);
-    if (big) { Game.explodeFx(this.x, this.y - 18, 40); }
     Game.freeze(big ? 0.12 : 0.035); Game.shake(big ? 8 : 3); Game.kills++;
     Game.style('kill-' + (o.melee ? 'melee' : o.blast ? 'blast' : o.fine ? 'fine' : 'shot'), big ? 50 : 18);
     const n = KINDS[this.kind].souls + (o.melee ? 1 : 0);
@@ -55,7 +53,7 @@ class Enemy {
     if (this.kind === 'dummy') return;
     if (this.rising > 0) {
       this.rising -= dt; this.dir = p.x > this.x ? 1 : -1;
-      if (Math.random() < dt * 50) FX.add(this.x + rnd(-10, 10), this.y, rnd(-30, 30), rnd(-120, -40), 0.5, pick(['#7a5533', '#4b3020', '#7fe0c4']), 2, 400);
+      if (Math.random() < dt * 50) FX.add(this.x + rnd(-10, 10), this.y, rnd(-30, 30), rnd(-120, -40), 0.5, pick(['#70492c', '#331f17', '#a363bb']), 2, 400);
       return;
     }
     const wasStun = this.stun > 0; this.stun = Math.max(0, this.stun - dt);
@@ -115,7 +113,7 @@ class Enemy {
       if (this.t < 0.5) { this.aim = Math.atan2(ty - ey, dx); this.dir = dx > 0 ? 1 : -1; }
       if (this.t > 0.72) {
         Game.shots.push({ x: ex + Math.cos(this.aim) * 12, y: ey + Math.sin(this.aim) * 12, vx: Math.cos(this.aim) * 260, vy: Math.sin(this.aim) * 260, life: 3, dmg: 12 });
-        Sfx.play('eshot'); FX.burst(ex + Math.cos(this.aim) * 14, ey + Math.sin(this.aim) * 14, 6, ['#9ffbe0', '#e8fff6'], 90, 0.2);
+        Sfx.play('eshot'); VFX.burst(ex + Math.cos(this.aim) * 16, ey + Math.sin(this.aim) * 16, 17, [PAL.violet[3], PAL.violet[4]], 0.1, 7); Light.flash(ex, ey, 112);
         this.vx -= Math.cos(this.aim) * 60; this.go('move'); this.cd = rnd(1.3, 2.2);
       }
       return 0;
@@ -134,7 +132,7 @@ class Enemy {
   brute(dt, p, dx, dy, ad) {
     if (this.st === 'slamUp') {
       if (this.t > 0.62) {
-        Sfx.play('slam'); Game.shake(7); FX.burst(this.x + this.dir * 20, this.y, 18, ['#c9a56b', '#8f6a42', '#5a3a26'], 160, 0.5, 3);
+        Sfx.play('slam'); Game.shake(7); VFX.slam(this);
         if (ad < 42 && Math.abs(dy) < 30) p.hurt(24, this.x);
         for (const s of [-1, 1]) Game.shots.push({ wave: true, x: this.x + s * 16, y: this.y - 5, vx: s * 185, vy: 0, life: 1.1, dmg: 16 });
         this.go('open'); this.openFor = 1.35;
@@ -144,10 +142,10 @@ class Enemy {
     if (this.st === 'chargeUp') { if (this.t > 0.6) { this.go('charge'); this.hitDone = false; } return 0; }
     if (this.st === 'charge') {
       this.vx = this.dir * 245;
-      if (Math.random() < dt * 40) FX.add(this.x, this.y - 1, -this.dir * 60, rnd(-60, -10), 0.4, '#b08a58', 3, 100);
+      if (Math.random() < dt * 40) FX.add(this.x, this.y - 1, -this.dir * 60, rnd(-60, -10), 0.4, '#92693a', 3, 100);
       if (!this.hitDone && ad < 22 && dy > -34 && dy < 30) this.hitDone = p.hurt(20, this.x);
       for (const b of World.barrels) if (b.on && !b.fuse && Math.abs(b.x - this.x) < 20 && Math.abs(b.y - this.y) < 20) b.fuse = 0.01;
-      if (this.bumped) { this.stun = 1.9; Sfx.play('slam'); Game.shake(7); this.go('move'); return 0; } // se estrella: gran oportunidad
+      if (this.bumped) { this.stun = 1.9; Sfx.play('slam'); VFX.slam(this); Game.shake(7); this.go('move'); return 0; } // se estrella: gran oportunidad
       if (this.t > 1) { this.go('open'); this.openFor = 1; }
       return null;
     }

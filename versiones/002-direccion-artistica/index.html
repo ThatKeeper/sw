@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Seis tumbas</title>
+<meta name="claude:search" content="Seis tumbas es un juego 2D de acción: un western gótico en pixel art entintado con efectos de cómic. El jugador corre, salta, hace dash y combate oleadas de muertos mientras abre el tambor de su revólver, expulsa casquillos y carga cada bala a mano. Se juega con teclado y ratón.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: Rye; src: url(assets/fonts/rye.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(assets/fonts/im-fell-english.woff2) format("woff2"); font-display: swap; }
+:root { color-scheme: dark; --bone: #dfcd9f; --paper: #b7a175; --blood: #7f1420; --brass: #ffb93e; --ink: #0b0608; --wood: #2d1b14; --px: 3px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--bone); font: 20px/1.25 "IM Fell English", Georgia, serif; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; top: 0; left: 0; }
+body[data-mode=play] { cursor: none; }
+/* Los rótulos son lienzos: 1 píxel de arte = medio --px, igual que el juego */
+canvas.word { display: block; width: calc(var(--w, 1) * var(--px) / 2); max-width: 100%; image-rendering: pixelated; }
+
+.play-only { position: fixed; pointer-events: none; text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 0 0 6px var(--ink); }
+body:not([data-mode=play]) .play-only { display: none; }
+#wave { top: 14px; left: 20px; font: 21px/1.2 Rye, serif; }
+#rank { top: 6px; right: 12px; }
+#gunbox { left: calc(var(--px) * 80); bottom: calc(var(--px) * 30); }
+#state { font: 17px/1.3 Rye, serif; color: var(--paper); }
+#steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 3px 0 0; padding: 0; list-style: none; }
+#steps li { opacity: .55; white-space: nowrap; }
+#steps li.can { opacity: 1; }
+#steps li.now { color: var(--brass); }
+#steps li.now kbd { background: var(--brass); }
+/* Teclas como etiquetas de papel recortado */
+kbd { font: 16px/1.5 Rye, serif; display: inline-block; min-width: 1.6em; padding: 0 .4em; margin-right: .35em; text-align: center; background: var(--bone); color: var(--ink); text-shadow: none; clip-path: polygon(0 8%, 12% 0, 46% 6%, 88% 0, 100% 12%, 96% 52%, 100% 92%, 62% 100%, 30% 94%, 4% 100%, 3% 55%); }
+#hint { left: 0; right: 0; bottom: 30%; text-align: center; font-size: 25px; color: #ff9d7a; }
+#toast { top: 13%; left: 0; right: 0; opacity: 0; padding: 8px 16px 12px; text-align: center; background: radial-gradient(closest-side, #0b0608c0, #0b060890 45%, #0b060800) center / min(900px, 100%) 100% no-repeat; }
+#toast.on { animation: toast 3.2s both; }
+#toastA { margin: 0 auto; }
+#toastB { font-size: 25px; }
+@keyframes toast { 0% { opacity: 0; transform: scaleX(.6); } 4%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#esc { right: 18px; bottom: 14px; }
+
+.screen { position: fixed; inset: 0; display: none; overflow: auto; }
+.ready[data-mode=title] #title, body[data-mode=pause] #pause, body[data-mode=dead] #dead { display: flex; }
+#title { background: linear-gradient(90deg, #0b0608f5 0 30%, #0b060800 66%); }
+#pause, #dead { background: #0b0608d0; }
+.panel { margin: auto 0; padding: 22px clamp(18px, 5vw, 76px); width: min(700px, 100%); }
+#pause .panel, #dead .panel { margin: auto; background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 58px); padding: 30px 40px; clip-path: polygon(0 1%, 9% 0, 40% 1.2%, 78% 0, 100% 1.5%, 99.2% 34%, 100% 71%, 99% 100%, 66% 98.8%, 31% 100%, .8% 99%, 0 62%, .9% 28%); }
+h1, h2 { margin: 0 0 12px; }
+#logo2 { margin-top: calc(var(--px) * -12); }
+p { margin: 0 0 14px; font-size: 24px; max-width: 25em; text-wrap: pretty; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
+#deadInfo { font: 19px/1.4 Rye, serif; }
+button { font: 21px/1.2 Rye, serif; min-height: 50px; padding: 6px 24px; border: 0; background: #46301f; color: var(--bone); cursor: pointer; clip-path: polygon(0 6%, 22% 0, 70% 5%, 100% 0, 98.5% 48%, 100% 95%, 58% 100%, 20% 95%, 1% 100%, 1.5% 50%); }
+button:hover { background: #644629; }
+button.main { background: var(--blood); color: #f7ecca; }
+button.main:hover { background: #b71d2a; }
+button:focus-visible { box-shadow: inset 0 0 0 4px var(--brass); outline: none; }
+button[hidden] { display: none; }
+input:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.keys .wide { grid-column: 1 / -1; color: var(--paper); max-width: 31em; margin-top: 4px; }
+label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+input { accent-color: #b71d2a; }
+input[type=range] { width: 120px; }
+input[type=checkbox] { width: 22px; height: 22px; }
+#best, .touch { color: var(--paper); }
+.touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .touch { display: block; } }
+@media (max-width: 620px) { .keys { grid-template-columns: 1fr; } #steps { gap: 4px 8px; } }
+@media (max-width: 900px) { #esc { display: none; } #title { background: #0b0608b8; } #pause .panel, #dead .panel { padding: 24px; } }
+@media (max-height: 720px) { html, body { font-size: 18px; } p { font-size: 20px; margin-bottom: 8px; } .panel { padding-block: 10px; } .row { margin: 9px 0; } .keys { gap: 5px 20px; } #title canvas.word { width: calc(var(--w, 1) * var(--px) / 2.8); } }
+@media (prefers-reduced-motion: reduce) { #toast.on { animation-timing-function: step-end; } }
+</style>
+</head>
+<body data-mode="title">
+<canvas id="game"></canvas>
+
+<div class="play-only" id="wave"></div>
+<canvas class="play-only word" id="rank" role="img"></canvas>
+<div class="play-only" id="gunbox">
+  <div id="state"></div>
+  <ul id="steps">
+    <li id="sOpen"><kbd>R</kbd><span id="kOpen">Abrir</span></li>
+    <li id="sEject"><kbd>E</kbd>Expulsar</li>
+    <li id="sLoad"><kbd>Clic der.</kbd>Cargar</li>
+    <li id="sClose"><kbd>R</kbd>Cerrar</li>
+  </ul>
+</div>
+<div class="play-only" id="hint" role="status"></div>
+<div class="play-only" id="toast" role="status"><canvas class="word" id="toastA" role="img"></canvas><div id="toastB"></div></div>
+<div class="play-only" id="esc"><kbd>Esc</kbd>Pausa y controles</div>
+
+<section class="screen" id="title"><div class="panel">
+  <h1 aria-label="Seis tumbas"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
+  <p>Tu revólver no se recarga solo. Abre el tambor, vacíalo y mete cada bala a mano sin dejar de moverte.</p>
+  <div class="row"><button class="main" id="play">Jugar</button><span id="best"></span></div>
+  <p class="touch">Esta demo necesita teclado y ratón.</p>
+  <ul class="keys"></ul>
+</div></section>
+
+<section class="screen" id="pause"><div class="panel">
+  <h2><canvas class="word" id="pauseT" role="img"></canvas></h2>
+  <ul class="keys"></ul>
+  <div class="row">
+    <label>Efectos <input type="range" id="vol" min="0" max="100" value="70"></label>
+    <label>Música <input type="range" id="mus" min="0" max="100" value="50"></label>
+    <label><input type="checkbox" id="shake" checked> Sacudida y líneas de acción</label>
+  </div>
+  <div class="row"><button class="main" id="resume">Seguir</button><button id="restart">Empezar de cero</button><button id="full">Pantalla completa</button></div>
+</div></section>
+
+<section class="screen" id="dead"><div class="panel">
+  <h2><canvas class="word" id="deadT" role="img"></canvas></h2>
+  <p id="deadInfo"></p>
+  <div class="row"><button class="main" id="retry">Repetir la oleada</button><button id="again">Volver a la práctica</button></div>
+</div></section>
+
+<template id="keysTpl">
+  <li><kbd>A</kbd><kbd>D</kbd>Moverse</li><li><kbd>Espacio</kbd>Saltar</li>
+  <li><kbd>Shift</kbd>Dash en 8 direcciones</li><li><kbd>S</kbd>Bajar de una plataforma</li>
+  <li><kbd>Clic izq.</kbd>Disparar</li><li><kbd>F</kbd>Culatazo, devuelve balas</li>
+  <li><kbd>R</kbd>Abrir o cerrar el tambor</li><li><kbd>E</kbd>Expulsar casquillos</li>
+  <li><kbd>Clic der.</kbd><kbd>Q</kbd>Cargar una bala</li><li><kbd>Esc</kbd>Pausa</li>
+  <li class="wide">Si cargas cuando la aguja cruza la franja dorada, la bala entra fina: hace más daño y atraviesa. Con el tambor abierto, disparar lo cierra, y el culatazo lo cierra golpeando.</li>
+</template>
+
+<script src="js/config.js"></script>
+<script src="js/revolver.js"></script>
+<script src="js/world.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+<script src="js/art/palette.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/view.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/scenery.js"></script>
+<script src="js/art/light.js"></script>
+<script src="js/art/comic.js"></script>
+<script src="js/art/hud.js"></script>
+<script src="js/art/actors.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
