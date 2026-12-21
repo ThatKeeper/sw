@@ -100,6 +100,7 @@ class Enemy {
     if (want !== null) this.vx = approach(this.vx, this.stun > 0 ? 0 : want, (this.ground ? 700 : 260) * dt);
     if (this.noGrav) this.noGrav = false; else this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * dt);
     const push = this.vx; if (this.skipMove) this.skipMove = false; else World.move(this, dt);
+    if (!World.arena) this.x = clamp(this.x, this.w / 2 + 2, WORLD_W - this.w / 2 - 2); // nadie sale de la sala por las puertas
     if (this.y > WORLD_H + 60 && !this.dead) this.die({ dir: 1 });
     this.anim += Math.abs(this.vx) * dt * 0.1;
     this.bumped = this.wall && Math.abs(push) > 5;

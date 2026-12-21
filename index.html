@@ -91,6 +91,7 @@ body[data-mode=talk] #talk { display: block; } #talk { display: none; position: 
 #talkText { font-size: 25px; line-height: 1.3; min-height: 2.6em; margin: 4px 0; max-width: none; text-wrap: pretty; }
 #talkAsk { display: grid; gap: 7px; justify-items: start; } #talkAsk button { min-height: 42px; font: 21px/1.2 "IM Fell English", serif; text-align: left; } #talkMore { position: absolute; right: 26px; bottom: 14px; color: var(--paper); font-size: 17px; } #talkMore[hidden] { display: none; }
 body[data-mode=menu] #menu, body[data-mode=fin] #fin { display: flex; } #menu, #fin { background: #0b0608e6; }
+#pause .panel { width: min(960px, 96vw); } @media (min-width: 900px) { #pause .keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 #menu .sheet { margin: auto; width: min(1180px, 97vw); padding: 24px 36px; background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 58px); clip-path: polygon(0 .8%, 9% 0, 40% 1%, 78% 0, 100% 1.2%, 99.4% 34%, 100% 71%, 99.2% 100%, 66% 99%, 31% 100%, .6% 99.2%, 0 62%, .6% 28%); }
 .menuhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; } .menuhead h2 { margin: 0; } #menuPurse { margin-left: auto; white-space: pre; font: 17px/1.3 Rye, serif; color: var(--paper); }
 #menuTabs { display: flex; flex-wrap: wrap; gap: 8px; } #menuTabs button { min-height: 40px; font-size: 17px; padding: 4px 18px; } #menuTabs .on { background: var(--blood); }
@@ -154,8 +155,8 @@ button:disabled { filter: saturate(.35) brightness(.72); cursor: default; } butt
     <label>Efectos <input type="range" id="vol" min="0" max="100" value="70"></label>
     <label>Música <input type="range" id="mus" min="0" max="100" value="50"></label>
     <label><input type="checkbox" id="shake" checked> Sacudida y líneas de acción</label>
+    <label class="camp-only"><input type="checkbox" id="easy"> Menos daño recibido</label>
   </div>
-  <div class="row camp-only"><label><input type="checkbox" id="easy"> Menos daño recibido</label></div>
   <div class="row"><button class="main" id="resume">Seguir</button><button id="restart">Empezar de cero</button><button id="full">Pantalla completa</button><button id="quit">Volver a la portada</button></div>
 </div></section>
 

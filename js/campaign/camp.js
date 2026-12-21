@@ -44,7 +44,7 @@ const Camp = {
   // --- Salas ---
   load(id, at) {
     const r = ROOMS[id], p = Game.player, S = this.S; if (this.room) this.leave(); const from = this.room; this.room = r; S.room = id; const first = !S.seen[id]; S.seen[id] = 1;
-    Game.enemies = []; Game.shots = []; Game.souls = []; Game.dummyBack = []; Game.queue = []; Game.delayed = []; Game.fighting = false; Game.wave = 0; FX.clear(); this.pools = []; this.seals = null; this.amb = this.boss = this.focus = null; this.near = null; World.flood = 0; Eye.reset(); World.hooks = [];
+    Hud.boss = null; Game.enemies = []; Game.shots = []; Game.souls = []; Game.dummyBack = []; Game.queue = []; Game.delayed = []; Game.fighting = false; Game.wave = 0; FX.clear(); this.pools = []; this.seals = null; this.amb = this.boss = this.focus = null; this.near = null; World.flood = 0; Eye.reset(); World.hooks = [];
     Rooms.build(r, f => this.has(f)); for (const x of EXTRAS[id] || []) if (this.has(x.cond)) World.objs.push(...Rooms.parse(x.obj).map(o => ({ k: o[0], id: o[1], x: o[2] * T + 8, y: o[3] * T, arg: o.slice(4) })));
     for (const o of World.objs) if (o.k === 'npc') { const at = NPC[o.id].at; o.off = !!(at && at[id] && !this.has(at[id])); }
     VFX.clear(); Decor.room(r); this.floor = { sillar: 2, azulejo: 2, hierro: 3, tablas: 1 }[BIOME[r.biome].style] || 0;
@@ -60,7 +60,7 @@ const Camp = {
   },
   leave() { const p = Game.player; for (const s of Game.souls) { this.S.souls++; } this.S.hp = Math.max(1, Math.round(p.hp)); this.S.gun = p.gun.kind; this.S.eye = Math.round(Eye.v); },
   spawn(f, o = {}) { const el = ELITES[f[3]], e = new Enemy(f[0], f[1] * T + 8, f[2] * T, { tag: f[3], elite: el ? el.hp : 0, ...o }); if (el && this.has('elite_' + f[3])) return null; if (KINDS[f[0]].ghost) e.y -= 10; Game.enemies.push(e); return e; },
-  go(id, at) { if (this.trans) return; this.trans = { out: true, t: 0.22, id, at }; },
+  go(id, at) { if (this.trans && this.trans.out) return; this.trans = { out: true, t: 0.22, id, at }; },
   // Devuelve true mientras la simulación debe esperar (fundido)
   busy(dt) { const t = this.trans; if (!t) return false; t.t -= dt; if (t.out) { if (t.t <= 0) { const to = t; this.trans = { out: false, t: 0.3 }; this.load(to.id, to.at); if (to.then) to.then(); } return true; } if (t.t <= 0) this.trans = null; return false; },
   get shade() { const t = this.trans; return !t ? 0 : t.out ? 1 - Math.max(0, t.t) / 0.22 : Math.min(1, t.t / 0.3); },
@@ -68,8 +68,8 @@ const Camp = {
   // --- Un paso de simulación ---
   update(dt, real) {
     const p = Game.player, r = this.room, w = World; if (p.dead) return;
-    // Salidas
-    if (!this.trans) {
+    // Salidas. También durante el fundido de entrada: si no, volver atrás enseguida te deja fuera del mapa
+    if (!this.trans || !this.trans.out) {
       let side = null; if (p.x < 0) side = 'L'; else if (p.x > WORLD_W) side = 'R'; else if (p.y - p.h < -6 && !Rooms.sky(r)) side = 'U'; else if (p.y > WORLD_H + 6) side = 'D';
       if (side) { const n = side === 'L' || side === 'R' ? clamp(Math.floor(p.y / T / CH), 0, r.h - 1) : clamp(Math.floor(p.x / T / CW), 0, r.w - 1), e = Rooms.exits(r).find(e => e.side === side && e.n === n) || Rooms.exits(r).find(e => e.side === side), to = e && Rooms.across(r, e); if (to && to.exit) this.go(to.room.id, { side: to.exit.side, n: to.exit.n, keep: side === 'L' || side === 'R' ? p.vx : 0 }); else { p.x = clamp(p.x, 10, WORLD_W - 10); if (p.y > WORLD_H) this.unsafe(0); } }
     }

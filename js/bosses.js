@@ -1,10 +1,10 @@
 // LOS TRES JEFES. Mismo contrato que los enemigos; además: fases, presentación y salida en BOSSES.
 Object.assign(KINDS, {
-  cuervo:   { w: 13, h: 28, hp: 620, speed: 135, souls: 14, silver: 150, heavy: 1, boss: 1, human: 1, name: 'Abel Cuervo',
+  cuervo:   { w: 13, h: 28, hp: 1100, speed: 135, souls: 14, silver: 150, heavy: 1, boss: 1, human: 1, name: 'Abel Cuervo',
     guard(e, n, o) { if (e.st === 'roll' && !o.eye) return { n: 0, clean: false }; if (e.st === 'duel') return e.duelHit(n, o); const open = e.st === 'reload' || e.stun > 0; return { n: open ? n * 1.6 : n, clean: true, head: !o.melee && !o.blast && o.y < e.y - e.h + 9 }; } },
-  horror:   { w: 62, h: 58, hp: 1050, speed: 0, souls: 20, silver: 220, heavy: 1, boss: 1, big: 1, name: 'El Turno',
+  horror:   { w: 62, h: 58, hp: 1700, speed: 0, souls: 20, silver: 220, heavy: 1, boss: 1, big: 1, name: 'El Turno',
     guard(e, n, o) { const open = e.st === 'open' || e.stun > 0; if (e.st === 'dive' || e.st === 'gone') return { n: 0, clean: false }; return { n: open ? n * 1.7 : n * 0.45, clean: open || !!o.fine || !!o.pierce, head: false }; } },
-  custodio: { w: 34, h: 74, hp: 1250, speed: 60, souls: 26, silver: 0, heavy: 1, boss: 1, big: 1, fly: 1, name: 'El Custodio',
+  custodio: { w: 34, h: 74, hp: 2700, speed: 60, souls: 26, silver: 0, heavy: 1, boss: 1, big: 1, fly: 1, name: 'El Custodio',
     guard(e, n, o) { const bell = !o.melee && !o.blast && o.y < e.y - e.h + 22; if (bell && e.st === 'tollUp') { e.stun = 2.2; e.go('move'); Sfx.play('bell'); Game.style('stop', 40); VFX.word('¡CRAC!', e.x, e.y - e.h, true); Game.shake(7); return { n: n * 2, clean: true }; } return { n: e.stun > 0 || e.st === 'open' ? n * 1.6 : bell ? n * 1.3 : n * 0.8, clean: true }; } },
 });
 const BOSSES = {

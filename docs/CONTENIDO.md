@@ -1,0 +1,134 @@
+# Contenido
+
+Generado a partir de los datos del juego. Los números salen de `js/data`, `js/weapons.js` y `js/foes.js`.
+
+## Armas
+
+| Arma | Cargador | Daño / fina | Recarga | Papel | Dónde |
+|---|---|---|---|---|---|
+| Revólver | 6 | 15 / 25 | Seis cámaras. Abrir, expulsar, cargar a ritmo | Sirve para todo. Con «Abanicado» vacía el tambor | Desde el inicio |
+| Carabina de repetición | 8 | 14 / 23 | Palanca tras cada tiro; se rellena en cualquier momento | Ritmo: la tercera buena seguida deja una bala fina | Galería Primera |
+| Escopeta recortada | 2 | 9 / 12 por posta (×7) | Se quiebra, tira casquillos y carga dos | Interrumpe de cerca, rompe roca agrietada, impulsa en el aire | San Telmo |
+| Fusil de cerrojo | 5 | 50 / 78 | Cerrojo mantenido en R; peine o bala a bala | Atraviesa, premia la cabeza | El Osario |
+
+No hay inventario de munición. Una bala cargada en la franja dorada entra **fina**: más daño y atraviesa.
+
+### Mejoras de arma (Quiroga y Chispa)
+
+| Mejora | Arma | Efecto | Coste |
+|---|---|---|---|
+| Gatillo limado | Revólver | Dispara un tercio más rápido. | 1 pieza y 130 de plata |
+| Cañón estriado | Revólver | Cada bala hace un 20 % más de daño. | 1 pieza y 200 de plata |
+| Tubo largo | Carabina de repetición | Caben cuatro balas más. | 1 pieza y 180 de plata |
+| Palanca engrasada | Carabina de repetición | El ritmo de la palanca es mucho más fácil. | 1 pieza y 200 de plata |
+| Postas de iglesia | Escopeta recortada | Tres postas más por disparo. | 1 pieza y 200 de plata |
+| Expulsor de muelle | Escopeta recortada | Se abre y se cierra en la mitad de tiempo. | 1 pieza y 150 de plata |
+| Mira de agrimensor | Fusil de cerrojo | Los tiros a la cabeza hacen un 35 % más de daño. | 1 pieza y 220 de plata |
+| Cerrojo pulido | Fusil de cerrojo | El punto dorado del cerrojo dura casi el doble. | 1 pieza y 220 de plata |
+
+### Habilidades (en los descansos)
+
+| Rama | Habilidad | Efecto | Almas |
+|---|---|---|---|
+| Manos | Manos de pistolero | La franja dorada de carga llega antes. Se carga más deprisa. | 20 |
+| Manos | Abanicado | Mantén el disparo del revólver para vaciar el tambor de golpe. | 38 |
+| Manos | Carga bendita | Tras una ejecución, durante 6 segundos toda bala entra fina. | 72 |
+| Plomo | Desenfunde | El primer tiro al cambiar de arma hace un 60 % más de daño. | 24 |
+| Plomo | Plomo de brasa | Las balas finas prenden fuego a quien tocan. | 52 |
+| Plomo | La última cuenta | La última bala del arma hace un 70 % más de daño. | 82 |
+| Ojo | Párpado ancho | El Ojo Muerto guarda más almas (+30). | 24 |
+| Ojo | Ojo por ojo | Cada muerte con el Ojo Muerto devuelve parte de lo gastado. | 48 |
+| Ojo | Vista de ahorcado | Los disparos del Ojo Muerto hacen un 25 % más de daño. | 82 |
+| Pellejo | Piel de cuero | Recibes un 15 % menos de daño. | 28 |
+| Pellejo | Licor de enterrador | La petaca cura 20 más y se bebe más deprisa. | 44 |
+| Pellejo | Todavía no | Una vez por descanso, un golpe mortal te deja en pie. | 76 |
+| Espuelas | Tercera espuela | Una carga más de dash. | 34 |
+| Espuelas | Paso de sombra | Atravesar a un enemigo con el dash lo hiere y lo aturde. | 58 |
+| Espuelas | Patada de mula | El retroceso en el aire te lanza un 50 % más. | 44 |
+| Culata | Culata herrada | Los culatazos hacen un 50 % más de daño. | 24 |
+| Culata | Reflejos | Es más fácil devolver balas, y cada una mete dos finas en el revólver. | 48 |
+| Culata | Verdugo | Los enemigos se rinden antes, y ejecutarlos recarga el arma. | 68 |
+| Tumba | Voz de los tuyos | Las almas acuden desde lejos y curan el doble. | 20 |
+| Tumba | Monedas en los ojos | Los muertos sueltan un 40 % más de plata. | 38 |
+| Tumba | La séptima bala | Cada séptimo disparo hace el doble de daño. | 86 |
+
+## Enemigos
+
+| Enemigo | Vida | Cómo pelea | Regiones |
+|---|---|---|---|
+| Saqueador | 24 | Sale de la tierra y ataca de cerca | Polvo de Sangre |
+| Ahorcado | 24 | Tirador a distancia | Polvo de Sangre, Tierra Consagrada |
+| Coloso | 150 | Mole con caldera explosiva; no se aturde con balas | Polvo de Sangre |
+| Bandido fronterizo | 32 | Dispara dos tiros y se agacha: las balas altas le pasan por encima | Polvo de Sangre |
+| Pistolero | 44 | Duelista: rueda cuando le apuntas y contesta con tres tiros | Polvo de Sangre |
+| Proscrito pesado | 135 | De lejos, dinamita que se puede devolver; de cerca, trabuco | Polvo de Sangre, Las Entrañas |
+| Cazarrecompensas | 88 | Se te echa encima si abres el arma. Su lazo arrastra; un dash lo corta | Polvo de Sangre, Las Entrañas |
+| Minero corrompido | 46 | Lanza el pico. Si no lo rematas, se levanta una vez | Polvo de Sangre, Las Entrañas |
+| Excavador | 74 | Persigue bajo tierra y sale bajo tus pies | Polvo de Sangre, Las Entrañas |
+| Acechador subterráneo | 40 | Vive en el techo y se deja caer sobre ti | Polvo de Sangre, Las Entrañas |
+| Experimento fallido | 92 | Impredecible: parpadea, estalla en esquirlas, grita o embiste | Las Entrañas |
+| Condenado | 54 | Barre con una bola de hierro y al caer deja un fuego que estalla | Polvo de Sangre, Las Entrañas, Tierra Consagrada |
+| Espectro fronterizo | 42 | Las balas lo atraviesan salvo cuando ataca o con el Ojo Muerto | Las Entrañas, Tierra Consagrada |
+| Guardián consagrado | 175 | Devuelve las balas de frente: rodéalo o usa balas finas | Tierra Consagrada |
+| Abominación | 230 | Encadena salto, vómito y púas, y queda abierta al terminar | Las Entrañas, Tierra Consagrada |
+
+**Élites con nombre:** El Coloso de San Telmo, Soga Medina, Capataz Ruiz, Heraldo de Santa Vela, Tuco Salcedo, Nacho Salcedo, Pistolero sin sombra, Pistolero sin rostro, Pistolero sin nombre.
+
+## Jefes
+
+| Jefe | Vida | Sala | Ataques | Fases | Recompensa |
+|---|---|---|---|---|---|
+| Abel Cuervo (La primera tumba) | 1100 | El Patíbulo | Tiene tu mismo tambor: seis tiros y recarga. Al 55 % propone un duelo | 2 | Espuelas de Cuervo (doble salto), llave de la mina, viaje entre descansos |
+| El Turno (Ciento trece hombres que no fichan la salida) | 1700 | El Estómago | Golpes de brazo, ácido, púas y buceo. Solo es blando con el costillar abierto | 3 | Mirada del Abismo (plataformas espectrales) |
+| El Custodio (Padre Anselmo Luján, santo sin rostro) | 2700 | Nave de Santa Vela | Campanada en anillo, columnas de luz, embestida, incensario. Se le interrumpe disparando a la campana; en la segunda fase la nave pierde el suelo | 3 | Decisión final |
+
+## Regiones
+
+### Polvo de Sangre (20 salas)
+
+Seis Tumbas · Camino del Ahorcado · Cruce de la Soga · Última Agua *(asentamiento)* · Cantina La Última *(asentamiento)* · Armería Quiroga *(asentamiento)* · Cañón Rojo · Campamento de los Colgados *(emboscada)* · Cementerio de la Frontera · Cauce Enterrado · Las Raíces · Cripta de los Seis · Cisterna de Última Agua · Túneles de Contrabando · Mina Vieja de San Telmo *(emboscada)* · Galería del Eco · El Nido *(emboscada)* · La Caravana Perdida *(emboscada)* · El Patíbulo **(jefe)** · Boca de la Mina
+
+### Las Entrañas (17 salas)
+
+Ascensor de la Compañía · Campo Candil *(asentamiento)* · Andén Cero · Pozo Maestro · Galería Primera *(emboscada)* · Laberinto de Vagonetas · Las Vetas *(emboscada)* · La Trituradora · Fundición Ventura · Galería Inundada · Estación Siete · Cámara de Extracción · Los Barracones *(emboscada)* · Pozo Hondo · Antesala de la Veta · El Estómago **(jefe)** · Raíz Profunda
+
+### Tierra Consagrada (16 salas)
+
+Montacargas de los Monjes · Catacumbas del Norte · El Osario *(emboscada)* · Capilla Hundida · Criptas de los Fundadores · Pozo de las Ánimas · Sala de los Seis Nombres *(emboscada)* · Camposanto Alto · Bosque Seco · Puerta Cardenal · Ermita de las Velas *(asentamiento)* · Claustro de Santa Vela · Campanario Ciego · Scriptorium · Nave de Santa Vela **(jefe)** · La Linde Roja
+
+**Habilidades de exploración:** Espuelas de Cuervo, Lazo de Soga Medina, Máscara del capataz, Mirada del Abismo.
+
+## Misiones
+
+| Misión | La da | Pasos | Recompensa |
+|---|---|---|---|
+| El sexto hombre (principal) | Seis Tumbas | 19 | La historia |
+| Los hermanos Salcedo | Sheriff Barragán | 3 | plata:200, almas:10 |
+| Lo que pasó en el pozo | Remedios | 2 | vida |
+| Un día de retraso | Elías | 4 | plata:120, pieza |
+| Dibujos al viento | Lucía | 2 | ojo, almas:30 |
+| Tres toques | Cipriano | 2 | plata:150, vida |
+| Los nombres del turno | Brígida | 2 | petaca, almas:25 |
+| Letra pequeña | Octavio Reuel | 2 | almas:40, ojo |
+| Mecha corta | Chispa | 2 | pieza, plata:90 |
+| Lunes | Hilario | 3 | vida, almas:15 |
+| Cabezas con nombre | Fausto | 5 | plata:260, pieza |
+| Lo que no dijeron | Doña Virtudes | 4 | petaca, almas:20 |
+| Uno a uno | Un cartel en el Bosque Seco | 1 | almas:20 |
+
+## Personajes
+
+Sheriff Inés Barragán · Lucía · Baltasar, tendero · Cipriano, sepulturero · Anselmo, vecino · Amparo, vecina · Domingo, perro · Remedios · Doctor Salas · Silvestre, tahúr · El pianista · Quiroga, armero · El coplero · Elías · Brígida Ortiz · Octavio Reuel · Chispa · Fausto, vendedor de cabezas · La Buhonera · Pascual, minero · Josefa, minera · Hilario · Hermana Clara · Peregrino · Doña Virtudes · Alguien · La jinete · Nacho Salcedo
+
+Sus frases cambian con los jefes vencidos y las decisiones tomadas.
+
+## Cantidades
+
+| Elemento | Total |
+|---|---|
+| Salas | 53 |
+| Descansos | 16 |
+| Cofres | 55 |
+| Papeles | 50 |
+| Lugares que se examinan | 23 |
+| Habilidades | 21 |

@@ -1,0 +1,36 @@
+# Arquitectura
+
+Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada archivo publica pocos nombres globales y ninguno se repite.
+
+| Capa | Archivos | Qué hace |
+|---|---|---|
+| Datos | `js/data/*`, `js/config.js` | Salas, biomas, textos, gente, misiones, mejoras, ajustes |
+| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `bosses`, `game` | Simulación a 1/120 s, sin dibujar |
+| Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
+| Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
+| Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados |
+| Interfaz | `ui.js`, `index.html` | Pantallas y botones |
+
+## Regla central: todo lo que el mundo recuerda es una bandera
+`Camp.S.flags` guarda llaves, decisiones, cofres y jefes. Salas, misiones y diálogos son condiciones sobre ellas:
+`a&!b|c` (y, no, o) y `#q_nombre>=6` (cuántas banderas empiezan así). Las misiones no tienen estado propio: su etapa es la primera sin cumplir, así que no pueden desajustarse.
+
+## Salas
+Cada sala ocupa celdas de 32×18 casillas en un mapa común; las conexiones salen de la vecindad. El suelo de la celda `n` está en la fila `18n+15`.
+
+- `ex: 'L0 R1 U0 D2'`: lados abiertos y en qué celda.
+- `ops`: geometría. Con rectángulo `c0 r0 c1 r1`: `R` roca, `A` aire, `X` cajas, `K` pared agrietada, `O` lodo, `W` tablones, `Z` sello. Con tramo `c0 r c1`: `P` plataforma, `E` plataforma espectral, `S` pinchos. Además `H c r` gancho del lazo, `B c r` barril, `G bandera c0 r0 c1 r1` compuerta, `V c ancho techo suelo periodo fase` prensa, `N` gas.
+- `obj`: `tipo id columna fila argumentos` (`rest`, `chest`, `item`, `doc`, `npc`, `door`, `lever`, `lock`, `spot`, `sign`). `foes`: `tipo columna fila [élite]`.
+- `amb`: emboscada con oleadas. `boss`: jefe. `town`: asentamiento.
+
+## Añadir contenido
+- **Sala:** un objeto en `js/data/salas-*.js`. **Región:** además, una clave en `ZONES` y sus biomas.
+- **Enemigo:** ficha en `KINDS`, comportamiento en `foes.js` y dibujo en `bestiario.js`.
+- **Misión:** una entrada en `MISSIONS` y sus líneas en `gente.js`.
+- **Arma:** ficha en `WEAPON`, clase con la interfaz de `Revolver`, `makeGun` y dibujo en `armas.js`.
+- **Línea Muerta y Territorio Rojo:** sus entradas ya existen (compuertas `futuro_*` en Andén Cero y La Linde Roja). Basta con añadir salas vecinas y dar valor a esa bandera.
+
+Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se alcanza en algún orden y que siempre hay vuelta.
+
+## Rendimiento
+Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.

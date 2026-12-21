@@ -1,0 +1,53 @@
+// Progresión: habilidades compradas con almas, piezas de armero, y qué es cada objeto importante.
+// El efecto de cada habilidad vive donde ocurre (Camp.up('id')); aquí solo hay textos y precios.
+const BRANCHES = ['Manos', 'Plomo', 'Ojo', 'Pellejo', 'Espuelas', 'Culata', 'Tumba'];
+const UPGRADES = {
+  manos:      { b: 0, cost: 20,  name: 'Manos de pistolero', txt: 'La franja dorada de carga llega antes. Se carga más deprisa.' },
+  abanico:    { b: 0, cost: 38, name: 'Abanicado', txt: 'Mantén el disparo del revólver para vaciar el tambor de golpe.' },
+  bendita:    { b: 0, cost: 72, name: 'Carga bendita', txt: 'Tras una ejecución, durante 6 segundos toda bala entra fina.' },
+  desenfunde: { b: 1, cost: 24, name: 'Desenfunde', txt: 'El primer tiro al cambiar de arma hace un 60 % más de daño.' },
+  brasa:      { b: 1, cost: 52, name: 'Plomo de brasa', txt: 'Las balas finas prenden fuego a quien tocan.' },
+  ultima:     { b: 1, cost: 82, name: 'La última cuenta', txt: 'La última bala del arma hace un 70 % más de daño.' },
+  ojo1:       { b: 2, cost: 24, name: 'Párpado ancho', txt: 'El Ojo Muerto guarda más almas (+30).' },
+  ojo2:       { b: 2, cost: 48, name: 'Ojo por ojo', txt: 'Cada muerte con el Ojo Muerto devuelve parte de lo gastado.' },
+  ojo3:       { b: 2, cost: 82, name: 'Vista de ahorcado', txt: 'Los disparos del Ojo Muerto hacen un 25 % más de daño.' },
+  cuero:      { b: 3, cost: 28, name: 'Piel de cuero', txt: 'Recibes un 15 % menos de daño.' },
+  licor:      { b: 3, cost: 44, name: 'Licor de enterrador', txt: 'La petaca cura 20 más y se bebe más deprisa.' },
+  aguante:    { b: 3, cost: 76, name: 'Todavía no', txt: 'Una vez por descanso, un golpe mortal te deja en pie.' },
+  espuela:    { b: 4, cost: 34, name: 'Tercera espuela', txt: 'Una carga más de dash.' },
+  sombra:     { b: 4, cost: 58, name: 'Paso de sombra', txt: 'Atravesar a un enemigo con el dash lo hiere y lo aturde.' },
+  retroceso:  { b: 4, cost: 44, name: 'Patada de mula', txt: 'El retroceso en el aire te lanza un 50 % más.' },
+  culata:     { b: 5, cost: 24, name: 'Culata herrada', txt: 'Los culatazos hacen un 50 % más de daño.' },
+  reflejos:   { b: 5, cost: 48, name: 'Reflejos', txt: 'Es más fácil devolver balas, y cada una mete dos finas en el revólver.' },
+  verdugo:    { b: 5, cost: 68, name: 'Verdugo', txt: 'Los enemigos se rinden antes, y ejecutarlos recarga el arma.' },
+  iman:       { b: 6, cost: 20,  name: 'Voz de los tuyos', txt: 'Las almas acuden desde lejos y curan el doble.' },
+  usura:      { b: 6, cost: 38, name: 'Monedas en los ojos', txt: 'Los muertos sueltan un 40 % más de plata.' },
+  septima:    { b: 6, cost: 86, name: 'La séptima bala', txt: 'Cada séptimo disparo hace el doble de daño.' },
+};
+const MODS = {
+  gatillo:  { gun: 'revolver', cost: 130, name: 'Gatillo limado', txt: 'Dispara un tercio más rápido.' },
+  estriado: { gun: 'revolver', cost: 200, name: 'Cañón estriado', txt: 'Cada bala hace un 20 % más de daño.' },
+  tubo:     { gun: 'carabina', cost: 180, name: 'Tubo largo', txt: 'Caben cuatro balas más.' },
+  palanca:  { gun: 'carabina', cost: 200, name: 'Palanca engrasada', txt: 'El ritmo de la palanca es mucho más fácil.' },
+  postas:   { gun: 'recortada', cost: 200, name: 'Postas de iglesia', txt: 'Tres postas más por disparo.' },
+  expulsor: { gun: 'recortada', cost: 150, name: 'Expulsor de muelle', txt: 'Se abre y se cierra en la mitad de tiempo.' },
+  mira:     { gun: 'fusil', cost: 220, name: 'Mira de agrimensor', txt: 'Los tiros a la cabeza hacen un 35 % más de daño.' },
+  cerrojo:  { gun: 'fusil', cost: 220, name: 'Cerrojo pulido', txt: 'El punto dorado del cerrojo dura casi el doble.' },
+};
+const ITEMS = {
+  w_recortada: { name: 'Escopeta recortada', gun: 'recortada', txt: 'Dos cañones. R la quiebra y tira los casquillos; E dispara los dos a la vez. De cerca corta cualquier ataque y revienta la roca agrietada.' },
+  w_carabina: { name: 'Carabina de repetición', gun: 'carabina', txt: 'Ocho balas y se rellena en cualquier momento. Tras cada tiro, E acciona la palanca: a ritmo, cada tercera deja una bala fina.' },
+  w_fusil: { name: 'Fusil de cerrojo', gun: 'fusil', txt: 'Atraviesa enemigos y tapias. Mantén R para abrir el cerrojo y suéltala en el punto dorado. Con el cerrojo abierto, E mete un peine entero.' },
+  h_salto: { name: 'Espuelas de Cuervo', txt: 'Pulsa saltar otra vez en el aire. Cuervo pasó años bailando en la horca: algo aprendió.' },
+  h_lazo: { name: 'Lazo de Soga Medina', txt: 'C se engancha a los garfios. También arrastra a los enemigos ligeros y te lleva hasta los pesados.' },
+  h_mascara: { name: 'Máscara del capataz', txt: 'El gas de la Compañía ya no te hiere.' },
+  h_abismo: { name: 'Mirada del Abismo', txt: 'Con el Ojo Muerto abierto (V), las plataformas espectrales sostienen tu peso.' },
+  k_mina: { name: 'Llave de la Compañía', txt: 'Abre la Boca de la Mina, al este del cañón. La llevaba Cuervo al cuello, donde los demás llevamos la soga.' },
+};
+// Enemigos con nombre: vida multiplicada, tamaño de la recompensa y título
+const ELITES = {
+  coloso: { name: 'El Coloso de San Telmo', hp: 2.1, plata: 60, almas: 8 }, soga: { name: 'Soga Medina', hp: 3, plata: 80, almas: 10 },
+  capataz: { name: 'Capataz Ruiz', hp: 2, plata: 80, almas: 10 }, heraldo: { name: 'Heraldo de Santa Vela', hp: 1.9, plata: 80, almas: 12 },
+  salcedo1: { name: 'Tuco Salcedo', hp: 2.6, plata: 45, almas: 6 }, salcedo2: { name: 'Nacho Salcedo', hp: 2.6, plata: 45, almas: 6 },
+  difunto1: { name: 'Pistolero sin sombra', hp: 1.6, plata: 20, almas: 5 }, difunto2: { name: 'Pistolero sin rostro', hp: 2, plata: 20, almas: 5 }, difunto3: { name: 'Pistolero sin nombre', hp: 2.6, plata: 40, almas: 8 },
+};

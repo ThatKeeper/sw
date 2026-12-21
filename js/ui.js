@@ -24,11 +24,11 @@ const UI = {
   // --- Campaña ---
   say(s) { this.hint(s); clearTimeout(this.hintTimer); this.hintTimer = setTimeout(() => this.hint(''), 1900); },
   replay(id) { const t = $(id); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); },
-  place(a, b) { this.paint('placeA', a, 36, PAL.bone[4], PAL.sand[3]); $('placeB').textContent = b; this.replay('place'); },
+  place(a, b) { this.paint('placeA', a, 36, PAL.bone[4], PAL.sand[3]); $('placeB').textContent = b; $('toast').classList.remove('on'); this.replay('place'); },
   news(a, b, c) { const q = this.newsQ || (this.newsQ = []); q.push([a, b, c]); if (!this.newsOn) this.nextNews(); },
   nextNews() { const n = this.newsQ.shift(); this.newsOn = !!n; if (!n) return; const [a, b, c] = n; $('news').replaceChildren(el('b', '', a), b, el('small', '', c || '')); this.replay('news'); if (a !== 'Encargo cumplido') Sfx.play('papel'); setTimeout(() => this.nextNews(), this.newsQ.length ? 2600 : 4600); },
   weapon(k) { this.say(WEAPON[k].name); }, coin(n) { this.coins = { n: (this.coins && Game.time - this.coins.t < 2 ? this.coins.n : 0) + n, t: Game.time }; },
-  boss(e, name, sub) { Hud.boss = e ? { e, name, sub, v: 0 } : null; if (e) this.toast(name, sub); },
+  boss(e, name, sub) { Hud.boss = e ? { e, name, sub, v: 0 } : null; if (e) { $('place').classList.remove('on'); this.toast('', sub); } },
   camp() {
     const S = Camp.S, near = Camp.near; const o = near && !Eye.on ? `${near.id}${Camp.label(near)}` : ''; if (this.cache.prompt !== o) { this.cache.prompt = o; $('prompt').replaceChildren(...(o ? [el('kbd', '', 'E'), Camp.label(near) + (near.k === 'npc' ? ' con ' + NPC[near.id].name.split(',')[0] : near.k === 'door' ? ' en ' + ROOMS[near.id].name : '')] : [])); }
     const c = this.coins && Game.time - this.coins.t < 2.5 ? ` (+${this.coins.n})` : ''; this.set('purse', `${S.silver} plata${c}  ${S.souls} almas`); this.set('timer', Camp.timer ? Camp.timer.label + ': ' + Math.ceil(Camp.timer.t) : '');
