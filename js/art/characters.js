@@ -110,7 +110,8 @@ const Hero = {
 const Foes = {
   // Devuelve [clave, función de dibujo] del fotograma que corresponde al estado del enemigo
   frame(e, t) {
-    const mv = Math.abs(e.vx) > 8 && e.ground, st = e.st, ph = n => ((Math.floor(e.anim / TAU * n) % n) + n) % n, slow = Math.floor((t + e.x * 0.01) * 4) % 4, hurt = e.stun > 0.1;
+    if (Beasts.has[e.kind]) return Beasts.frame(e, t);
+    const mv = Math.abs(e.vx) > 8 && e.ground, st = e.st, ph = n => ((Math.floor(e.anim / TAU * n) % n) + n) % n, slow = Math.floor((t + e.x * 0.01) * 4) % 4, hurt = e.stun > 0.1 || e.broken > 0;
     if (e.kind === 'dummy') { const w = e.wob ? Math.round(Math.sin(t * 40) * e.wob * 8) : 0; return ['d' + w, g => this.dummy(g, w)]; }
     if (e.kind === 'raider') { const a = hurt ? 'hurt' : st === 'windup' ? 'wind' : st === 'lunge' ? 'lunge' : st === 'rest' ? 'rest' : !e.ground ? 'air' : mv ? 'run' : 'idle', f = a === 'run' ? ph(8) : a === 'idle' || a === 'rest' ? slow : 0; return ['r' + a + f, g => this.raider(g, a, f)]; }
     if (e.kind === 'gunner') { const a = hurt ? 'hurt' : st === 'aim' ? 'aim' : !e.ground ? 'air' : mv ? 'run' : 'idle', f = a === 'run' ? ph(8) : a === 'idle' ? slow : 0, n = a === 'aim' ? Math.round(Math.atan2(Math.sin(e.aim), Math.cos(e.aim) * e.dir) / 0.12) : 0; return ['g' + a + f + ',' + n, g => this.gunner(g, a, f, n * 0.12)]; }

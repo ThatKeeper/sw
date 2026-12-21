@@ -12,9 +12,15 @@ const Render = {
     const k = Math.ceil(View.s / A); View.cv.width = w * k; View.cv.height = h * k; screenG.imageSmoothingEnabled = false;
     css.width = View.w * View.s / dpr + 'px'; css.height = View.h * View.s / dpr + 'px'; css.imageRendering = View.s % A ? 'auto' : 'pixelated';
     document.documentElement.style.setProperty('--px', View.s / dpr + 'px');
-    this.sky = [Scenery.sky(w, h, PAL.skyCalm, 0), Scenery.sky(w, h, PAL.skyFight, 0.55)];
+    this.skies = {}; this.skyFor(this.skyKey || null);
     this.edge = [this.makeEdge(PAL.ink, ART.vignette), this.makeEdge(PAL.crimson[2], 0.1)];
     this.motes = Array.from({ length: ART.dust }, () => ({ x: vr() * w, y: vr() * h, z: vrnd(0.3, 1.1), p: vr() * 9 }));
+  },
+  // Cielo de cada ambiente, en caché; bajo tierra basta con un fondo liso
+  skyFor(key) {
+    this.skyKey = key; const B = key ? BIOME[key] : null, w = artC.width, h = artC.height, dawn = B && B.sky && Camp.S && Camp.one('fin_alba'), id = dawn ? 'alba' : B ? (B.sky ? key : '') : 'base'; if (!id) { this.sky = null; return; }
+    const bake = () => dawn ? [Scenery.sky(w, h, ['#2a1a2c', '#4a2a3a', '#7a3f42', '#ab5f45', '#d58a52', '#eeb36a', '#f7d695', '#fff0c4'], 0, true), Scenery.sky(w, h, PAL.skyFight, 0.55)] : [Scenery.sky(w, h, B ? B.calm : PAL.skyCalm, 0), Scenery.sky(w, h, B ? B.fight : PAL.skyFight, 0.55)];
+    this.sky = this.skies[id] || (this.skies[id] = bake());
   },
   makeEdge(col, size) { // viñeta de tinta con borde de pincel irregular
     const w = artC.width, h = artC.height, [c, g] = mkCanvas(w, h), im = g.createImageData(w, h), k = rgb(col), m = h * size;
@@ -47,7 +53,12 @@ const Render = {
 
   parallax(cam, w, h) {
     const base = (WORLD_H - View.h) * A, tile = (c, x, y) => { for (let i = -(((x % SW) + SW) % SW); i < w; i += SW) G.drawImage(c, Math.round(i), Math.round(y)); };
-    if (this.mood < 1) G.drawImage(this.sky[0], 0, 0); if (this.mood > 0) { G.globalAlpha = this.mood; G.drawImage(this.sky[1], 0, 0); G.globalAlpha = 1; }
+    const B = Decor.biome; if (!this.sky) R(G, 0, 0, w, h, B.bg[0][0]); else if (this.mood < 1) G.drawImage(this.sky[0], 0, 0); if (this.sky && this.mood > 0) { G.globalAlpha = this.mood; G.drawImage(this.sky[1], 0, 0); G.globalAlpha = 1; }
+    if (Scenery.layer[0][3]) { // galerías: se repiten también en vertical
+      for (const [c, k] of Scenery.layer) { const cw = c.width, ch = c.height, x0 = -(((cam.x * k) % cw) + cw) % cw, y0 = -(((cam.y * k) % ch) + ch) % ch; for (let y = y0; y < h; y += ch) for (let x = x0; x < w; x += cw) G.drawImage(c, Math.round(x), Math.round(y)); }
+      return;
+    }
+   
     Scenery.layer.forEach(([c, k, col], i) => {
       const y = h - 660 - (cam.y - base) * k * 0.6, x = cam.x * k + 40; tile(c, x, y); if (y + 640 < h) R(G, 0, y + 640, w, h - y - 640, col);
       if (i < 2) { G.globalAlpha = ART.fog * (1 - this.mood * 0.45); tile(Scenery.fog, x * 1.25 + this.t * (6 + i * 5) + i * 700, y + 352 + i * 62); G.globalAlpha = 1; return; }
@@ -62,7 +73,7 @@ const Render = {
     for (const m of this.motes) {
       const hot = m.p < this.mood * 5; m.x += (hot ? 42 : 9) * m.z * dt; m.y += (hot ? -34 * m.z : Math.sin(this.t + m.p) * 5) * dt;
       const x = (((m.x - cam.x * m.z * 0.5) % w) + w) % w, y = (((m.y - cam.y * m.z * 0.5) % h) + h) % h, s = m.z > 0.8 ? 2 : 1;
-      R(G, x, y, s, s, hot ? PAL.ember[1 + Math.floor(this.t * 6 + m.p) % 2] : PAL.sand[m.z > 0.7 ? 2 : 1]);
+      R(G, x, y, s, s, hot ? PAL.ember[1 + Math.floor(this.t * 6 + m.p) % 2] : (Decor.biome ? Decor.biome.mote : PAL.sand)[m.z > 0.7 ? 2 : 1]);
     }
   },
 
@@ -75,18 +86,21 @@ const Render = {
     const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(cam.x + w, WORLD_W * A) - sx, hh = Math.min(cam.y + h, Scenery.canvas.height) - sy;
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
-    Light.draw(G, this.t, inside); Scenery.props(G, Game.time, inside); VFX.draw(G, true);
+    Light.draw(G, this.t, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); VFX.draw(G, true);
+    const dim = k => { if (!Game.camp || !Decor.biome) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
     // Personajes y efectos
-    if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, 130)) Actors.enemy(e); }
-    Actors.player(p); if (!title) Actors.shots(); Actors.particles(); VFX.draw(G, false);
+    if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
+    Actors.player(p); if (!title) Actors.shots(); Actors.particles(); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
     // Pantalla: aire, viñeta e interfaz
     G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); VFX.drawFocus(G, cam, w, h);
     G.globalAlpha = 0.5 + this.mood * 0.4; G.drawImage(this.edge[0], 0, 0); G.globalAlpha = 1;
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
-      Hud.gun(G, Game.time, h);
+      if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
+      if (mode !== 'fin' && mode !== 'talk') Hud.gun(G, Game.time, h, w);
     }
     if (mode === 'play') { Hud.markers(G, cam, w, h); Hud.crosshair(G, this.t); }
+    if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
     screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height);
   },
 };

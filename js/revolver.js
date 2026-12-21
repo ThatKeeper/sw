@@ -7,13 +7,13 @@
 const EMPTY = 0, LIVE = 1, SPENT = 2, FINE = 3;
 
 class Revolver {
-  constructor(emit = () => {}) {
-    this.emit = emit;
+  constructor(emit = () => {}, cap = 6) {
+    this.emit = emit; this.cap = cap; this.kind = 'revolver'; this.mods = {};
     this.skill = 0;
     this.reset();
   }
   reset() {
-    this.ch = [LIVE, LIVE, LIVE, LIVE, LIVE, LIVE];
+    this.ch = Array(this.cap).fill(LIVE);
     this.idx = 0;          // cámara bajo el martillo / frente a la ventana de carga
     this.state = 'closed';
     this.t = 0;
@@ -71,13 +71,13 @@ class Revolver {
     if (this.ejectT > 0) return this.hold('insert');
     if (this.fumbleT > 0) return;
     let slot = -1;
-    for (let i = 0; i < 6; i++) { const k = (this.idx + i) % 6; if (this.ch[k] === EMPTY) { slot = k; break; } }
+    for (let i = 0; i < this.cap; i++) { const k = (this.idx + i) % this.cap; if (this.ch[k] === EMPTY) { slot = k; break; } }
     if (slot < 0) return this.emit(this.count(SPENT) ? 'blocked' : 'full');
     if (this.since < this.seatMin) {
       this.fumbleT = CFG.gun.fumble; this.chain = 0; this.since = 9;
       return this.emit('fumble');
     }
-    const fine = this.inRhythm;
+    const fine = this.inRhythm || !!this.blessed; // blessed: habilidad que afina la carga
     this.chain = fine ? this.chain + 1 : 0;
     this.ch[slot] = fine ? FINE : LIVE;
     this.idx = slot;
@@ -85,8 +85,17 @@ class Revolver {
     this.emit('insert', { fine, chain: this.chain });
   }
 
+  // Gasta una bala viva sin pasar por el gatillo (Ojo Muerto). Devuelve si había alguna.
+  take() {
+    if (this.state !== 'closed') this.lock();
+    const k = this.nextLive(); if (k < 0) return false;
+    this.ch[k] = SPENT; this.idx = (k + 1) % this.cap; this.cool = 0.12; return true;
+  }
+  // Rellena de golpe: descanso, ejecución con recarga...
+  refill(kind = LIVE) { this.ch = this.ch.map(c => c === FINE ? FINE : kind); this.since = 9; }
+
   nextLive() {
-    for (let i = 0; i < 6; i++) { const k = (this.idx + i) % 6; if (this.ch[k] === LIVE || this.ch[k] === FINE) return k; }
+    for (let i = 0; i < this.cap; i++) { const k = (this.idx + i) % this.cap; if (this.ch[k] === LIVE || this.ch[k] === FINE) return k; }
     return -1;
   }
   trigger(fanning = false) {
@@ -98,8 +107,8 @@ class Revolver {
     if (k < 0) { this.cool = 0.16; this.fan = false; return this.emit('dry'); }
     const fine = this.ch[k] === FINE;
     this.ch[k] = SPENT;
-    this.idx = (k + 1) % 6;
-    this.cool = fanning ? CFG.gun.fanDelay : CFG.gun.fireDelay;
+    this.idx = (k + 1) % this.cap;
+    this.cool = (fanning ? CFG.gun.fanDelay : CFG.gun.fireDelay) * (this.mods.gatillo ? 0.68 : 1);
     this.fan = true;
     this.emit('shot', { fine, fanning });
   }

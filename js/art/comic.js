@@ -45,9 +45,9 @@ const VFX = {
 
   // --- Avisos del juego ---
   shot(p, a, end, fine) {
-    const q = 25 + (fine ? 3 : 0), x = (p.sx + Math.cos(a) * q) * A, y = (p.sy + Math.sin(a) * q - 1) * A, s = vr() * 99, r = fine ? 30 : 21;
+    const W = WEAPON[p.gun.kind] || WEAPON.revolver, lk = p.gun.kind === 'revolver' ? 0 : W.reach - 33, big = W.shake > 4.5 ? 1.5 : 1, q = 25 + lk + (fine ? 3 : 0), x = (p.sx + Math.cos(a) * q) * A, y = (p.sy + Math.sin(a) * q - 1) * A, s = vr() * 99, r = (fine ? 30 : 21) * big;
     this.add(0.075, (g, k) => { const f = Math.floor(k * 2), cone = (l, w) => spin([0, -w, l, 0, 0, w, -6, 0], a, x, y); if (!f) { star(g, PAL.ink, x, y, r * 0.5 + 3, r + 4, 9, s); P(g, PAL.ink, cone(r * 2.5 + 7, r * 0.42 + 3)); star(g, PAL.ember[2], x, y, r * 0.45, r, 9, s); P(g, PAL.ember[3], cone(r * 2.5, r * 0.42)); star(g, PAL.ember[4], x, y, r * 0.25, r * 0.6, 7, s); P(g, PAL.ember[4], cone(r * 1.7, r * 0.2)); } else { star(g, PAL.ink, x, y, r * 0.35, r * 0.75, 7, s + 1); star(g, PAL.ember[3], x, y, r * 0.22, r * 0.55, 7, s + 1); } });
-    this.puff(p.sx + Math.cos(a) * 28, p.sy + Math.sin(a) * 28, 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(p.sx + Math.cos(a) * 26, p.sy + Math.sin(a) * 26, fine ? 224 : 176);
+    this.puff(p.sx + Math.cos(a) * (28 + lk), p.sy + Math.sin(a) * (28 + lk), big > 1 ? 6 : 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(p.sx + Math.cos(a) * 26, p.sy + Math.sin(a) * 26, fine ? 224 : 176);
     if (fine) this.streaks(p.sx + Math.cos(a) * 26, p.sy + Math.sin(a) * 26, a, 0.5, 5, 60, PAL.ember[3]);
     if (end.tile !== undefined) { const wood = end.tile === CRATE || end.tile === PLANKS; this.burst(end.x, end.y, 11, [PAL.sand[4], PAL.bone[4]], 0.09, 6); this.puff(end.x, end.y, 3, -Math.cos(a) * 0.6, wood ? [PAL.wood[4], PAL.wood[3]] : undefined); Scenery.splat(end.x * A + Math.cos(a) * 4, end.y * A + Math.sin(a) * 4, 5, PAL.ink); }
   },
@@ -60,11 +60,11 @@ const VFX = {
     if (o.melee) this.streaks(x, y, d > 0 ? 0 : Math.PI, 0.5, 5, 54, PAL.bone[4]); Scenery.splat(x * A + d * 14, y * A + 4, head ? 15 : 8, vr() < 0.5 ? PAL.ink : PAL.crimson[0]);
   },
   kill(e, o) {
-    const x = e.x, y = e.y - e.h / 2, d = o.dir || 1, big = e.kind === 'brute', exec = e.lastHead || o.melee || o.fine || big; if (e.kind === 'dummy') { this.burst(x, y, 24, [PAL.sand[4], PAL.bone[4]], 0.14, 9); this.puff(x, y, 7); return; }
+    const x = e.x, y = e.y - e.h / 2, d = o.dir || 1, big = !!KINDS[e.kind].heavy, exec = e.lastHead || o.melee || o.fine || big; if (e.kind === 'dummy') { this.burst(x, y, 24, [PAL.sand[4], PAL.bone[4]], 0.14, 9); this.puff(x, y, 7); return; }
     // El cuerpo se parte: primero silueta, luego dos mitades que se vuelven tinta
-    const spr = Sprites.get(...((k) => [k[0], e.dir, k[1]])(Foes.frame(e, Game.time))), cut = e.lastHead ? -e.h * A + 16 : -e.h * A * 0.5, X = x * A, Y = e.y * A, up = vrnd(120, 210), inkS = Sprites.flat(spr, PAL.ink), hot = Sprites.flat(spr, exec ? PAL.crimson[4] : PAL.bone[4]);
+    const F = Foes.frame(e, Game.time), spr = Sprites.get(F[0], e.dir, F[1], F[2]), cut = e.lastHead && !KINDS[e.kind].big ? -e.h * A + 16 : -e.h * A * 0.5, X = x * A, Y = e.y * A, up = vrnd(120, 210), inkS = Sprites.flat(spr, PAL.ink), hot = Sprites.flat(spr, exec ? PAL.crimson[4] : PAL.bone[4]);
     this.add(exec ? 0.6 : 0.42, (g, k, f) => {
-      const { OX, OY, W: w, H: h } = Sprites; if (f.t < (exec ? 0.09 : 0.05)) { g.drawImage(inkS, X - OX + 2, Y - OY + 2); g.drawImage(hot, X - OX, Y - OY); return; }
+      const OX = spr.ox, OY = spr.oy, w = spr.width; if (f.t < (exec ? 0.09 : 0.05)) { g.drawImage(inkS, X - OX + 2, Y - OY + 2); g.drawImage(hot, X - OX, Y - OY); return; }
       const t = f.t - 0.05, img = k < 0.45 ? spr : inkS, c = OY + cut, lose = Math.floor(k * 5) * 3; // la mitad inferior se hunde, la superior vuela
       const ox = X - OX + d * 150 * t, oy = Y - OY - up * t + 620 * t * t; if (k < 0.8 || Math.floor(k * 30) % 2) { g.drawImage(img, 0, 0, w, c, ox, oy, w, c); g.drawImage(img, 0, c, w, OY - c - lose + 2, X - OX - d * 20 * t, Y + cut + lose, w, OY - c - lose + 2); }
     });
@@ -83,11 +83,22 @@ const VFX = {
   land(p, v) { this.puff(p.x - 5, p.y, 3, -1); this.puff(p.x + 5, p.y, 3, 1); },
   slam(e) { this.burst(e.x + e.dir * 18, e.y - 3, 46, [PAL.sand[4], PAL.bone[4]], 0.16, 12, 1.5); this.puff(e.x + e.dir * 16, e.y, 10); this.streaks(e.x + e.dir * 18, e.y - 2, -Math.PI / 2, 1.2, 9, 90, PAL.sand[3], 0.2); this.word('¡BROOM!', e.x + e.dir * 18, e.y - 52, true); Scenery.splat((e.x + e.dir * 18) * A, e.y * A + 6, 24, PAL.ink); Light.flash(e.x + e.dir * 18, e.y, 176, 0.12); },
   bell(b, strong) { const x = b.x * A, y = b.y * A; this.add(strong ? 0.6 : 0.4, (g, k) => { for (let i = 0; i < 3; i++) { const r = (strong ? 520 : 90) * k - i * 26; if (r > 20) O(g, x, y, r, i ? PAL.violet[3] : PAL.bone[4], 0, TAU, strong ? 3 - i : 2); } }, { back: true }); this.word('¡TOLÓN!', b.x, b.y - 26, strong); },
+  // --- Campaña ---
+  muzzle(e, a, h, k = 1) { const x = e.x + Math.cos(a) * 20, y = e.y - h + Math.sin(a) * 20; this.burst(x, y, 16 * k, [PAL.ember[2], PAL.ember[4]], 0.08, 7); this.puff(x, y, 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(x, y, 128); },
+  alert(e) { const X = () => e.x * A, Y = () => (e.y - e.h) * A - 22; this.add(0.55, (g, k) => { if (e.dead) return; const x = X(), y = Y() - Math.min(1, k * 6) * 10; P(g, PAL.ink, [x - 6, y - 15, x + 7, y - 15, x + 4, y + 2, x - 3, y + 2]); P(g, PAL.ember[3], [x - 3, y - 13, x + 4, y - 13, x + 2, y, x - 1, y]); R(g, x - 4, y + 3, 9, 8, PAL.ink); R(g, x - 2, y + 4, 5, 5, PAL.ember[3]); }); },
+  vanish(e) { const x = e.x, y = e.y - e.h / 2; this.burst(x, y, 30, [PAL.violet[2], PAL.violet[4]], 0.16, 9); this.ink(x, y, 0, 10, PAL.violet[1], 0.9); this.puff(x, e.y, 5, 0, [PAL.violet[2], PAL.violet[1]]); },
+  ringOut(x, y, r, col) { const X = x * A, Y = y * A; this.add(0.45, (g, k) => { const q = r * A * (1 - (1 - k) ** 2); for (const [d, c, w] of [[0, PAL.ink, 6], [0, col, 3], [-9, col, 1]]) if (q + d > 4) O(g, X, Y, q + d, c, 0, TAU, Math.max(1, Math.round(w * (1 - k * 0.7)))); }, { back: true }); },
+  ghost(e) { const F = Foes.frame(e, Game.time), c = Sprites.flat(Sprites.get(F[0], e.dir, F[1], F[2]), PAL.violet[2]), x = Math.round(e.x * A) - c.ox, y = Math.round(e.y * A) - c.oy; this.add(0.28, (g, k) => { g.globalAlpha = 0.6 * (1 - k); g.drawImage(c, x, y); g.globalAlpha = 1; }, { back: true }); },
+  slamAt(x, y) { this.slam({ x, y, dir: 0 }); },
   gun(p, ev, d) { // cada paso de la recarga tiene su propio trazo junto al arma
     const h = p.hand; if (!h) return; const x = h.x, y = h.y;
     if (ev === 'latch') this.streaks(x, y, -Math.PI / 2, 0.6, 3, 16, PAL.bone[4], 0.1, false);
     else if (ev === 'open') { const X = x * A, Y = y * A, f = p.face; this.add(0.13, (g, k) => O(g, X, Y, 20 + k * 4, PAL.bone[4], f > 0 ? 0.2 + k : 1.6, f > 0 ? 1.7 : 2.9 - k, 2)); }
     else if (ev === 'eject' && d) this.streaks(x, y, Math.PI / 2, 0.8, 4 + d, 34, PAL.ember[3], 0.14);
+    else if (ev === 'lever') { const X = x * A, Y = y * A; if (d.good) this.burst(x, y, 11, [PAL.ember[3], '#ffffff'], 0.1, 7); else this.add(0.1, (g, k) => O(g, X, Y + 6, 9 + k * 5, PAL.bone[3], 0.3, 2.8, 2)); }
+    else if (ev === 'bolt') this.streaks(x, y, p.face > 0 ? Math.PI : 0, 0.3, 3, 26, PAL.bone[4], 0.1, false);
+    else if (ev === 'clip') this.burst(x, y, 18, [PAL.sand[4], PAL.ember[4]], 0.12, 8);
+    else if (ev === 'jam') this.streaks(x, y, Math.PI / 2, 0.9, 4, 20, PAL.crimson[4], 0.16);
     else if (ev === 'insert') this.burst(x, y, d.fine ? 17 : 8, d.fine ? [PAL.ember[3], '#ffffff'] : [PAL.sand[4], PAL.bone[4]], d.fine ? 0.14 : 0.08, d.fine ? 8 : 5);
     else if (ev === 'closed' || ev === 'slam') this.streaks(x, y, p.face > 0 ? 0 : Math.PI, 1.2, 5, 28, PAL.bone[4], 0.1);
     else if (ev === 'fumble') this.streaks(x, y, Math.PI / 2, 0.7, 3, 20, PAL.crimson[4], 0.16);

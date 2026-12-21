@@ -5,7 +5,7 @@ const SW = 2048; // ancho de las capas, que se repiten en horizontal
 
 const Scenery = {
   // Eclipse con rayos de buril; el mismo dibujo sirve para los dos registros con distinta tinta
-  sky(w, h, pal, heat) {
+  sky(w, h, pal, heat, sun = false) {
     const [c, g] = mkCanvas(w, h), im = g.createImageData(w, h), d = im.data, cols = pal.map(rgb), sx = w * 0.66, sy = h * 0.27, H = h * 0.66;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const dx = x - sx, dy = y - sy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), u = y / H;
@@ -16,6 +16,7 @@ const Scenery = {
       const p = cols[clamp(Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] / 16), 0, 7)], i = (y * w + x) * 4; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255;
     }
     g.putImageData(im, 0, 0);
+    if (sun) { star(g, pal[6], sx, sy, 54, 84, 26, 3); D(g, sx, sy, 52, pal[7]); D(g, sx, sy, 47, '#ffffff'); return c; }
     const hot = heat ? PAL.ember : [0, 0, PAL.sand[3], PAL.sand[4], PAL.sand[5]];
     star(g, hot[3], sx, sy, 50, 70, 26, 3); D(g, sx, sy, 53, hot[4]); D(g, sx, sy, 49, PAL.ink); D(g, sx + 3, sy - 3, 44, '#060304');
     if (heat) { O(g, sx, sy, 46, PAL.crimson[2], 2, 3.4, 2); } return c;
@@ -177,6 +178,9 @@ const Scenery = {
       const e = i => i < 5 ? 5 + i * 1.6 : i < 25 ? 13 + (i - 5) * 0.12 + ((i - 5) / 20) ** 3 * 3 : 18 + (i - 25) * 0.9; for (let i = -1; i < 34; i++) { const q = e(Math.max(0, i)), ox = x + sw * (i + 14) / 40; R(g, ox - q - 2, y - 19 + i, q * 2 + 4, 1, PAL.ink); } for (let i = 0; i < 32; i++) { const q = e(i), ox = x + sw * (i + 14) / 40; R(g, ox - q, y - 18 + i, q * 2, 1, C[1]); R(g, ox - q * 0.2, y - 18 + i, q * 1.2, 1, C[2]); R(g, ox + q * 0.45, y - 18 + i, 3, 1, C[3]); if (i === 9 || i === 24) R(g, ox - q, y - 18 + i, q * 2, 2, C[0]); } L(g, x - 5 + sw * 0.6, y - 4, x - 1 + sw * 0.7, y + 6, 1, PAL.ink); D(g, x + sw * 1.5, y + 17, 4, PAL.ink); D(g, x + sw * 1.5, y + 17, 2.5, S[2]);
       if (Game.mode === 'play' && Game.wave === 0) { const ay = y + 40 + Math.sin(t * 5) * 5; P(g, PAL.ink, [x, ay - 5, x + 15, ay + 13, x + 6, ay + 13, x + 6, ay + 25, x - 6, ay + 25, x - 6, ay + 13, x - 15, ay + 13]); P(g, PAL.ember[3], [x, ay - 1, x + 10, ay + 11, x + 3, ay + 11, x + 3, ay + 22, x - 3, ay + 22, x - 3, ay + 11, x - 10, ay + 11]); }
     }
-    for (const k of w.barrels) if (k.on && inside(k.x * A, k.y * A, 40)) g.drawImage(this.item(k.fuse > 0 ? 'barrel!' : 'barrel', g => { const x = 0, y = 0, hot = k.fuse > 0; P(g, PAL.ink, [x - 13, y, x - 15, y - 10, x - 15, y - 25, x - 12, y - 35, x + 12, y - 35, x + 15, y - 25, x + 15, y - 10, x + 13, y]); P(g, hot ? PAL.ember[4] : PAL.crimson[1], [x - 11, y - 1, x - 13, y - 10, x - 13, y - 25, x - 10, y - 33, x + 10, y - 33, x + 13, y - 25, x + 13, y - 10, x + 11, y - 1]); if (hot) return; P(g, PAL.crimson[2], [x, y - 1, x, y - 33, x + 10, y - 33, x + 13, y - 25, x + 13, y - 10, x + 11, y - 1]); R(g, x + 7, y - 31, 2, 29, PAL.crimson[3]); for (const u of [-28, -9]) { R(g, x - 14, y + u, 28, 4, S[1]); R(g, x + 2, y + u, 11, 1, S[3]); } for (const u of [-6, 0]) R(g, x + u, y - 32, 1, 31, PAL.crimson[0]); P(g, PAL.bone[3], [x - 6, y - 21, x - 3, y - 24, x + 4, y - 24, x + 7, y - 20, x + 5, y - 15, x + 3, y - 12, x - 3, y - 12, x - 5, y - 15]); R(g, x - 4, y - 19, 3, 3, PAL.ink); R(g, x + 2, y - 19, 3, 3, PAL.ink); R(g, x - 1, y - 14, 1, 2, PAL.ink); R(g, x + 1, y - 14, 1, 2, PAL.ink); L(g, x + 3, y - 34, x + 7, y - 40, 1, PAL.sand[3]); }), Math.round(k.x * A) - 40, Math.round(k.y * A) - 60);
+    this.barrels(g, inside);
+  },
+  barrels(g, inside) { const S = PAL.steel;
+    for (const k of World.barrels) if (k.on && inside(k.x * A, k.y * A, 40)) g.drawImage(this.item(k.fuse > 0 ? 'barrel!' : 'barrel', g => { const x = 0, y = 0, hot = k.fuse > 0; P(g, PAL.ink, [x - 13, y, x - 15, y - 10, x - 15, y - 25, x - 12, y - 35, x + 12, y - 35, x + 15, y - 25, x + 15, y - 10, x + 13, y]); P(g, hot ? PAL.ember[4] : PAL.crimson[1], [x - 11, y - 1, x - 13, y - 10, x - 13, y - 25, x - 10, y - 33, x + 10, y - 33, x + 13, y - 25, x + 13, y - 10, x + 11, y - 1]); if (hot) return; P(g, PAL.crimson[2], [x, y - 1, x, y - 33, x + 10, y - 33, x + 13, y - 25, x + 13, y - 10, x + 11, y - 1]); R(g, x + 7, y - 31, 2, 29, PAL.crimson[3]); for (const u of [-28, -9]) { R(g, x - 14, y + u, 28, 4, S[1]); R(g, x + 2, y + u, 11, 1, S[3]); } for (const u of [-6, 0]) R(g, x + u, y - 32, 1, 31, PAL.crimson[0]); P(g, PAL.bone[3], [x - 6, y - 21, x - 3, y - 24, x + 4, y - 24, x + 7, y - 20, x + 5, y - 15, x + 3, y - 12, x - 3, y - 12, x - 5, y - 15]); R(g, x - 4, y - 19, 3, 3, PAL.ink); R(g, x + 2, y - 19, 3, 3, PAL.ink); R(g, x - 1, y - 14, 1, 2, PAL.ink); R(g, x + 1, y - 14, 1, 2, PAL.ink); L(g, x + 3, y - 34, x + 7, y - 40, 1, PAL.sand[3]); }), Math.round(k.x * A) - 40, Math.round(k.y * A) - 60);
   },
 };

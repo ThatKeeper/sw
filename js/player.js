@@ -5,36 +5,46 @@ class Player {
     Object.assign(this, { x, y, w: P.w, h: P.h, vx: 0, vy: 0, face: 1, hp: P.hp, maxHp: P.hp, ground: true, drop: 0,
       coyote: 0, jumpBuf: 0, airJumps: 0, dashT: 0, dashes: P.dashCharges, inv: 0, whipT: 0, whipCd: 0, hurtT: 0,
       kick: 0, flash: 0, run: 0, aim: 0, gunAng: 0, gunDist: 9, handT: 0, spin: 0, dead: false });
-    this.gun = new Revolver((ev, d) => this.onGun(ev, d));
+    this.gun = new Revolver((ev, d) => this.onGun(ev, d)); this.guns = { revolver: this.gun };
+    this.swap = 0; this.flaskT = 0; this.lassoCd = 0; this.combo = 0; this.comboT = 0; this.fresh = 0; this.stepD = 0;
+  }
+  get maxDash() { return CFG.player.dashCharges + (Game.camp && Camp.up('espuela') ? 1 : 0); }
+  // Cambiar de arma es inmediato, pero la que sale tarda un suspiro en apuntar
+  draw(kind) {
+    const g = this.guns[kind]; if (!g || g === this.gun || Eye.on) return; if (this.gun.state !== 'closed' && this.gun.latchRelease) { this.gun.slam(); }
+    this.gun = g; g.cool = Math.max(g.cool, 0.1); this.swap = 0.16; this.fresh = 1; Hud.rot = null; Sfx.play('desenfunda'); UI.weapon(kind);
   }
   get sx() { return this.x + this.face; }
   get sy() { return this.y - 18; }
 
   update(dt) {
     const P = CFG.player, I = Input;
-    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT']) this[k] = Math.max(0, this[k] - dt);
+    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'flaskT', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still']) this[k] = Math.max(0, (this[k] || 0) - dt);
     this.kick *= Math.pow(0.0008, dt);
     const m = Game.mouse(); this.aim = Math.atan2(m.y - this.sy, m.x - this.sx);
     if (Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
 
-    const dir = I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
+    const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
+    if (this.duel > 0) { I.take('Space', 'KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'); }
     if (I.take('Space', 'KeyW', 'ArrowUp')) this.jumpBuf = P.jumpBuffer;
     if (I.take('KeyS', 'ArrowDown') && this.onPlat) { this.drop = 0.16; this.y += 1; }
 
     // Dash en ocho direcciones
-    this.dashes = Math.min(P.dashCharges, this.dashes + dt / P.dashRegen);
+    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen);
     if (I.take('ShiftLeft', 'ShiftRight') && this.dashes >= 1 && this.dashT <= 0) {
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;
       const n = Math.hypot(dx, dy);
-      this.dashes--; this.dashT = P.dashTime; this.inv = Math.max(this.inv, P.dashInv);
+      this.hook = null; this.dashes--; this.dashT = P.dashTime; this.inv = Math.max(this.inv, P.dashInv);
       this.vx = dx / n * P.dashSpeed; this.vy = dy / n * P.dashSpeed * 0.85;
       if (dy > 0) this.drop = P.dashTime;
       Sfx.play('dash'); VFX.dash(this);
       if (this.gun.state !== 'closed') Game.style('dash', 4);
     }
 
-    if (this.dashT > 0) {
+    if (this.hook) this.reel(dt, dir);
+    else if (this.dashT > 0) {
+      if (Game.camp && Camp.up('sombra')) for (const e of Game.enemies) if (!e.dead && !(e.rising > 0) && e.shadow !== this.dashes && Math.abs(e.x - this.x) < e.w / 2 + 9 && Math.abs(e.y - this.y) < 30) { e.shadow = this.dashes; e.damage(12, { dir: Math.sign(this.vx) || 1, melee: true, x: e.x, y: e.y - 12 }); }
       this.dashT -= dt;
       if (this.dashT <= 0) { this.vx *= P.dashKeep; this.vy *= 0.4; }
     } else {
@@ -45,7 +55,7 @@ class Player {
     }
 
     // Salto: con margen al dejar el borde y al pulsar antes de aterrizar
-    if (this.jumpBuf > 0) {
+    if (this.jumpBuf > 0 && !this.hook) {
       const base = this.ground || this.coyote > 0;
       if (base || this.airJumps > 0) {
         if (!base) { this.airJumps--; this.spin = 1; }
@@ -64,6 +74,7 @@ class Player {
       this.coyote = P.coyote; this.airJumps = Game.skills.jump ? 1 : 0;
       if (!was && this.fallV > 180) { Sfx.play('land'); VFX.land(this); Render.v.land = 0.09; }
       this.run += this.vx * dt * 0.085;
+      this.stepD += Math.abs(this.vx) * dt; if (this.stepD > 46) { this.stepD = 0; Sfx.play('paso', Game.camp ? Camp.floor : 0); }
       if (Math.abs(this.vx) > 120 && Math.random() < dt * 14) FX.add(this.x, this.y - 1, -this.vx * 0.15, rnd(-30, -5), 0.35, '#b08a58', 2, 60);
     }
     this.spin = Math.max(0, this.spin - dt * 3.2);
@@ -72,10 +83,12 @@ class Player {
     const g = this.gun;
     if (I.take('KeyR')) g.latchPress();
     if (I.takeUp('KeyR') || !I.held('KeyR')) g.latchRelease();
+    if (Game.camp) this.campKeys(I, m);
     if (I.take('KeyE')) g.eject();
     if (I.take('Mouse2', 'KeyQ')) g.insert();
     if (I.take('KeyF', 'Mouse1')) this.whip();
-    if (I.take('Mouse0')) g.trigger();
+    if (Eye.on || this.swap > 0) { if (I.take('Mouse0')) Eye.on && !Eye.firing && Eye.mark(m); }
+    else if (I.take('Mouse0')) g.trigger();
     else if (Game.skills.fan && I.held('Mouse0') && g.fan && g.state === 'closed') g.trigger(true);
     if (!I.held('Mouse0')) g.fan = false;
     g.update(dt);
@@ -88,13 +101,50 @@ class Player {
     this.gunAng += (target - this.gunAng) * Math.min(1, dt * (open ? 28 : 45));
     this.gunDist += ((open ? 7 : 9) - this.gunDist) * Math.min(1, dt * 25);
 
-    const W = World;
+    const W = World; if (!W.arena) return;
     if (W.bottle.on && this.hp < this.maxHp && Math.hypot(this.x - W.bottle.x, this.y - W.bottle.y) < 14) {
       W.bottle.on = false; this.heal(50); Sfx.play('learn'); Game.toast('Whisky del minero', '+50 de salud');
     }
     if (W.relic.on && Math.hypot(this.x - W.relic.x, this.y - W.relic.y) < 16) {
-      W.relic.on = false; this.maxHp += 30; this.heal(130); Sfx.play('learn'); Game.toast('Herradura del ahorcado', '+30 de salud máxima');
+      W.relic.on = false; if (Game.camp) Camp.set('seis_reliquia'); this.maxHp += 30; this.heal(130); Sfx.play('learn'); Game.toast('Herradura del ahorcado', '+30 de salud máxima');
     }
+  }
+  // Teclas que solo existen en la campaña
+  campKeys(I, m) {
+    if (I.take('KeyV')) Eye.toggle();
+    if (I.take('KeyG', 'KeyH')) this.drink();
+    if (I.take('KeyC')) this.lasso(m);
+    WEAPON_ORDER.forEach((k, i) => { if (I.take('Digit' + (i + 1))) this.draw(k); });
+    const w = I.wheel; if (w) { I.wheel = 0; const own = WEAPON_ORDER.filter(k => this.guns[k]), i = own.indexOf(this.gun.kind); this.draw(own[(i + Math.sign(w) + own.length) % own.length]); }
+    this.gun.blessed = this.blessT > 0;
+    if (Camp.near && I.take('KeyE')) Camp.interact(Camp.near);
+  }
+  drink() {
+    if (this.flaskT > 0 || this.hp >= this.maxHp) return; if (Camp.S.flasks <= 0) { Sfx.play('nope'); return UI.say('No queda nada en la petaca'); }
+    const k = Camp.up('licor'); Camp.S.flasks--; this.flaskT = k ? 0.25 : CFG.flask.time; this.heal(CFG.flask.heal + (k ? 20 : 0)); Sfx.play('petaca'); VFX.streaks(this.x, this.y - 14, -Math.PI / 2, 0.9, 7, 40, PAL.ember[3], 0.24, false);
+  }
+  // Lazo: se engancha a los ganchos, atrae a los ligeros y te lleva hasta los pesados
+  lasso(m) {
+    if (!Camp.has('h_lazo') || this.lassoCd > 0) return; const L = CFG.lasso; let best = null;
+    for (const h of World.hooks || []) { const d = Math.hypot(h.x - this.x, h.y - this.y + 18); if (d < L.range && d > 20 && h.y < this.y && World.sees(this.x, this.y - 18, h.x, h.y)) { const w = Math.hypot(h.x - m.x, h.y - m.y); if (!best || w < best.w) best = { x: h.x, y: h.y, w, t: 0 }; } }
+    let foe = null; for (const e of Game.enemies) { if (e.dead || e.under || e.rising > 0 || (KINDS[e.kind].ghost && !e.solid)) continue; const d = Math.hypot(e.x - this.x, e.y - this.y), w = Math.hypot(e.x - m.x, e.y - e.h / 2 - m.y); if (d < L.range && w < 42 && (!foe || w < foe.w) && World.sees(this.x, this.y - 18, e.x, e.y - e.h / 2)) foe = { e, w }; }
+    if (!best && !foe) { Sfx.play('nope'); return; } this.lassoCd = L.cd; Sfx.play('lazo');
+    if (foe && (!best || foe.w < best.w)) {
+      const e = foe.e, s = Math.sign(this.x - e.x) || 1; this.rope = { x: e.x, y: e.y - e.h / 2, t: 0.22 };
+      if (KINDS[e.kind].heavy) { this.hook = { x: e.x - Math.sign(e.x - this.x) * (e.w / 2 + 12), y: e.y - 30, t: 0.3 }; } else { e.vx = s * 420; e.vy = -150; e.ground = false; e.stun = Math.max(e.stun, 0.75); e.wake(); e.go('move'); Game.style('lasso', 14); }
+      return;
+    }
+    this.hook = best; this.dashT = 0; this.ground = false; this.vy = Math.min(this.vy, -60);
+  }
+  reel(dt, dir) {
+    const h = this.hook, dx = h.x - this.x, dy = h.y - (this.y - 14), d = Math.hypot(dx, dy); this.rope = { x: h.x, y: h.y, t: 0.05 };
+    if (d < 16 || h.t > 0.75) { this.vy = -CFG.lasso.pull * 0.72; this.vx = (dir || 0) * 150; this.hook = null; this.airJumps = Game.skills.jump ? 1 : 0; return; }
+    this.vx = dx / d * CFG.lasso.pull; this.vy = dy / d * CFG.lasso.pull; h.t += dt;
+  }
+  execute(e) { // remate sobre un enemigo rendido
+    this.whipCd = 0.5; this.whipT = 0.13; this.whipDone = new Set([e]); this.whipOpen = true; this.whipDir = this.face = e.x > this.x ? 1 : -1; this.inv = Math.max(this.inv, 0.6); this.vx = this.face * 60;
+    Sfx.play('ejecuta'); Game.freeze(0.16); Game.shake(7); Game.slow = 0.35; Eye.gain('exec'); Game.style('exec', 45); this.heal(CFG.exec.heal); if (Camp.up('bendita')) this.blessT = 6; if (Camp.up('verdugo')) this.gun.refill();
+    VFX.word('¡BANG!', e.x, e.y - e.h, true); VFX.concentrate(e.x, e.y - e.h / 2, 0.25, PAL.crimson[2]); e.lastHead = true; e.damage(9999, { dir: this.face, melee: true, exec: true, fine: true, x: e.x, y: e.y - e.h + 4 });
   }
   heal(n) { this.hp = Math.min(this.maxHp, this.hp + n); }
 
@@ -102,6 +152,8 @@ class Player {
     const hx = this.x + this.face * 8, hy = this.y - 19;
     switch (ev) {
       case 'shot': Game.shoot(this, d); break;
+      case 'lever': Sfx.play(d.good ? 'palancaBien' : 'palanca'); FX.add(hx, hy, -this.face * rnd(20, 70), -130, 4, '#d9a441', 2, 700, 0.45, true); break;
+      case 'bolt': Sfx.play('cerrojo'); break; case 'clip': Sfx.play('peine'); break; case 'jam': case 'needBolt': Sfx.play('nope'); break;
       case 'latch': case 'swing': case 'open': case 'dry': Sfx.play(ev); break;
       case 'close': Sfx.play('swing'); break;
       case 'closed': case 'slam': Sfx.play('closed'); break;
@@ -119,28 +171,32 @@ class Player {
 
   whip() {
     if (this.whipCd > 0) return;
+    if (Game.camp) { const e = Game.enemies.find(e => e.broken > 0 && !e.dead && Math.hypot(e.x - this.x, (e.y - this.y) * 0.8) < 46); if (e) return this.execute(e); this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 0.75; }
     this.whipOpen = this.gun.slam();
     this.whipT = 0.13; this.whipCd = 0.36; this.whipDone = new Set(); this.whipDir = this.face;
     this.vx += this.face * 70; Sfx.play('whip');
   }
   whipHits() {
-    const cx = this.x + this.whipDir * 18, cy = this.y - 14, inside = (x, y, hw, hh) => Math.abs(x - cx) < 20 + hw && Math.abs(y - cy) < 19 + hh;
+    const cx = this.x + this.whipDir * 18, cy = this.y - 14, big = Game.camp && (this.combo === 2 || Camp.up('reflejos')) ? 5 : 0, inside = (x, y, hw, hh) => Math.abs(x - cx) < 20 + big + hw && Math.abs(y - cy) < 19 + hh;
     for (const b of Game.shots) if (!b.mine && !b.wave && inside(b.x, b.y, 4, 4)) { // devolver la bala con el arma
-      b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2;
+      if (b.kind === 'pillar') continue;
+      b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2; b.grav = 0; Eye.gain('parry'); if (Game.camp && Camp.up('reflejos')) for (let i = 0; i < 2; i++) { const g = this.gun, k = g.ch.findIndex(c => c === SPENT || c === EMPTY); if (g.kind === 'revolver' && k >= 0) g.ch[k] = FINE; }
       Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); VFX.parry(this, b); Game.style('parry', 30); this.heal(6); this.inv = Math.max(this.inv, 0.25);
     }
     for (const e of Game.enemies) {
       if (e.rising > 0 || e.dead || this.whipDone.has(e) || !inside(e.x, e.y - e.h / 2, e.w / 2, e.h / 2)) continue;
       this.whipDone.add(e);
-      const hit = e.damage(this.whipOpen ? CFG.dmg.whipOpen : CFG.dmg.whip, { dir: this.whipDir, melee: true, x: e.x - this.whipDir * 5, y: this.y - 16 });
+      const k = Game.camp ? (this.combo === 2 ? 1.7 : 1) * (Camp.up('culata') ? 1.5 : 1) : 1;
+      const hit = e.damage((this.whipOpen ? CFG.dmg.whipOpen : CFG.dmg.whip) * k, { dir: this.whipDir, melee: true, x: e.x - this.whipDir * 5, y: this.y - 16 });
       Game.freeze(0.05); Game.shake(3); Sfx.play(hit ? 'thud' : 'clang'); Game.style(this.whipOpen ? 'slam' : 'whip', this.whipOpen ? 14 : 8);
     }
-    if (inside(68 * T + 8, 20 * T, 8, 24)) World.breakPlanks();
+    if (World.arena) { if (inside(68 * T + 8, 20 * T, 8, 24)) World.breakPlanks(); }
   }
 
   hurt(n, fromX) {
     if (this.inv > 0 || this.dead || Game.god) return false;
-    this.hp -= n; this.inv = CFG.player.hurtInv; this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
+    if (Game.camp) { if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (Camp.S.easy) n = Math.ceil(n * 0.6); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
+    this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv; this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
     VFX.playerHurt(this, this.x < fromX ? -1 : 1);

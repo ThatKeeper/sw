@@ -52,18 +52,18 @@ function star(g, c, x, y, r0, r1, n, seed = 0, rot = 0, sx = 1) {
 // Pinta fn una vez, añade luz de contorno, rayado de grabado y línea de tinta de grosor variable, y guarda el resultado.
 // Para usar sprites definitivos basta con llenar Sprites.override[clave] con una imagen del mismo tamaño y origen.
 const EMIT = new Set([...PAL.ember.slice(2), ...PAL.violet.slice(3), PAL.crimson[4]].map(h => parseInt(h.slice(1), 16)));
-const [preC, preG] = mkCanvas(240, 200, true);
+const [preC, preG] = mkCanvas(420, 360, true);
 const Sprites = {
   cache: new Map(), override: {}, W: 200, H: 170, OX: 100, OY: 130,
   get(key, dir, fn, o = {}) {
-    if (this.override[key]) return this.override[key];
+    if (this.override[key]) { const c = this.override[key]; c.ox ??= this.OX; c.oy ??= this.OY; return c; }
     const k = key + (dir < 0 ? '<' : '>') + (o.line || ''); let c = this.cache.get(k);
     if (!c) { if (this.cache.size > 900) this.cache.clear(); c = this.bake(fn, dir, o); this.cache.set(k, c); }
     return c;
   },
-  bake(fn, dir, { line = PAL.ink, rim = PAL.sand[5] } = {}) {
-    const { W, H, OX, OY } = this, [c, g] = mkCanvas(W, H, true);
-    preG.setTransform(1, 0, 0, 1, 0, 0); preG.clearRect(0, 0, 240, 200); preG.translate(OX, OY); fn(preG); preG.setTransform(1, 0, 0, 1, 0, 0);
+  bake(fn, dir, { line = PAL.ink, rim = PAL.sand[5], big = false } = {}) { // big: lienzo doble para jefes y colosos
+    const [W, H, OX, OY] = big ? [400, 340, 200, 270] : [this.W, this.H, this.OX, this.OY], [c, g] = mkCanvas(W, H, true); c.ox = OX; c.oy = OY;
+    preG.setTransform(1, 0, 0, 1, 0, 0); preG.clearRect(0, 0, 420, 360); preG.translate(OX, OY); fn(preG); preG.setTransform(1, 0, 0, 1, 0, 0);
     if (dir < 0) { g.translate(OX * 2, 0); g.scale(-1, 1); } g.drawImage(preC, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
     const im = g.getImageData(0, 0, W, H), s = im.data, d = new Uint8ClampedArray(s), rc = rgb(rim), lc = rgb(line), op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && s[(y * W + x) * 4 + 3] > 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -82,7 +82,7 @@ const Sprites = {
   // Versión de un solo color para destellos y siluetas
   flat(c, col) {
     const m = c.flat || (c.flat = {}); if (m[col]) return m[col];
-    const [f, g] = mkCanvas(c.width, c.height); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return m[col] = f;
+    const [f, g] = mkCanvas(c.width, c.height); f.ox = c.ox; f.oy = c.oy; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return m[col] = f;
   },
 };
 // Rótulos: la tipografía se convierte en píxeles puros, con tinta alrededor

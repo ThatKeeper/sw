@@ -18,8 +18,8 @@ const Light = {
   flash(x, y, r, life = 0.09) { if (ART.flash) this.flashes.push({ x: x * A, y: y * A, r, life, max: life }); },
   update(dt) { for (const f of this.flashes) f.life -= dt; this.flashes = this.flashes.filter(f => f.life > 0); },
   draw(g, t, inside) { // sobre el decorado y por debajo de los personajes
-    for (const k of Scenery.lamps) { const x = k.x * A, y = k.y * A; if (inside(x, y, 60)) this.halo(g, x, y, 40, PAL.ember[1], 0.34 + Math.sin(t * 9 + k.i * 3) * 0.05 + Math.sin(t * 23 + k.i) * 0.04); }
-    for (const b of Game.shots) if (!b.wave && inside(b.x * A, b.y * A, 60)) this.halo(g, b.x * A, b.y * A, 32, b.mine ? PAL.ember[2] : PAL.violet[2], 0.6);
+    for (const k of Scenery.lamps) { const x = k.x * A, y = k.y * A; if (inside(x, y, 60)) this.halo(g, x, y, k.r ? 32 + Math.round(k.r / 32) * 8 : 40, k.col || PAL.ember[1], 0.34 + Math.sin(t * 9 + k.i * 3) * 0.05 + Math.sin(t * 23 + k.i) * 0.04); }
+    for (const b of Game.shots) if (!b.wave && b.kind !== 'spike' && b.kind !== 'pillar' && inside(b.x * A, b.y * A, 60)) this.halo(g, b.x * A, b.y * A, 32, b.mine || b.kind && b.kind !== 'acid' ? PAL.ember[1] : b.kind ? '#3d4a1e' : PAL.violet[2], 0.6); for (const [x, y, r, c] of Decor.glows || []) if (inside(x, y, 120)) this.halo(g, x, y, Math.min(128, Math.round(r / 8) * 8), c, 0.4 + Math.sin(t * 2.3 + x) * 0.06); for (const [x, y] of Decor.fires || []) if (inside(x, y, 100)) this.halo(g, x, y - 16, 80, PAL.ember[1], 0.45 + Math.sin(t * 13 + x) * 0.07);
     for (const s of Game.souls) if (inside(s.x * A, s.y * A, 40)) this.halo(g, s.x * A, s.y * A, 24, PAL.ember[1], 0.45);
     for (const f of this.flashes) this.reveal(g, f.x, f.y, f.r * (0.7 + 0.3 * f.life / f.max), Math.min(1, f.life / f.max * 1.3) * ART.flash);
   },

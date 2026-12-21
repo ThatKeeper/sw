@@ -1,18 +1,26 @@
 // Escenario: rejilla de casillas de 16 px, colisiones, trazado de balas y objetos interactivos.
-const T = 16, MW = 76, MH = 27, WORLD_W = MW * T, WORLD_H = MH * T;
-const AIR = 0, ROCK = 1, CRATE = 2, PLAT = 3, GATE = 4, PLANKS = 5;
+// Las dimensiones cambian con cada sala (ver rooms.js); la arena original mide 76x27.
+const T = 16;
+let MW = 76, MH = 27, WORLD_W = MW * T, WORLD_H = MH * T;
+const AIR = 0, ROCK = 1, CRATE = 2, PLAT = 3, GATE = 4, PLANKS = 5, CRACK = 6, SPIKE = 7, GHOST = 8, OOZE = 9, SEAL = 10;
+// Lo que frena cuerpos y balas. PLAT y GHOST solo sostienen desde arriba; SPIKE y OOZE hieren al tocarlos.
+const SOLID = [false, true, true, false, true, true, true, false, false, false, true];
 
 const World = {
   grid: new Uint8Array(MW * MH),
   spawns: [[6, 22], [14, 22], [22, 22], [30, 22], [38, 24], [51, 22], [12, 18], [38, 18], [63, 17], [71, 17]]
     .map(([c, r]) => ({ x: c * T + 8, y: r * T })),
   fill(c0, r0, c1, r1, v) { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) this.grid[r * MW + c] = v; },
-  at(c, r) { return c < 0 || c >= MW ? ROCK : r < 0 ? AIR : r >= MH ? ROCK : this.grid[r * MW + c]; },
-  solid(c, r) { const t = this.at(c, r); return t !== AIR && t !== PLAT; },
+  room: null, arena: true, ghost: false, objs: [],
+  resize(w, h) { MW = w; MH = h; WORLD_W = w * T; WORLD_H = h * T; if (this.grid.length !== w * h) this.grid = new Uint8Array(w * h); this.grid.fill(AIR); },
+  at(c, r) { return c < 0 || c >= MW || r < 0 || r >= MH ? Rooms.outside(this.room, c, r) : this.grid[r * MW + c]; },
+  solid(c, r) { return SOLID[this.at(c, r)]; },
+  isPlat(c, r) { const t = this.at(c, r); return t === PLAT || (t === GHOST && this.ghost); },
   solidPx(x, y) { return this.solid(Math.floor(x / T), Math.floor(y / T)); },
 
+  // La arena original: el pueblo de Seis Tumbas
   build() {
-    this.grid.fill(AIR);
+    this.resize(76, 27); this.arena = true; this.objs = []; this.room = null;
     const f = this.fill.bind(this);
     f(0, 22, MW - 1, MH - 1, ROCK);
     f(0, 0, 1, 21, ROCK); f(MW - 2, 0, MW - 1, 21, ROCK);    // paredes del cañón
@@ -34,19 +42,19 @@ const World = {
   refill() { for (const b of this.barrels) { b.on = true; b.fuse = 0; } this.bottle.on = true; },
 
   update(dt) {
-    const b = this.bell;
+    for (const k of this.barrels) if (k.on && k.fuse > 0 && (k.fuse -= dt) <= 0) Game.explode(k);
+    if (!this.arena) return; const b = this.bell;
     b.cd = Math.max(0, b.cd - dt); b.swing *= Math.pow(0.35, dt);
     if (this.target.hit) this.gateY = Math.min(48, this.gateY + 60 * dt);
-    for (const k of this.barrels) if (k.on && k.fuse > 0 && (k.fuse -= dt) <= 0) Game.explode(k);
   },
   openGate() {
     if (this.target.hit) return;
-    this.target.hit = true; this.fill(58, 19, 58, 21, AIR);
+    this.target.hit = true; this.fill(58, 19, 58, 21, AIR); if (Game.camp) Camp.set('seis_mina');
     Sfx.play('gate'); Game.toast('La mina se ha abierto', 'Al este, bajo la meseta');
   },
   breakPlanks() {
-    if (this.at(68, 20) !== PLANKS) return;
-    this.fill(68, 19, 68, 21, AIR); Sfx.play('crack'); Game.shake(4);
+    if (!this.arena || this.at(68, 20) !== PLANKS) return;
+    this.fill(68, 19, 68, 21, AIR); Sfx.play('crack'); Game.shake(4); if (Game.camp) Camp.set('seis_tablas');
     for (let i = 0; i < 26; i++) FX.add(68 * T + 8, 19 * T + Math.random() * 48, rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(['#8a6438', '#46301f', '#2d1b14']), 3, 700, 0.3);
   },
 
@@ -70,7 +78,7 @@ const World = {
       const r = Math.floor(ny / T), top = r * T; let land = false, plat = true;
       for (let c = Math.floor((e.x - hw) / T); c <= Math.floor((e.x + hw) / T); c++) {
         if (this.solid(c, r)) { land = true; plat = false; }
-        else if (this.at(c, r) === PLAT && !(e.drop > 0) && e.y <= top + 0.01) land = true;
+        else if (this.isPlat(c, r) && !(e.drop > 0) && e.y <= top + 0.01) land = true;
       }
       if (land) { e.y = top; e.fallV = e.vy; e.vy = 0; e.ground = true; e.onPlat = plat; } else e.y = ny;
     } else if (this.boxHits(e.x - hw, ny - e.h, e.x + hw, e.y - 0.01)) {
@@ -116,7 +124,7 @@ const FX = {
       const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
       if (p.bounce) {
         if (World.solidPx(nx, p.y)) p.vx *= -p.bounce; else p.x = nx;
-        const hit = World.solidPx(p.x, ny) || (p.vy > 0 && World.at(Math.floor(p.x / T), Math.floor(ny / T)) === PLAT && Math.floor(p.y / T) < Math.floor(ny / T));
+        const hit = World.solidPx(p.x, ny) || (p.vy > 0 && World.isPlat(Math.floor(p.x / T), Math.floor(ny / T)) && Math.floor(p.y / T) < Math.floor(ny / T));
         if (hit) {
           if (p.casing && p.vy > 50 && p.rang < 2) { p.rang++; Sfx.play('casing'); }
           p.vy = Math.abs(p.vy) < 40 ? 0 : -p.vy * p.bounce; p.vx *= 0.6; if (!p.vy) p.grav = 0;
