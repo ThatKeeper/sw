@@ -2,8 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Seis tumbas</title>
-<meta name="claude:search" content="Seis tumbas es un metroidvania 2D: un western gótico sobrenatural en pixel art entintado. Un ahorcado sin nombre explora tres regiones, recarga cada arma a mano, usa el Ojo Muerto y decide qué hacer con un sol que lleva seis años parado. Se juega con teclado y ratón.">
+<title>Deadwood Gospel</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icono/icono-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icono/icono-192.png">
+<link rel="apple-touch-icon" href="assets/icono/icono-192.png">
+<meta name="claude:search" content="Deadwood Gospel es un metroidvania 2D: un western gótico sobrenatural en pixel art entintado. Un ahorcado sin nombre explora tres regiones, recarga cada arma a mano, usa el Ojo Muerto y decide qué hacer con un sol que lleva seis años parado. Se juega con teclado y ratón.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/fuentes/fuentes.css">
 <style>
@@ -41,6 +44,7 @@ kbd { font: 16px/1.5 Rye, serif; display: inline-block; min-width: 1.6em; paddin
 .screen { position: fixed; inset: 0; display: none; overflow: auto; }
 .ready[data-mode=title] #title, body[data-mode=pause] #pause, body[data-mode=dead] #dead { display: flex; }
 #title { background: linear-gradient(90deg, #0b0608f5 0 30%, #0b060800 66%); }
+#title .home { width: min(1100px, 100%); }
 #title .view { display: none; } #title:not([data-view=inicio]) .home { display: none; }
 #title[data-view=partidas] [data-name=partidas], #title[data-view=oleadas] [data-name=oleadas], #title[data-view=controles] [data-name=controles], #title[data-view=creditos] [data-name=creditos] { display: block; animation: slide .18s both; }
 @keyframes slide { from { opacity: 0; transform: translateX(-24px); } } @media (prefers-reduced-motion: reduce) { #title .view { animation: none !important; } }
@@ -158,7 +162,7 @@ button:disabled { filter: saturate(.35) brightness(.72); cursor: default; } butt
 
 <section class="screen" id="title" data-view="inicio">
   <div class="panel home">
-    <h1 aria-label="Seis tumbas"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
+    <h1 aria-label="Deadwood Gospel"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
     <nav class="menu" aria-label="Menú principal">
       <button id="go">Jugar</button><button data-go="partidas">Partidas</button><button data-go="oleadas">Modo Oleadas</button>
       <button id="openOpts">Opciones</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button>
@@ -225,7 +229,7 @@ button:disabled { filter: saturate(.35) brightness(.72); cursor: default; } butt
 <section class="screen" id="fin"><div class="panel">
   <h2><canvas class="word" id="finT" role="img"></canvas></h2>
   <div id="finText"></div><p id="finStats" class="dim"></p>
-  <p class="dim">Seis tumbas. Fin de la primera parte: Polvo de Sangre, Las Entrañas y Tierra Consagrada.</p>
+  <p class="dim">Deadwood Gospel. Fin de la primera parte: Polvo de Sangre, Las Entrañas y Tierra Consagrada.</p>
   <button class="main" id="finGo">Seguir explorando</button>
 </div></section>
 

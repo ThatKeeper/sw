@@ -78,7 +78,7 @@ async function boot() {
   await Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"'].map(f => document.fonts.load(f, 'Áñ¡A'))).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
   await Promise.race([Assets.load(), new Promise(r => setTimeout(r, 6000))]);
   World.build(); Game.player = new Player(33 * T - 24, 22 * T); Render.boot(); Opts.load(); Sfx.menu = 'portada'; Sfx.theme = 'portada';
-  UI.paint('logo1', 'SEIS', 74, PAL.bone[4], PAL.sand[3], 4); UI.paint('logo2', 'TUMBAS', 74, PAL.bone[4], PAL.crimson[3], 4); UI.paint('pauseT', 'Pausa', 40, PAL.bone[4], PAL.sand[3]); UI.paint('deadT', 'Has caído', 48, PAL.crimson[4], PAL.crimson[2]);
+  UI.paint('logo1', 'DEADWOOD', 74, PAL.bone[4], PAL.sand[3], 4); UI.paint('logo2', 'GOSPEL', 74, PAL.bone[4], PAL.crimson[3], 4); UI.paint('pauseT', 'Pausa', 40, PAL.bone[4], PAL.sand[3]); UI.paint('deadT', 'Has caído', 48, PAL.crimson[4], PAL.crimson[2]);
   document.querySelectorAll('canvas[data-word]').forEach(c => { const w = Words.get(c.dataset.word, 40, PAL.bone[4], { low: PAL.sand[3], th: 3 }); c.width = w.width; c.height = w.height; c.style.setProperty('--w', w.width); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.dataset.word); c.getContext('2d').drawImage(w, 0, 0); });
   addEventListener('resize', () => { Render.resize(); if (Game.mode !== 'title') Game.snapCam(); });
   document.body.classList.add('ready'); UI.mode('title'); requestAnimationFrame(t => Game.loop(t));

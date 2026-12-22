@@ -9,3 +9,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [003-tres-regiones](003-tres-regiones/CAMBIOS.md) | 2026-12-21 21:20 | Campaña metroidvania: tres regiones, cuatro armas y Ojo Muerto |
 | [004-confines-y-bovedas](004-confines-y-bovedas/CAMBIOS.md) | 2026-12-21 22:05 | Los Confines y las Bóvedas de Ventura: la campaña pasa de 53 a 96 salas |
 | [005-assets-voces-y-expedientes](005-assets-voces-y-expedientes/CAMBIOS.md) | 2026-12-22 03:17 | Carpeta de assets, portada nueva, voces, menú radial, expedientes y modo de pruebas |
+| [006-deadwood-gospel](006-deadwood-gospel/CAMBIOS.md) | 2026-12-22 03:23 | El juego pasa a llamarse Deadwood Gospel |

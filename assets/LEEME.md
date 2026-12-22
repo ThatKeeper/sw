@@ -9,6 +9,7 @@ Todo lo que el juego toca y pinta desde archivo está aquí. Para cambiar algo, 
 | `fondos/<ambiente>-0, 1, 2.png` | Las tres capas de profundidad de cada ambiente, de la más lejana a la más cercana | Basta con cambiar el PNG |
 | `musica/<tema>-calma.mp3`, `-combate.mp3` | Un bucle por lugar y estado | Cambia el MP3 y, si dura otra cosa, su `bucle` (segundos) en `indice/musica.json` e `indice.js` |
 | `sonidos/efectos`, `sonidos/enemigos`, `sonidos/voces` | Efectos, cinco gritos por enemigo en dos tomas, y las cinco vocales de cada personaje (una cada 0,25 s) | Ejecuta después `node herramientas/empaquetar-assets.js` |
+| `icono` | El icono del juego en varios tamaños y el original | Cambia los PNG |
 | `fuentes` | Las tipografías y sus licencias | Se declaran en `fuentes.css` |
 
 `sonidos/paquete.js`, `indice.js`, `indice/`, `generado.json` y `firma.txt` los escriben las herramientas. El paquete existe porque, al abrir el juego con doble clic, el navegador no deja leer sonidos sueltos.

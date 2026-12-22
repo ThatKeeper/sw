@@ -1,4 +1,6 @@
-# Seis tumbas
+<img src="assets/icono/icono-192.png" width="96" alt="">
+
+# Deadwood Gospel
 
 Metroidvania de acción, western gótico y pixel art. JavaScript y canvas, sin dependencias ni compilación.
 

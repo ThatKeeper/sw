@@ -47,5 +47,8 @@ Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de ef
 `herramientas/exportar-assets.js` abre el juego con los assets apagados, recorre poses, objetos y sonidos y los graba. `Sprites.get`, `Scenery.item`, `Things.put2`, `Decor.back`, `Sfx.play`, `Sfx.foe` y `Sfx.talk` piden primero el archivo y solo si no está lo generan.
 **Si cambias el dibujo o el sonido en el código, vuelve a exportar**: `tests/assets.test.js` compara la huella del código con la de la última exportación y falla si se ha quedado vieja.
 
+## Nombre
+El juego se llama Deadwood Gospel. «Seis Tumbas» es solo el pueblo donde empieza, y `seis-tumbas-*` se conserva como clave de guardado para no perder las partidas anteriores.
+
 ## Lo que se recoge
 `js/data/expedientes.js` manda. Un `doc` tiene que pertenecer a un expediente (si no, el juego no arranca). Un `chest` solo lleva `vida`, `petaca` u `ojo`. Un `spot` de encargo lleva `when` y no aparece hasta que alguien lo pide.
