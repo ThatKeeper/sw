@@ -20,7 +20,7 @@ const Game = {
   camp: false, fighting: false, delayed: [],     // camp: la partida en curso es la campaña (js/campaign/camp.js)
 
   start(wave = 0) {
-    this.camp = false; Eye.reset(); Eye.v = 0; this.delayed = []; Hud.boss = null; Decor.arena(); Render.skyFor(null); Sfx.scene(null); World.build(); FX.clear(); VFX.clear();
+    this.camp = false; Eye.reset(); Eye.v = 0; this.delayed = []; Hud.boss = null; Decor.arena(); Render.skyFor(null); Sfx.scene(); World.build(); FX.clear(); VFX.clear();
     this.player = new Player(31 * T, 22 * T);
     this.enemies = []; this.shots = []; this.souls = []; this.dummyBack = []; this.queue = []; this.recent = [];
     this.styleV = 0; this.kills = 0; this.slow = 0; this.frozen = 0; this.brk = 0; this.spawnT = 0; this.acc = 0;
@@ -36,7 +36,7 @@ const Game = {
   toTitle() { // vuelve a la portada con la arena de fondo
     this.camp = false; this.fighting = false; Eye.reset(); Hud.boss = null; this.enemies = []; this.shots = []; this.souls = []; this.delayed = []; Decor.arena(); World.build(); FX.clear(); VFX.clear(); this.player = new Player(33 * T - 24, 22 * T); this.shakeV = 0; Render.skyFor(null); Sfx.scene(null); this.setMode('title');
   },
-  setMode(m) { this.mode = m; Input.clear(); UI.mode(m); },
+  setMode(m) { this.mode = m; Wheel.on = false; delete document.body.dataset.wheel; Input.clear(); UI.mode(m); },
   togglePause() {
     if (this.mode === 'play') this.setMode('pause');
     else if (this.mode === 'pause') { this.setMode('play'); Sfx.init(); }
@@ -174,7 +174,7 @@ const Game = {
     if (this.camp && Camp.busy(dt)) return;
     if (this.frozen > 0) { this.frozen -= dt; return; }
     if (this.slow > 0) { this.slow -= dt; dt *= 0.35; }
-    Eye.update(dt); const real = dt, slow = Eye.on || Eye.firing > 0; let pd = dt; if (slow) { dt *= CFG.eye.world; pd *= CFG.eye.hero; }
+    Wheel.update(dt); if (Wheel.on) dt *= CFG.radial; Eye.update(dt); const real = dt, slow = Eye.on || Eye.firing > 0; let pd = dt; if (slow) { dt *= CFG.eye.world; pd *= CFG.eye.hero; }
     this.time += dt;
     const p = this.player;
     if (!p.dead) p.update(pd);
@@ -184,7 +184,7 @@ const Game = {
     }
     if (this.mode !== 'play') return; // una interacción puede haber abierto un menú
     p.muzzle = Math.max(0, (p.muzzle || 0) - dt);
-    for (const e of this.enemies) if (!e.dead) e.update(dt);
+    for (const e of this.enemies) if (!e.dead && !Secret.still) { Sfx.from = e; e.update(dt); Sfx.from = null; }
     this.enemies = this.enemies.filter(e => !e.dead);
     if (this.delayed.length) { for (const d of this.delayed) d.t -= dt; const due = this.delayed.filter(d => d.t <= 0); if (due.length) { this.delayed = this.delayed.filter(d => d.t > 0); for (const d of due) d.fn(); } }
     World.update(dt); this.updateShots(dt); this.updateSouls(dt); FX.update(dt); this.runWaves(dt);
@@ -260,10 +260,10 @@ const Game = {
   loop(now) {
     requestAnimationFrame(t => Game.loop(t));
     const dt = Math.min(0.05, Math.max(0, now - (this.last ?? now)) / 1000); this.last = now;
-    Sfx.heat = this.mode === 'play' && this.fighting ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode);
+    Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode);
     if (this.mode === 'play') {
-      this.acc += dt;
-      while (this.acc >= STEP && this.mode === 'play') { this.step(STEP); this.acc -= STEP; }
+      this.acc += dt * Secret.speed;
+      while (this.acc >= STEP && this.mode === 'play') { Secret.step(STEP); this.step(STEP); Secret.after(); this.acc -= STEP; }
     } else if (this.mode === 'title') {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
       this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.7 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;

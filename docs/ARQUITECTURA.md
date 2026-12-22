@@ -8,8 +8,11 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `foes-confines`, `bosses`, `boss-ventura`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
-| Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados |
-| Interfaz | `ui.js`, `index.html` | Pantallas y botones |
+| Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados: el taller del que salen los archivos de `assets/`. Los arreglos por lugar están en `ARREGLOS` y `ROOM_THEME` |
+| Assets | `assets.js`, `assets/` | Carga hojas, música y sonidos grabados; si falta algo, se genera al vuelo |
+| Voces | `voces.js`, `data/voces.js` | Garganta sintetizada: enemigos y personajes, con su tipografía |
+| Interfaz | `ui.js`, `portada.js`, `index.html` | Pantallas, portada y opciones |
+| Pruebas a mano | `secreto.js` | Panel de F2. Sus ganchos son `step`, `after` y `draw` |
 
 ## Regla central: todo lo que el mundo recuerda es una bandera
 `Camp.S.flags` guarda llaves, decisiones, cofres y jefes. Salas, misiones y diálogos son condiciones sobre ellas:
@@ -39,3 +42,10 @@ Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se al
 
 ## Rendimiento
 Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.
+
+## Assets grabados
+`herramientas/exportar-assets.js` abre el juego con los assets apagados, recorre poses, objetos y sonidos y los graba. `Sprites.get`, `Scenery.item`, `Things.put2`, `Decor.back`, `Sfx.play`, `Sfx.foe` y `Sfx.talk` piden primero el archivo y solo si no está lo generan.
+**Si cambias el dibujo o el sonido en el código, vuelve a exportar**: `tests/assets.test.js` compara la huella del código con la de la última exportación y falla si se ha quedado vieja.
+
+## Lo que se recoge
+`js/data/expedientes.js` manda. Un `doc` tiene que pertenecer a un expediente (si no, el juego no arranca). Un `chest` solo lleva `vida`, `petaca` u `ojo`. Un `spot` de encargo lleva `when` y no aparece hasta que alguien lo pide.

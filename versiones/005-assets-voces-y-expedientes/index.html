@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Seis tumbas</title>
+<meta name="claude:search" content="Seis tumbas es un metroidvania 2D: un western gótico sobrenatural en pixel art entintado. Un ahorcado sin nombre explora tres regiones, recarga cada arma a mano, usa el Ojo Muerto y decide qué hacer con un sol que lleva seis años parado. Se juega con teclado y ratón.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/fuentes/fuentes.css">
+<style>
+:root { color-scheme: dark; --bone: #dfcd9f; --paper: #b7a175; --blood: #7f1420; --brass: #ffb93e; --ink: #0b0608; --wood: #2d1b14; --px: 3px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--bone); font: 20px/1.25 "IM Fell English", Georgia, serif; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; top: 0; left: 0; }
+body[data-mode=play] { cursor: none; }
+/* Los rótulos son lienzos: 1 píxel de arte = medio --px, igual que el juego */
+canvas.word { display: block; width: calc(var(--w, 1) * var(--px) / 2); max-width: 100%; image-rendering: pixelated; }
+
+.play-only { position: fixed; pointer-events: none; text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 0 0 6px var(--ink); }
+body:not([data-mode=play]) .play-only { display: none; }
+body[data-mode=title] .keys .camp { display: list-item; } body:not([data-camp]) .camp-only { display: none; }
+#wave { top: 14px; left: 20px; font: 21px/1.2 Rye, serif; }
+#rank { top: 6px; right: 12px; }
+#gunbox { left: calc(var(--px) * 80); bottom: calc(var(--px) * 30); }
+#state { font: 17px/1.3 Rye, serif; color: var(--paper); }
+#steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 3px 0 0; padding: 0; list-style: none; }
+#steps li { opacity: .55; white-space: nowrap; }
+#steps li.can { opacity: 1; }
+#steps li.off { display: none; }
+#steps li.now { color: var(--brass); }
+#steps li.now kbd { background: var(--brass); }
+/* Teclas como etiquetas de papel recortado */
+kbd { font: 16px/1.5 Rye, serif; display: inline-block; min-width: 1.6em; padding: 0 .4em; margin-right: .35em; text-align: center; background: var(--bone); color: var(--ink); text-shadow: none; clip-path: polygon(0 8%, 12% 0, 46% 6%, 88% 0, 100% 12%, 96% 52%, 100% 92%, 62% 100%, 30% 94%, 4% 100%, 3% 55%); }
+#hint { left: 0; right: 0; bottom: 30%; text-align: center; font-size: 25px; color: #ff9d7a; }
+#toast { top: 13%; left: 0; right: 0; opacity: 0; padding: 8px 16px 12px; text-align: center; background: radial-gradient(closest-side, #0b0608c0, #0b060890 45%, #0b060800) center / min(900px, 100%) 100% no-repeat; }
+#toast.on { animation: toast 3.2s both; }
+#toastA { margin: 0 auto; }
+#toastB { font-size: 25px; }
+@keyframes toast { 0% { opacity: 0; transform: scaleX(.6); } 4%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#esc { right: 18px; bottom: 14px; }
+
+.screen { position: fixed; inset: 0; display: none; overflow: auto; }
+.ready[data-mode=title] #title, body[data-mode=pause] #pause, body[data-mode=dead] #dead { display: flex; }
+#title { background: linear-gradient(90deg, #0b0608f5 0 30%, #0b060800 66%); }
+#title .view { display: none; } #title:not([data-view=inicio]) .home { display: none; }
+#title[data-view=partidas] [data-name=partidas], #title[data-view=oleadas] [data-name=oleadas], #title[data-view=controles] [data-name=controles], #title[data-view=creditos] [data-name=creditos] { display: block; animation: slide .18s both; }
+@keyframes slide { from { opacity: 0; transform: translateX(-24px); } } @media (prefers-reduced-motion: reduce) { #title .view { animation: none !important; } }
+#title:not([data-view=inicio]) { background: linear-gradient(90deg, #0b0608f8 0 46%, #0b060840 88%); }
+.menu { display: grid; justify-items: start; gap: 2px; margin: 18px 0 14px; }
+.menu button { position: relative; background: none; clip-path: none; min-height: 46px; padding: 4px 12px 4px 42px; font-size: 28px; color: var(--bone); text-shadow: 2px 2px 0 var(--ink); text-align: left; }
+.menu button::before { content: ""; position: absolute; left: 4px; top: 50%; width: 26px; height: 10px; margin-top: -5px; background: linear-gradient(90deg, #8d5a2b 0 58%, #dfcd9f 58%); clip-path: polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%); opacity: 0; transform: translateX(-14px); transition: transform .12s, opacity .12s; }
+.menu button:hover, .menu button:focus-visible { background: none; box-shadow: none; color: var(--brass); } .menu button:hover::before, .menu button:focus-visible::before { opacity: 1; transform: none; }
+#go { font-size: 42px; min-height: 60px; } #last { color: var(--paper); font-size: 21px; min-height: 2.5em; }
+body[data-opts] #opts { display: flex; } #opts { background: #0b0608d8; z-index: 5; } #opts .panel { margin: auto; width: min(860px, 96vw); background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 58px); padding: 30px 40px; clip-path: polygon(0 1%, 9% 0, 40% 1.2%, 78% 0, 100% 1.5%, 99.2% 34%, 100% 71%, 99% 100%, 66% 98.8%, 31% 100%, .8% 99%, 0 62%, .9% 28%); }
+.optgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 34px; margin-bottom: 18px; } fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { font: 20px/1.4 Rye, serif; color: var(--brass); padding: 0; } fieldset label { justify-content: space-between; } fieldset label:has([type=checkbox]) { justify-content: start; }
+#debug { display: none; } body[data-mode=debug] #debug { display: flex; flex-direction: column; gap: 8px; position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); padding: 14px 16px; background: #140c0aee; z-index: 6; user-select: text; }
+#debug button { font: 16px/1.2 "IM Fell English", serif; min-height: 32px; padding: 3px 10px; clip-path: none; } #debug button.on { background: #8a5a1c; color: #fff4d0; } #debug button.main { font: 19px/1.2 Rye, serif; min-height: 44px; } #debug button:disabled { opacity: .4; cursor: default; }
+#dbgTabs, #debug .grid { display: flex; flex-wrap: wrap; gap: 5px; } #dbgTabs button { font-size: 18px !important; } #dbgNote { margin: 0; font-size: 18px; color: var(--paper); min-height: 1.4em; } #dbgBody { overflow: auto; flex: 1; min-height: 0; } #debug h3 { font: 18px/1.3 Rye, serif; color: var(--brass); margin: 10px 0 5px; } #debug input { width: 100%; font: 17px/1.2 "IM Fell English", serif; padding: 6px 10px; background: #0b0608; color: var(--bone); border: 1px solid #644629; margin-top: 8px; }
+body[data-bare] .play-only { display: none !important; }
+select { font: 19px/1.2 "IM Fell English", serif; min-height: 40px; padding: 4px 8px; background: #46301f; color: var(--bone); border: 0; } select:focus-visible { outline: 3px solid var(--brass); }
+.files { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; } .files p { margin: 6px 0 0; } .pages { display: grid; gap: 4px; margin: 6px 0; } .pages button { min-height: 34px; padding: 3px 14px; font: 18px/1.2 "IM Fell English", serif; text-align: left; } .pages button:disabled { background: #1b0f0d; color: #a18c66; cursor: default; } .files .perk { color: var(--brass); }
+#pause, #dead { background: #0b0608d0; }
+.panel { margin: auto 0; padding: 22px clamp(18px, 5vw, 76px); width: min(700px, 100%); }
+#pause .panel, #dead .panel { margin: auto; background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 58px); padding: 30px 40px; clip-path: polygon(0 1%, 9% 0, 40% 1.2%, 78% 0, 100% 1.5%, 99.2% 34%, 100% 71%, 99% 100%, 66% 98.8%, 31% 100%, .8% 99%, 0 62%, .9% 28%); }
+h1, h2 { margin: 0 0 12px; }
+#logo2 { margin-top: calc(var(--px) * -12); }
+p { margin: 0 0 14px; font-size: 24px; max-width: 25em; text-wrap: pretty; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
+#deadInfo { font: 19px/1.4 Rye, serif; }
+button { font: 21px/1.2 Rye, serif; min-height: 50px; padding: 6px 24px; border: 0; background: #46301f; color: var(--bone); cursor: pointer; clip-path: polygon(0 6%, 22% 0, 70% 5%, 100% 0, 98.5% 48%, 100% 95%, 58% 100%, 20% 95%, 1% 100%, 1.5% 50%); }
+button:hover { background: #644629; }
+button.main { background: var(--blood); color: #f7ecca; }
+button.main:hover { background: #b71d2a; }
+button:focus-visible { box-shadow: inset 0 0 0 4px var(--brass); outline: none; }
+button[hidden] { display: none; }
+input:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.keys .wide { grid-column: 1 / -1; color: var(--paper); max-width: 31em; margin-top: 4px; }
+label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+input { accent-color: #b71d2a; }
+input[type=range] { width: 120px; }
+input[type=checkbox] { width: 22px; height: 22px; }
+#best, .touch { color: var(--paper); }
+.touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .touch { display: block; } }
+@media (max-width: 620px) { .keys { grid-template-columns: 1fr; } #steps { gap: 4px 8px; } }
+@media (max-width: 900px) { #esc { display: none; } #title { background: #0b0608b8; } #pause .panel, #dead .panel { padding: 24px; } }
+@media (max-height: 720px) { html, body { font-size: 18px; } p { font-size: 20px; margin-bottom: 8px; } .panel { padding-block: 10px; } .row { margin: 9px 0; } .keys { gap: 5px 20px; } #title canvas.word { width: calc(var(--w, 1) * var(--px) / 2.8); } }
+/* Campaña */
+#prompt { left: 0; right: 0; bottom: 21%; text-align: center; font: 21px/1.4 Rye, serif; }
+#prompt:empty { display: none; }
+#place { top: 9%; left: 0; right: 0; text-align: center; opacity: 0; }
+#place.on { animation: toast 3.4s both; } #place canvas { margin: 0 auto; } #placeB { color: var(--paper); }
+#purse { top: 12px; right: 20px; text-align: right; font: 18px/1.35 Rye, serif; color: var(--paper); }
+body[data-camp] #rank { display: none; }
+#goal { top: 14px; left: 20px; max-width: 24em; font-size: 18px; line-height: 1.25; color: var(--paper); }
+#goal b { display: block; color: var(--bone); font: 17px/1.3 Rye, serif; }
+body[data-fight] #goal { visibility: hidden; }
+#news { top: 24%; right: 18px; width: 17em; text-align: left; padding: 10px 16px; opacity: 0; background: #2d1b14e8; clip-path: polygon(0 3%, 40% 0, 100% 4%, 98% 96%, 55% 100%, 2% 97%); text-shadow: none; }
+#news.on { animation: news 4.6s both; } #news b { font: 17px/1.3 Rye, serif; color: var(--brass); display: block; } #news small { font-size: 18px; color: var(--paper); display: block; }
+@keyframes news { 0% { opacity: 0; transform: translateX(40px); } 5%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#timer { top: 12px; left: 0; right: 0; text-align: center; font: 30px/1.2 Rye, serif; color: var(--brass); }
+#timer:empty { display: none; }
+body[data-wheel] .play-only { visibility: hidden; }
+body[data-mode=talk] #talk { display: block; } #talk { display: none; position: fixed; left: 50%; bottom: 4%; transform: translateX(-50%); width: min(920px, 94vw); min-height: 168px; padding: 20px 30px 18px 172px; background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 46px); clip-path: polygon(0 2%, 12% 0, 55% 2.5%, 100% 0, 99.3% 48%, 100% 98%, 60% 100%, 22% 97.5%, .6% 100%, .4% 52%); cursor: pointer; }
+#talkFace { position: absolute; left: 24px; top: 22px; width: 128px; height: 128px; image-rendering: pixelated; background: #0b0608; clip-path: polygon(0 3%, 50% 0, 100% 3%, 98% 100%, 48% 97%, 2% 100%); } #talkFace[hidden] { display: none; }
+#talk[data-kind=narr] { padding-left: 30px; } #talk[data-kind=narr] #talkText { font-style: italic; color: var(--paper); }
+#talkWho[hidden] { display: none; }
+#talkText { font-size: 25px; line-height: 1.3; min-height: 2.6em; margin: 4px 0; max-width: none; text-wrap: pretty; }
+#talkAsk { display: grid; gap: 7px; justify-items: start; } #talkAsk button { min-height: 42px; font: 21px/1.2 "IM Fell English", serif; text-align: left; } #talkMore { position: absolute; right: 26px; bottom: 14px; color: var(--paper); font-size: 17px; } #talkMore[hidden] { display: none; }
+body[data-mode=menu] #menu, body[data-mode=fin] #fin { display: flex; } #menu, #fin { background: #0b0608e6; }
+#pause .panel { width: min(960px, 96vw); } @media (min-width: 900px) { #pause .keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#menu .sheet { margin: auto; width: min(1180px, 97vw); padding: 24px 36px; background: var(--wood) repeating-linear-gradient(0deg, #1b0f0d 0 2px, #0000 2px 58px); clip-path: polygon(0 .8%, 9% 0, 40% 1%, 78% 0, 100% 1.2%, 99.4% 34%, 100% 71%, 99.2% 100%, 66% 99%, 31% 100%, .6% 99.2%, 0 62%, .6% 28%); }
+.menuhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; } .menuhead h2 { margin: 0; } #menuPurse { margin-left: auto; white-space: pre; font: 17px/1.3 Rye, serif; color: var(--paper); }
+#menuTabs { display: flex; flex-wrap: wrap; gap: 8px; } #menuTabs button { min-height: 40px; font-size: 17px; padding: 4px 18px; } #menuTabs .on { background: var(--blood); }
+#menuBody { margin: 14px 0; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; max-height: 66vh; overflow: auto; scrollbar-color: #644629 #1b0f0d; padding: 4px; }
+#menuBody.b-mapa { grid-template-columns: minmax(0, 1fr) 15em; } #menuBody.b-almas, #menuBody.b-papeles, #menuBody.b-viaje, #menuBody.b-shop, #menuBody.b-doc, #menuBody.b-found, #menuBody.b-rest { grid-template-columns: 1fr; }
+#mapa { width: 100%; image-rendering: pixelated; display: block; } .legend { display: flex; flex-direction: column; gap: 5px; font-size: 18px; } .legend > b { font: 21px/1.2 Rye, serif; } .legend canvas { width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; image-rendering: pixelated; }
+.legend [class^=z-] { display: inline-block; width: 14px; height: 14px; margin-right: 8px; } .z-polvo { background: #92693a; } .z-entranas { background: #633079; } .z-consagrada { background: #5f756f; }
+.quest { margin-bottom: 14px; padding-left: 14px; box-shadow: inset 3px 0 #644629; } .quest.main { box-shadow: inset 3px 0 var(--brass); } .quest.fin { opacity: .62; } #menuBody h3 { margin: 0 0 3px; font: 19px/1.25 Rye, serif; } #menuBody p { font-size: 20px; margin: 0 0 5px; max-width: 34em; } .dim { color: var(--paper); }
+.paper { background: var(--paper); color: #21130f; padding: 24px 32px; margin: auto; max-width: 40em; clip-path: polygon(0 2%, 30% 0, 100% 1.5%, 98.6% 60%, 100% 98%, 50% 100%, 1% 97.5%, 1.2% 40%); } #menuBody .paper p { font-size: 24px; margin-bottom: 12px; } .paper .dim { color: #4d3120; }
+.list { display: grid; gap: 7px; } #menuBody.b-shop .list, #menuBody.b-papeles .list, #menuBody.b-viaje .list { grid-template-columns: 1fr 1fr; } .list .dim { grid-column: 1 / -1; }
+.row { font: 21px/1.2 "IM Fell English", serif; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; } .row small { color: var(--paper); font-size: 16px; }
+.item, .tree button { display: block; text-align: left; padding: 9px 16px; width: 100%; } #menuBody button b { display: block; font: 18px/1.25 Rye, serif; } .item small, .tree small { display: block; font: 18px/1.2 "IM Fell English", serif; color: #e6d8b0; } .item i, .tree i { font: 16px/1.4 Rye, serif; color: var(--brass); }
+button:disabled { filter: saturate(.35) brightness(.72); cursor: default; } button.own, button.own:disabled { background: #5a1a1c; filter: none; }
+.tree { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } .branch { display: grid; gap: 6px; align-content: start; } .center { display: grid; gap: 12px; justify-items: center; text-align: center; max-width: 34em; margin: auto; }
+#slots { margin-bottom: 8px; } #slots { display: grid; gap: 8px; width: min(430px, 100%); } .slotrow { display: flex; gap: 8px; } .slot { flex: 1; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; } .slot b { font-weight: 400; } .slot small { font: 17px/1.2 "IM Fell English", serif; } .del { font-size: 15px; padding: 6px 12px; } .del[hidden] { display: none; }
+#fin { text-align: center; } #fin .panel { margin: auto; } #finText p { margin: 0 auto 14px; opacity: 0; animation: fine 1.6s forwards; font-size: 25px; } @keyframes fine { to { opacity: 1; } }
+#fin canvas.word { margin: 0 auto; }
+@media (max-width: 1000px) { .tree { grid-template-columns: repeat(2, 1fr); } #menuBody, #menuBody.b-mapa { grid-template-columns: 1fr; } }
+@media (max-height: 720px) { #talkText { font-size: 22px; } #menuBody p { font-size: 18px; } .tree small, .item small { font-size: 16px; } #menu .sheet { padding: 14px 28px; } }
+@media (prefers-reduced-motion: reduce) { #place.on, #news.on { animation-timing-function: step-end; } #finText p { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { #toast.on { animation-timing-function: step-end; } }
+</style>
+</head>
+<body data-mode="title">
+<canvas id="game"></canvas>
+
+<div class="play-only" id="wave"></div>
+<canvas class="play-only word" id="rank" role="img"></canvas>
+<div class="play-only" id="gunbox">
+  <div id="state"></div>
+  <ul id="steps">
+    <li id="sOpen"><kbd>R</kbd><span id="kOpen">Abrir</span></li>
+    <li id="sEject"><kbd>E</kbd><span id="kEject">Expulsar</span></li>
+    <li id="sLoad"><kbd>Clic der.</kbd><span id="kLoad">Cargar</span></li>
+    <li id="sClose"><kbd>R</kbd><span id="kClose">Cerrar</span></li>
+  </ul>
+</div>
+<div class="play-only" id="hint" role="status"></div>
+<div class="play-only" id="toast" role="status"><canvas class="word" id="toastA" role="img"></canvas><div id="toastB"></div></div>
+<div class="play-only" id="goal"></div>
+<div class="play-only" id="purse"></div>
+<div class="play-only" id="timer" role="timer"></div>
+<div class="play-only" id="prompt"></div>
+<div class="play-only" id="place" role="status"><canvas class="word" id="placeA" role="img"></canvas><div id="placeB"></div></div>
+<div class="play-only" id="news" role="status"></div>
+<div class="play-only" id="esc"><kbd>Esc</kbd>Pausa y controles</div>
+
+<section class="screen" id="title" data-view="inicio">
+  <div class="panel home">
+    <h1 aria-label="Seis tumbas"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
+    <nav class="menu" aria-label="Menú principal">
+      <button id="go">Jugar</button><button data-go="partidas">Partidas</button><button data-go="oleadas">Modo Oleadas</button>
+      <button id="openOpts">Opciones</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button>
+    </nav>
+    <p id="last"></p>
+    <p class="touch">Este juego necesita teclado y ratón.</p>
+  </div>
+  <div class="panel view" data-name="partidas"><h2><canvas class="word" data-word="Partidas"></canvas></h2><div id="slots"></div><button class="back">Volver</button></div>
+  <div class="panel view" data-name="oleadas"><h2><canvas class="word" data-word="Modo Oleadas"></canvas></h2>
+    <p>Sin historia: el pueblo, una campana y los muertos que acudan. Aprendes una habilidad nueva entre oleada y oleada.</p><p id="best"></p>
+    <div class="row"><button class="main" id="play">Empezar</button><button class="back">Volver</button></div></div>
+  <div class="panel view" data-name="controles"><h2><canvas class="word" data-word="Controles"></canvas></h2><ul class="keys"></ul><button class="back">Volver</button></div>
+  <div class="panel view" data-name="creditos"><h2><canvas class="word" data-word="Créditos"></canvas></h2>
+    <p>Dibujo, música, voces y código hechos para este juego. Nada grabado en un estudio: los personajes hablan con una garganta sintetizada.</p>
+    <p>Las tipografías son de sus autores y se usan con licencia libre. La lista completa está en la carpeta <i>assets/fuentes</i>.</p>
+    <p class="dim">Dicen que el sexto hombre no tenía nombre, pero que si escribes su número en esta pantalla alguien contesta.</p>
+    <button class="back">Volver</button></div>
+</section>
+
+<section class="screen" id="pause"><div class="panel">
+  <h2><canvas class="word" id="pauseT" role="img"></canvas></h2>
+  <div class="row"><button class="main" id="resume">Seguir</button><button id="pauseOpts">Opciones</button><button id="restart">Empezar de cero</button><button id="quit">Volver a la portada</button></div>
+  <ul class="keys"></ul>
+</div></section>
+
+<section class="screen" id="opts" role="dialog" aria-label="Opciones"><div class="panel">
+  <h2><canvas class="word" data-word="Opciones"></canvas></h2>
+  <div class="optgrid">
+    <fieldset><legend>Sonido</legend>
+      <label>Efectos <input type="range" id="vol" min="0" max="100" value="70"></label>
+      <label>Voces <input type="range" id="voz" min="0" max="100" value="80"></label>
+      <label>Música <input type="range" id="mus" min="0" max="100" value="50"></label></fieldset>
+    <fieldset><legend>Diálogos</legend>
+      <label>Velocidad del texto <select id="txtSpeed"><option value="0.6">Pausada</option><option value="1" selected>Normal</option><option value="1.8">Rápida</option><option value="99">Al instante</option></select></label>
+      <label><input type="checkbox" id="plain"> Letra sencilla para todos los personajes</label></fieldset>
+    <fieldset><legend>Imagen</legend>
+      <label><input type="checkbox" id="shake" checked> Sacudida y líneas de acción</label>
+      <button id="full">Pantalla completa</button></fieldset>
+    <fieldset class="camp-only"><legend>Esta partida</legend>
+      <label><input type="checkbox" id="easy"> Menos daño recibido</label></fieldset>
+  </div>
+  <button class="main" id="optsBack">Volver</button>
+</div></section>
+
+<aside id="debug" aria-label="Modo de pruebas"><div id="dbgTabs"></div><p id="dbgNote"></p><div id="dbgBody"></div><button class="main" id="dbgClose">Seguir jugando (F2)</button></aside>
+
+<section class="screen" id="dead"><div class="panel">
+  <h2><canvas class="word" id="deadT" role="img"></canvas></h2>
+  <p id="deadInfo"></p>
+  <div class="row"><button class="main" id="retry">Repetir la oleada</button><button id="again">Volver a la práctica</button></div>
+</div></section>
+
+<section id="talk" role="dialog" aria-live="polite">
+  <canvas id="talkFace"></canvas><canvas class="word" id="talkWho" role="img"></canvas>
+  <p id="talkText"></p><div id="talkAsk"></div><span id="talkMore"><kbd>E</kbd>Seguir</span>
+</section>
+
+<section class="screen" id="menu"><div class="sheet">
+  <div class="menuhead"><h2><canvas class="word" id="menuT" role="img"></canvas></h2><div id="menuTabs"></div><span id="menuPurse"></span></div>
+  <div id="menuBody"></div>
+  <button id="menuBack">Cerrar</button>
+</div></section>
+
+<section class="screen" id="fin"><div class="panel">
+  <h2><canvas class="word" id="finT" role="img"></canvas></h2>
+  <div id="finText"></div><p id="finStats" class="dim"></p>
+  <p class="dim">Seis tumbas. Fin de la primera parte: Polvo de Sangre, Las Entrañas y Tierra Consagrada.</p>
+  <button class="main" id="finGo">Seguir explorando</button>
+</div></section>
+
+<template id="keysTpl">
+  <li><kbd>A</kbd><kbd>D</kbd>Moverse</li><li><kbd>Espacio</kbd>Saltar</li>
+  <li><kbd>Shift</kbd>Dash en 8 direcciones</li><li><kbd>S</kbd>Bajar de una plataforma</li>
+  <li><kbd>Clic izq.</kbd>Disparar</li><li><kbd>F</kbd>Culatazo, devuelve balas</li>
+  <li><kbd>R</kbd>Abrir o cerrar el tambor</li><li><kbd>E</kbd>Expulsar casquillos</li>
+  <li><kbd>Clic der.</kbd>Cargar una bala</li><li><kbd>Esc</kbd>Pausa</li>
+  <li class="camp"><kbd>V</kbd>Ojo Muerto</li><li class="camp"><kbd>G</kbd>Beber de la petaca</li>
+  <li class="camp"><kbd>E</kbd>Hablar, abrir, leer</li><li class="camp"><kbd>Q</kbd>Mantener: menú de armas</li><li class="camp"><kbd>1</kbd>a<kbd style="margin-left:.35em">4</kbd>Arma directa</li>
+  <li class="camp"><kbd>C</kbd>Lazo, cuando lo tengas</li><li class="camp"><kbd>M</kbd><kbd>J</kbd><kbd>I</kbd>Mapa, diario, equipo</li>
+  <li class="wide">Si cargas cuando la aguja cruza la franja dorada, la bala entra fina: hace más daño y atraviesa. Con el tambor abierto, disparar lo cierra, y el culatazo lo cierra golpeando.</li>
+</template>
+
+<script src="js/config.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/art/palette.js"></script>
+<script src="js/revolver.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/world.js"></script>
+<script src="js/data/biomas.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/data/salas-polvo.js"></script>
+<script src="js/data/salas-entranas.js"></script>
+<script src="js/data/salas-consagrada.js"></script>
+<script src="js/data/salas-confines.js"></script>
+<script src="js/data/mejoras.js"></script>
+<script src="js/data/textos.js"></script>
+<script src="js/data/historia.js"></script>
+<script src="js/data/gente.js"></script>
+<script src="js/data/misiones.js"></script>
+<script src="js/data/confines.js"></script>
+<script src="js/data/bovedas.js"></script>
+<script src="js/data/expedientes.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/audio-campana.js"></script>
+<script src="js/data/voces.js"></script>
+<script src="js/voces.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/foes-confines.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/boss-ventura.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+<script src="js/campaign/ojo.js"></script>
+<script src="js/campaign/camp.js"></script>
+<script src="js/campaign/dialogo.js"></script>
+<script src="js/campaign/menus.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/view.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/bestiario.js"></script>
+<script src="js/art/bestiario-confines.js"></script>
+<script src="js/art/jefes.js"></script>
+<script src="js/art/jefe-ventura.js"></script>
+<script src="js/art/gente.js"></script>
+<script src="js/art/armas.js"></script>
+<script src="js/art/radial.js"></script>
+<script src="js/art/scenery.js"></script>
+<script src="js/art/piezas.js"></script>
+<script src="js/art/decorado.js"></script>
+<script src="js/art/objetos.js"></script>
+<script src="js/art/light.js"></script>
+<script src="js/art/comic.js"></script>
+<script src="js/art/hud.js"></script>
+<script src="js/art/actors.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/portada.js"></script>
+<script src="js/secreto.js"></script>
+</body>
+</html>

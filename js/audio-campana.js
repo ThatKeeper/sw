@@ -13,10 +13,41 @@ const THEMES = {
   jefe4: { bpm: [100, 144], bass: [36, 43, 41, 43], mel: [[60, 0, 0, 0, 67, 0, 67, 0, 64, 0, 0, 0, 67, 0, 66, 0], [65, 0, 0, 0, 62, 0, 62, 0, 59, 0, 0, 0, 55, 0, 0, 0], [60, 0, 63, 0, 67, 0, 72, 0, 71, 0, 0, 0, 68, 0, 0, 0], [67, 0, 0, 0, 65, 0, 62, 0, 59, 0, 0, 0, 0, 0, 0, 0]], arp: 1, anvil: 2, gallop: 1 },
   alba: { bpm: [72, 72], bass: [45, 41, 36, 43], mel: [[76, 0, 0, 0, 72, 0, 0, 0, 69, 0, 0, 0, 72, 0, 0, 0], [77, 0, 0, 0, 0, 0, 76, 0, 72, 0, 0, 0, 0, 0, 0, 0], [76, 0, 0, 0, 79, 0, 0, 0, 77, 0, 76, 0, 74, 0, 72, 0], [74, 0, 0, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0]], arp: 1, pad: 2, whistle: 2 },
 };
+// ARREGLOS: cada lugar toca la canción de su región a su manera. `de` es el tema del que sale; lo demás, lo que cambia.
+// lead: quién canta. low: quién acompaña. soft: volumen en calma. sparse: bajo más vacío. echo, drip, tick, throb: el sitio que suena alrededor.
+const ARREGLOS = {
+  // Polvo de Sangre
+  polvo_cueva: { de: 'polvo', slow: 0.74, lead: 'flauta', oct: -12, whistle: 0, pad: 1, sparse: 1, echo: 1, drip: 1, soft: 0.8 },
+  polvo_ruina: { de: 'polvo', slow: 0.66, lead: 'piano', oct: 0, whistle: 0, pad: 2, sparse: 1, echo: 1, soft: 0.75 },
+  cementerio:  { de: 'polvo', slow: 0.7, lead: 'violin', whistle: 0, pad: 2, toll: 1, sparse: 1, soft: 0.8 },
+  ultima:      { de: 'pueblo', slow: 0.8, lead: 'armonica', arp: 2, pad: 0, soft: 0.72 },
+  cantina:     { de: 'pueblo', slow: 1.22, lead: 'piano', oct: 0, low: 'piano', stride: 1, minor: 1, arp: 0, soft: 0.85 },
+  armeria:     { de: 'pueblo', slow: 0.76, arp: 1, anvil: 1, sparse: 1, soft: 0.68 },
+  // Las Entrañas
+  candil:      { de: 'candil', slow: 0.86, lead: 'armonica', arp: 2, pad: 0, soft: 0.72 },
+  economato:   { de: 'candil', slow: 0.98, lead: 'caja', low: 'piano', stride: 1, minor: 1, arp: 0, pad: 0, soft: 0.72 },
+  villa:       { de: 'candil', slow: 0.7, lead: 'caja', arp: 2, arpBy: 'caja', pad: 2, sparse: 1, soft: 0.66 },
+  fundicion:   { de: 'entranas', slow: 1.2, anvil: 2, throb: 1, pad: 1, tick: 1 },
+  lab:         { de: 'entranas', slow: 1.05, lead: 'caja', oct: 12, anvil: 0, tick: 1, throb: 1, pad: 2 },
+  agua:        { de: 'entranas', slow: 0.88, lead: 'flauta', oct: 12, anvil: 0, pad: 2, echo: 1, drip: 1, soft: 0.85 },
+  boveda:      { de: 'entranas', slow: 1.1, lead: 'piano', oct: 12, low: 'piano', stride: 1, minor: 1, anvil: 0, pad: 0, tick: 1, soft: 0.8 },
+  huertohondo: { de: 'candil', slow: 0.8, lead: 'flauta', arp: 2, pad: 3, echo: 1, soft: 0.75 },
+  // Tierra Consagrada
+  ermita:      { de: 'consagrada', slow: 0.96, lead: 'flauta', arp: 2, pad: 0, toll: 1, soft: 0.68 },
+  lazareto:    { de: 'consagrada', slow: 0.86, lead: 'caja', arp: 1, pad: 2, toll: 0, sparse: 1, soft: 0.64 },
+  catacumba:   { de: 'consagrada', slow: 0.84, lead: 'organo', oct: -12, pad: 2, echo: 1, drip: 1, sparse: 1 },
+  huerto:      { de: 'consagrada', slow: 1.12, lead: 'violin', arp: 2, pad: 3, toll: 0, soft: 0.78 },
+  reloj:       { de: 'consagrada', slow: 1.1, lead: 'caja', arp: 1, pad: 0, toll: 1, tick: 1, soft: 0.85 },
+  portada:     { de: 'polvo', slow: 0.72, lead: 'armonica', arp: 1, whistle: 2, pad: 2, sparse: 1, soft: 0.85 },
+};
+for (const [id, v] of Object.entries(ARREGLOS)) { const b = THEMES[v.de], { slow = 1, ...rest } = v; (THEMES.base ??= {})[v.de] ??= b; const src = THEMES.base[v.de]; THEMES[id] = { ...src, ...rest, bpm: [Math.round(src.bpm[0] * slow), src.bpm[1]] }; }
+delete THEMES.base;
+// Salas con arreglo propio; el resto usa el de su ambiente (biomas.js)
+const ROOM_THEME = { ultima: 'ultima', cantina: 'cantina', armeria: 'armeria', casona: 'polvo_ruina', vagon: 'polvo_ruina', tren: 'polvo_ruina', celda: 'lazareto', cementerio: 'cementerio', patibulo: 'cementerio', candil: 'candil', economato: 'economato', villa: 'villa', ermita: 'ermita', lazareto: 'lazareto', capillaprivada: 'catacumba', camposanto: 'cementerio' };
 Object.assign(Sfx, {
-  theme: null, ambKind: '',
+  menu: null, theme: null, ambKind: '',
   scene(r) { // sala, descripción {theme, amb} o null para la música original
-    const B = !r ? null : r.raw ? r : BIOME[r.biome], th = B ? B.theme : null; if (this.theme !== th) { this.theme = th; this.step = 0; } this.ambience(B ? B.amb || '' : '');
+    const B = !r ? null : r.raw ? r : BIOME[r.biome], th = !B ? r === null ? this.menu || null : null : r.raw ? B.theme : ROOM_THEME[r.id] || B.theme; if (this.theme !== th) { this.theme = th; this.step = 0; } this.ambience(B ? B.amb || '' : '');
   },
   // Ambientes: ruido filtrado con un vaivén lento. Se cruzan al cambiar de sala.
   ambience(kind) {
@@ -31,25 +62,46 @@ Object.assign(Sfx, {
     const c = this.ctx; if (!c) return; const t = c.currentTime + off, o = c.createOscillator(), g = c.createGain(), f = 440 * Math.pow(2, (midi - 69) / 12); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + dur * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
     if (vib) { const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 5.4; vg.gain.value = f * vib; v.connect(vg).connect(o.frequency); v.start(t); v.stop(t + dur); } o.connect(g).connect(this.music); o.start(t); o.stop(t + dur + 0.05);
   },
-  themed(M) {
-    const c = this.ctx; if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05;
-    while (this.next < c.currentTime + 0.12) {
-      const s = this.step, q = s % 16, bar = (s >> 4) % 4, at = this.next, off = at - c.currentTime, hot = this.heat > 0.5, boss = !!M.gallop, root = M.bass[bar], long = 60 / M.bpm[+hot] * 4, m = M.mel[bar][q], turn = (s >> 6) % 3;
-      if (q === 0 || q === 10 || (hot && [3, 6, 11, 14].includes(q)) || (boss && (q % 4 === 0 || q % 4 === 3))) this.pluck(root + (q === 6 || q === 14 ? 7 : 0), at, hot || boss ? 0.55 : 0.42);
-      if (M.arp && !hot && q % 4 === 2) this.pluck(root + 12 + [0, 7, 12, 15][q >> 2], at, 0.16);
-      if (m && (hot || boss || turn < 2)) { this.pluck(m, at, hot || boss ? 0.32 : 0.24); if (M.whistle && (boss || turn === 0)) this.swell(m + 12, 0.55, 0.045, 'sine', off, 0.008); }
-      if (M.pad && q === 0) { const n = M.pad === 2 ? [12, 19, 24, 27] : [12, 13]; for (const k of n) this.swell(root + k, long * 1.05, M.pad === 2 ? 0.05 : 0.06, M.pad === 2 ? 'triangle' : 'sawtooth', off, 0.004); }
-      if (M.toll && q === 0 && bar === 0) [1, 2.02, 2.74].forEach((k, i) => this.tone(98 * k, 3 / (i + 1), 0.16 / (i + 1), 'sine', undefined, off, this.music));
-      if (M.anvil && (q === 4 || (M.anvil > 1 && q % 8 === 4)) && (hot || bar % 2 === 0)) { this.tone(1480, 0.35, 0.05, 'triangle', 1460, off, this.music); this.tone(2210, 0.2, 0.03, 'sine', undefined, off, this.music); }
-      if (hot || boss) { if (q % 4 === 0) this.tone(112, 0.14, 0.62, 'sine', 36, off, this.music); if (q % 8 === 4) this.noise(0.14, 1700, 0.32, 'bandpass', 0.8, 800, off, this.music); if (M.gallop ? q % 4 !== 1 : q % 2 === 0) this.noise(0.03, 6200, 0.09, 'highpass', 0.7, 6200, off, this.music); }
-      this.step++; this.next += 60 / M.bpm[+hot] / 4;
+  // Instrumentos de la banda. at: hora absoluta; off: la misma, contada desde ahora
+  ins(kind, m, at, off, g, len = 0.5) {
+    const f = 440 * Math.pow(2, (m - 69) / 12), B = this.music; switch (kind) {
+      case 'piano': for (const [k, v, d] of [[1, 0.5, 1.1], [2.003, 0.2, 0.6], [3.01, 0.09, 0.35]]) this.tone(f * k, d, g * v, 'triangle', undefined, off, B); this.noise(0.02, 2400, g * 0.12, 'bandpass', 1, 2400, off, B); break;
+      case 'caja': this.tone(f * 2, 1.5, g * 0.42, 'sine', undefined, off, B); this.tone(f * 8.1, 0.18, g * 0.1, 'sine', undefined, off, B); break;
+      case 'armonica': for (const [k, v] of [[0, 0.13], [0.07, 0.1], [12, 0.05]]) this.swell(m + k, len * 1.9, g * v, 'square', off, 0.007); break;
+      case 'violin': for (const [k, v] of [[0, 0.2], [0.09, 0.14]]) this.swell(m + k, len * 2.4, g * v, 'sawtooth', off, 0.009); break;
+      case 'organo': for (const [k, v] of [[0, 0.34], [12, 0.2], [19, 0.1]]) this.swell(m + k, len * 2.6, g * v, 'sine', off, 0); break;
+      case 'flauta': this.swell(m + 12, len * 2, g * 0.4, 'triangle', off, 0.01); this.noise(len, f * 2, g * 0.05, 'bandpass', 6, f * 2, off, B); break;
+      default: this.pluck(m, at, g);
     }
+  },
+  // Una semicorchea del tema M. Sirve igual para tocar en vivo que para grabar los archivos de assets/musica
+  beat(M, s, at, off, hot) {
+    const q = s % 16, bar = (s >> 4) % 4, boss = !!M.gallop, war = hot || boss, root = M.bass[bar], long = 60 / M.bpm[+hot] * 4, note = 60 / M.bpm[+hot], m = M.mel[bar][q], turn = (s >> 6) % 3, vol = war ? 1 : M.soft || 1, low = M.low || 'cuerda';
+    if (M.stride && !war) { if (q === 0 || q === 8) this.ins(low, root + (q ? 7 : 0), at, off, 0.4 * vol); if (q === 4 || q === 12) for (const k of [12, 16 - (M.minor ? 1 : 0), 19]) this.ins(low, root + k, at, off, 0.15 * vol); }
+    else if (q === 0 || (q === 10 && !M.sparse) || (hot && [3, 6, 11, 14].includes(q)) || (boss && (q % 4 === 0 || q % 4 === 3))) this.ins(war ? 'cuerda' : low, root + (q === 6 || q === 14 ? 7 : 0), at, off, (war ? 0.55 : 0.42) * vol);
+    if (M.arp && !hot && q % 4 === 2) this.ins(M.arpBy || 'cuerda', root + 12 + (M.arp === 2 ? [0, 7, 16, 19] : [0, 7, 12, 15])[q >> 2], at, off, 0.17 * vol);
+    if (M.arp === 2 && !hot && q % 4 === 0 && q) this.ins(M.arpBy || 'cuerda', root + 12 + [0, 12, 7, 12][q >> 2], at, off, 0.12 * vol);
+    if (m && (war || turn < 2 || M.lead)) {
+      if (war || !M.lead) this.pluck(m, at, war ? 0.32 : 0.24 * vol); if (M.lead && (war || turn !== 2 || q < 8)) this.ins(M.lead, m + (M.oct || 0), at, off, (war ? 0.26 : 0.34) * vol, note);
+      if (M.echo && !war) for (const [n, g] of [[3, 0.1], [6, 0.05]]) this.ins(M.lead || 'cuerda', m + (M.oct || 0), at + n * note / 4, off + n * note / 4, g, note);
+      if (M.whistle && (boss || turn === 0)) this.swell(m + 12, 0.55, 0.045 * vol, 'sine', off, 0.008);
+    }
+    if (M.pad && q === 0) { const n = M.pad === 3 ? [12, 19, 24, 28] : M.pad === 2 ? [12, 19, 24, 27] : [12, 13]; for (const k of n) this.swell(root + k, long * 1.05, (M.pad >= 2 ? 0.05 : 0.06) * vol, M.pad >= 2 ? 'triangle' : 'sawtooth', off, 0.004); }
+    if (M.toll && q === 0 && bar === 0 && !(M.soft && turn)) [1, 2.02, 2.74].forEach((k, i) => this.tone(98 * k * (M.soft ? 2 : 1), 3 / (i + 1), 0.16 / (i + 1) * vol, 'sine', undefined, off, this.music));
+    if (M.anvil && (q === 4 || (M.anvil > 1 && q % 8 === 4)) && (hot || bar % 2 === 0)) { this.tone(1480, 0.35, 0.05 * vol, 'triangle', 1460, off, this.music); this.tone(2210, 0.2, 0.03 * vol, 'sine', undefined, off, this.music); }
+    if (M.tick && q % 4 === 0) { this.noise(0.02, q % 8 ? 2600 : 3600, 0.14 * vol, 'bandpass', 8, 2600, off, this.music); this.tone(q % 8 ? 900 : 1250, 0.03, 0.03 * vol, 'triangle', undefined, off, this.music); }
+    if (M.drip && !war && (s * 7919 + bar * 31) % 23 === 0) { this.tone(1100 + s % 5 * 160, 0.12, 0.09, 'sine', 1900 + s % 7 * 90, off, this.music); this.tone(1100 + s % 5 * 160, 0.1, 0.035, 'sine', 1900, off + 0.26, this.music); }
+    if (M.throb && !war && q % 8 === 0) this.tone(58, 0.4, 0.3, 'sine', 36, off, this.music);
+    if (war) { if (q % 4 === 0) this.tone(112, 0.14, 0.62, 'sine', 36, off, this.music); if (q % 8 === 4) this.noise(0.14, 1700, 0.32, 'bandpass', 0.8, 800, off, this.music); if (M.gallop ? q % 4 !== 1 : q % 2 === 0) this.noise(0.03, 6200, 0.09, 'highpass', 0.7, 6200, off, this.music); }
+  },
+  themed(M) {
+    const c = this.ctx; if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05; const hot = this.heat > 0.5;
+    while (this.next < c.currentTime + 0.12) { this.beat(M, this.step, this.next, this.next - c.currentTime, hot); this.step++; this.next += 60 / M.bpm[+hot] / 4; }
   },
 });
 {
-  const init = Sfx.init, seq = Sfx.sequence, play = Sfx.play;
+  const init = Sfx.init, play = Sfx.play;
   Sfx.init = function () { const had = this.ctx; init.call(this); if (!had && this.ctx && this.ambWant) { const k = this.ambWant; this.ambWant = ''; this.ambience(k); } };
-  Sfx.sequence = function () { const M = this.theme && THEMES[this.theme]; if (!M) return seq.call(this); if (!this.ctx || this.ctx.state !== 'running' || !this.musicVol) { if (this.ctx) this.next = this.ctx.currentTime + 0.05; return; } this.themed(M); };
   // Efectos nuevos: cada uno es una función pequeña; el resto sigue en audio.js
   const FXS = {
     carabina: (N, O) => { N(0.22, 6200, 0.65, 'lowpass', 0.6, 420); O(240, 0.1, 0.55, 'triangle', 70); N(0.35, 1500, 0.1, 'lowpass', 0.5, 200, 0.04); },
@@ -66,7 +118,12 @@ Object.assign(Sfx, {
     coro: (N, O) => { for (const k of [1, 1.19, 1.5, 2]) O(147 * k, 0.9, 0.08, 'triangle', 147 * k * 1.01); }, escupe: (N, O) => { N(0.2, 1100, 0.45, 'bandpass', 1.8, 280); O(180, 0.18, 0.15, 'sawtooth', 70); }, viento: N => N(1.4, 500, 0.45, 'bandpass', 1.5, 260), rayo: (N, O) => { N(0.35, 3800, 0.4, 'highpass', 0.8, 1400); O(660, 0.4, 0.2, 'triangle', 640); O(990, 0.4, 0.12, 'sine', 980); }, pua: (N, O) => { N(0.08, 1600, 0.5, 'bandpass', 2, 500); O(150, 0.08, 0.35, 'square', 60); },
     moneda: (N, O) => { O(1700, 0.09, 0.09, 'triangle'); O(2270, 0.18, 0.09, 'triangle', undefined, 0.06); }, cofre: (N, O) => { N(0.12, 500, 0.5, 'bandpass', 2, 900); N(0.05, 1700, 0.4, 'bandpass', 5, 1700, 0.12); [0, 7, 12].forEach((n, i) => O(392 * Math.pow(2, n / 12), 0.3, 0.12, 'triangle', undefined, 0.14 + i * 0.08)); }, papel: N => { N(0.09, 4200, 0.18, 'highpass', 0.8, 6000); N(0.07, 3600, 0.14, 'highpass', 0.8, 5200, 0.08); },
     puerta: (N, O) => { O(190, 0.35, 0.1, 'sawtooth', 260); N(0.1, 420, 0.6, 'lowpass', 1, 120, 0.3); }, llave: (N, O) => { N(0.03, 2600, 0.5, 'bandpass', 6); N(0.04, 1500, 0.6, 'bandpass', 5, 1500, 0.12); O(520, 0.12, 0.14, 'triangle', undefined, 0.14); }, descanso: (N, O) => [0, 3, 7, 10, 12, 15].forEach((n, i) => O(220 * Math.pow(2, n / 12), 0.8, 0.1, 'triangle', undefined, i * 0.11)), tos: N => { N(0.08, 900, 0.4, 'bandpass', 2, 500); N(0.1, 800, 0.35, 'bandpass', 2, 400, 0.13); },
-    mision: (N, O) => [0, 5, 9, 12].forEach((n, i) => O(294 * Math.pow(2, n / 12), 0.5, 0.13, 'triangle', undefined, i * 0.12)), voz: (N, O, a) => { const k = a * (0.92 + Math.random() * 0.2); O(k, 0.05, 0.09, 'sawtooth', k * 0.9); N(0.02, 1100, 0.04, 'bandpass', 3); },
+    mision: (N, O) => [0, 5, 9, 12].forEach((n, i) => O(294 * Math.pow(2, n / 12), 0.5, 0.13, 'triangle', undefined, i * 0.12)), giro: (N, O) => { for (let i = 0; i < 5; i++) { N(0.05, 1500 + i * 260, 0.2 - i * 0.02, 'bandpass', 2.5, 3200, i * 0.052 + i * i * 0.008); O(2100 + i * 90, 0.03, 0.05, 'triangle', undefined, i * 0.052 + i * i * 0.008); } N(0.03, 2600, 0.5, 'bandpass', 6, 2600, 0.42); O(1900, 0.2, 0.06, 'triangle', undefined, 0.42); },
+    enfunda: N => { N(0.12, 900, 0.22, 'bandpass', 1.4, 400); N(0.03, 1500, 0.3, 'bandpass', 5, 1500, 0.1); }, martillo: (N, O) => { N(0.02, 3200, 0.55, 'bandpass', 7); N(0.045, 1700, 0.35, 'bandpass', 2, 3400, 0.025); O(980, 0.02, 0.09, 'square', undefined, 0.05); }, radial: (N, O) => { for (let i = 0; i < 4; i++) N(0.02, 2200 + i * 200, 0.3, 'bandpass', 7, 2200, i * 0.03); O(330, 0.2, 0.08, 'triangle', 247); },
+    pluma: N => N(0.03, 3800, 0.05, 'bandpass', 3, 2600), pisada: (N, O) => { O(72, 0.16, 0.5, 'sine', 38); N(0.09, 380, 0.3, 'lowpass', 1, 120); }, clic: (N, O) => { N(0.02, 2400, 0.3, 'bandpass', 6); O(520, 0.05, 0.08, 'triangle', 420); }, pista: (N, O) => [0, 7, 14].forEach((n, i) => O(349 * Math.pow(2, n / 12), 0.6, 0.12, 'triangle', undefined, i * 0.14)),
+    // Más presencia para lo que hacen los enemigos
+    eshot: (N, O) => { N(0.2, 2800, 0.62, 'lowpass', 1, 280); O(460, 0.17, 0.24, 'square', 105); N(0.4, 700, 0.12, 'lowpass', 0.6, 120, 0.04); }, warn: (N, O) => { O(740, 0.09, 0.15, 'square', 780); O(1110, 0.07, 0.06, 'triangle'); }, rise: (N, O) => { N(0.6, 190, 0.6, 'lowpass', 2, 700); O(52, 0.5, 0.35, 'triangle', 90); }, die: (N, O) => { N(0.3, 1100, 0.45, 'lowpass', 1, 90); O(170, 0.3, 0.2, 'sawtooth', 42); N(0.12, 300, 0.4, 'lowpass', 1, 90, 0.22); },
   };
-  Sfx.play = function (name, a = 0) { const f = FXS[name]; if (!f) return play.call(this, name, a); if (this.ctx) f(this.noise.bind(this), this.tone.bind(this), a); };
+  Sfx.names = Object.keys(FXS);
+  Sfx.play = function (name, a = 0) { if (!this.ctx) return; if (this.from && name !== 'hurt') { const e = this.from; this.from = null; this.place(e.x, e.y, () => this.play(name, a)); this.from = e; return; } if (Assets.sound(name, a)) return; const f = FXS[name]; if (!f) return play.call(this, name, a); if (this.ctx) f(this.noise.bind(this), this.tone.bind(this), a); };
 }

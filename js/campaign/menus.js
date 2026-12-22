@@ -1,9 +1,10 @@
 // Menús de la campaña: mapa, diario, equipo, habilidades, armero, tiendas, descanso y ranuras de partida.
 // Todos comparten el panel #menu: pestañas arriba, contenido a la izquierda y ficha a la derecha.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== null && k !== undefined && k !== false)); return e; };
+const price = n => Math.round(n * (Exped.done('valle') ? 0.75 : 1)); // «El valle vendido»: rebaja en todas las tiendas
 const Menus = {
   tab: null, ctx: null,
-  TABS: [['mapa', 'Mapa'], ['diario', 'Diario'], ['equipo', 'Equipo'], ['papeles', 'Papeles']],
+  TABS: [['mapa', 'Mapa'], ['diario', 'Diario'], ['equipo', 'Equipo'], ['papeles', 'Expedientes']],
   open(tab, ctx) { this.ctx = ctx || null; if (Game.mode !== 'menu') Game.setMode('menu'); this.tab = tab; this.render(); },
   close() { Sfx.play('papel'); const c = this.ctx; this.ctx = null; if (c && c.back) return this.open(c.back); if (this.tab === 'rest' || this.fromRest) { this.fromRest = false; Game.setMode('play'); Camp.go(Camp.room.id, { obj: Camp.S.rest.id }); return; } Game.setMode('play'); },
   // Teclado: devuelve true si el menú o el diálogo se queda la tecla
@@ -17,7 +18,7 @@ const Menus = {
   move(d, root) { const b = [...root.querySelectorAll('button:not([hidden]):not(:disabled)')]; if (!b.length) return; const i = b.indexOf(document.activeElement); b[(i + d + b.length) % b.length].focus(); },
   render() {
     const t = this.tab, body = $('menuBody'), tabs = $('menuTabs'), std = this.TABS.some(k => k[0] === t); tabs.replaceChildren(...(std ? this.TABS.map(([k, n]) => { const b = el('button', k === t ? 'on' : '', n); b.onclick = () => { Sfx.play('papel'); this.open(k); }; return b; }) : []));
-    UI.paint('menuT', { mapa: 'Mapa', diario: 'Diario', equipo: 'Equipo', papeles: 'Papeles', rest: 'Descanso', almas: 'Las almas', viaje: 'Viajar', shop: this.ctx && SHOPS[this.ctx.shop] ? SHOPS[this.ctx.shop].name : 'Armero', doc: this.ctx && this.ctx.doc ? DOCS[this.ctx.doc][0] : '', found: this.ctx && this.ctx.it ? this.ctx.it.name : '' }[t] || '', 38, PAL.bone[4], PAL.sand[3]);
+    UI.paint('menuT', { mapa: 'Mapa', diario: 'Diario', equipo: 'Equipo', papeles: 'Expedientes', rest: 'Descanso', almas: 'Las almas', viaje: 'Viajar', shop: this.ctx && SHOPS[this.ctx.shop] ? SHOPS[this.ctx.shop].name : 'Armero', doc: this.ctx && this.ctx.doc ? DOCS[this.ctx.doc][0] : '', found: this.ctx && this.ctx.it ? this.ctx.it.name : '' }[t] || '', 38, PAL.bone[4], PAL.sand[3]);
     $('menuPurse').textContent = t === 'doc' || t === 'found' ? '' : `${Camp.S.silver} de plata   ${Camp.S.souls} almas   ${Camp.pieces} ${Camp.pieces === 1 ? 'pieza' : 'piezas'}`; body.className = 'b-' + t; body.replaceChildren(...this['v_' + t]()); $('menuBack').textContent = { rest: 'Levantarse', doc: 'Guardar', found: 'Seguir' }[t] || (this.ctx && this.ctx.back ? 'Volver' : 'Cerrar');
     const f = body.querySelector('button:not(:disabled)'); (f && t !== 'mapa' ? f : $('menuBack')).focus({ preventScroll: true });
   },
@@ -30,7 +31,9 @@ const Menus = {
     const act = [], done = []; for (const m of MISSIONS) { const i = Missions.step(m); if (i < 0) continue; const fin = Missions.done(m); (fin ? done : act).push(el('article', 'quest' + (m.main ? ' main' : '') + (fin ? ' fin' : ''), el('h3', '', m.title), el('p', '', fin ? 'Cumplido.' : Missions.text(m)), el('p', 'dim', (m.main ? 'Historia' : 'De: ' + m.from) + (!fin && m.steps[i] && m.steps[i][1] ? '. Marcado en el mapa.' : '')))); }
     return [el('div', 'col', ...act), el('div', 'col', el('h3', '', `Cumplidos: ${done.length} de ${MISSIONS.length}`), ...done)];
   },
-  v_papeles() { const S = Camp.S, ids = Object.keys(DOCS), got = ids.filter(d => S.docs.includes(d)); return [el('div', 'list wide', el('p', 'dim', `${got.length} de ${ids.length} encontrados`), ...got.map(d => { const b = el('button', 'row', DOCS[d][0], el('small', '', ZONES[DOCS[d][1]])); b.onclick = () => this.open('doc', { doc: d, back: 'papeles' }); return b; }))]; },
+  v_papeles() { // seis expedientes: cada uno dice qué falta, por dónde buscar y para qué sirve
+    const S = Camp.S, rel = Object.entries(RELICS), left = z => rel.filter(([c, r]) => ROOMS[r].zone === z && !S.flags[c]).length; return [el('div', 'files', ...Object.entries(EXPEDIENTES).map(([k, E]) => { const n = Exped.got(k), fin = Exped.done(k); return el('article', 'quest' + (fin ? ' main' : ''), el('h3', '', E.name), el('div', 'pages', ...E.docs.map((d, i) => { const has = S.docs.includes(d), room = ROOMS[DOC_ROOM[d]], b = el('button', has ? 'has' : '', has ? DOCS[d][0] : S.seen[room.id] ? 'Falta. Está en ' + room.name : 'Falta. En ' + ZONES[room.zone]); b.disabled = !has; b.onclick = () => this.open('doc', { doc: d, back: 'papeles' }); return b; })), el('p', fin ? '' : 'dim', fin ? E.end : `${n} de ${E.docs.length} páginas`), el('p', fin ? 'perk' : 'dim', `${E.perk}: ${E.txt}`)); })), el('p', 'dim', 'Relicarios por abrir: ' + Object.keys(ZONES).map(z => `${ZONES[z]}, ${left(z)}`).join('. ') + '.')];
+  },
   v_equipo() {
     const p = Game.player, S = Camp.S, W = WEAPON_ORDER.map((k, i) => { const own = p.guns[k], w = WEAPON[k]; return el('article', 'quest' + (own ? '' : ' fin'), el('h3', '', own ? `${i + 1}. ${w.name}` : `${i + 1}. Sin encontrar`), own && el('p', '', (ITEMS['w_' + k] || { txt: 'Seis cámaras. R abre y cierra el tambor, E expulsa, clic derecho carga. Atrápala en la franja dorada y la bala entra fina.' }).txt), own && el('p', 'dim', `Daño ${w.live}${w.pellets > 1 ? ' por posta' : ''}, fina ${w.fine}. ` + (S.mods.filter(m => MODS[m].gun === k).map(m => MODS[m].name).join(', ') || 'Sin mejoras montadas'))); });
     const things = Object.entries(ITEMS).filter(([k, v]) => !v.gun && Camp.has(k)).map(([, v]) => el('article', 'quest', el('h3', '', v.name), el('p', '', v.txt)));
@@ -50,11 +53,11 @@ const Menus = {
   },
   v_shop() {
     const S = Camp.S, id = this.ctx.shop; let rows;
-    if (id === 'armero') { rows = Object.entries(MODS).filter(([, m]) => Game.player.guns[m.gun]).map(([k, m]) => { const own = S.mods.includes(k), b = el('button', 'item' + (own ? ' own' : ''), el('b', '', m.name), el('small', '', WEAPON[m.gun].name + '. ' + m.txt), el('i', '', own ? 'Montada' : `1 pieza y ${m.cost} de plata`)); b.disabled = own || Camp.pieces < 1 || S.silver < m.cost; b.onclick = () => { S.silver -= m.cost; S.mods.push(k); Camp.gear(); Camp.save(); Sfx.play('peine'); this.render(); }; return b; });
-      const n = S.temple || 0, full = n >= TEMPLE.max, cost = TEMPLE.cost(n), t = el('button', 'item' + (full ? ' own' : ''), el('b', '', 'Temple'), el('small', '', `Todas las armas. Fundir una pieza sobrante: +3 % de daño. Llevas ${n} de ${TEMPLE.max}`), el('i', '', full ? 'Al máximo' : `1 pieza y ${cost} de plata`));
-      t.disabled = full || Camp.pieces < 1 || S.silver < cost; t.onclick = () => { S.silver -= cost; S.temple = n + 1; Camp.save(); Sfx.play('peine'); this.render(); }; rows.push(t);
+    if (id === 'armero') { rows = Object.entries(MODS).filter(([, m]) => Game.player.guns[m.gun]).map(([k, m]) => { const own = S.mods.includes(k), b = el('button', 'item' + (own ? ' own' : ''), el('b', '', m.name), el('small', '', WEAPON[m.gun].name + '. ' + m.txt), el('i', '', own ? 'Montada' : `1 pieza y ${price(m.cost)} de plata`)); b.disabled = own || Camp.pieces < 1 || S.silver < price(m.cost); b.onclick = () => { S.silver -= price(m.cost); S.mods.push(k); Camp.gear(); Camp.save(); Sfx.play('peine'); this.render(); }; return b; });
+      const n = S.temple || 0, full = n >= TEMPLE.max, cost = price(TEMPLE.cost(n)), t = el('button', 'item' + (full ? ' own' : ''), el('b', '', 'Temple'), el('small', '', `Todas las armas: +3 % de daño. Llevas ${n} de ${TEMPLE.max}`), el('i', '', full ? 'Al máximo' : `${cost} de plata`));
+      t.disabled = full || S.silver < cost; t.onclick = () => { S.silver -= cost; S.temple = n + 1; Camp.save(); Sfx.play('peine'); this.render(); }; rows.push(t);
     }
-    else rows = SHOPS[id].items.filter(i => Camp.has(i.when)).map(i => { const own = !i.more && Camp.one('tienda:' + i.id), b = el('button', 'item' + (own ? ' own' : ''), el('b', '', i.name), el('small', '', i.txt), el('i', '', own ? 'Vendido' : i.cost + ' de plata')); b.disabled = own || S.silver < i.cost; b.onclick = () => { S.silver -= i.cost; if (!i.more) Camp.S.flags['tienda:' + i.id] = true; const g = Camp.give(i.give, i.id); if (g[0]) UI.say(g[0]); Camp.save(); this.render(); }; return b; });
+    else rows = SHOPS[id].items.filter(i => Camp.has(i.when)).map(i => { const own = !i.more && Camp.one('tienda:' + i.id), b = el('button', 'item' + (own ? ' own' : ''), el('b', '', i.name), el('small', '', i.txt), el('i', '', own ? 'Vendido' : price(i.cost) + ' de plata')); b.disabled = own || S.silver < price(i.cost); b.onclick = () => { S.silver -= price(i.cost); if (!i.more) Camp.S.flags['tienda:' + i.id] = true; const g = Camp.give(i.give, i.id); if (g[0]) UI.say(g[0]); Camp.save(); this.render(); }; return b; });
     return [el('div', 'list wide', ...rows)];
   },
   v_mapa() {
@@ -79,6 +82,6 @@ const Menus = {
 
   // --- Portada: tres ranuras ---
   slots() {
-    const box = $('slots'); box.replaceChildren(...[1, 2, 3].map(n => { const S = Camp.read(n), b = el('button', n === 1 ? 'slot main' : 'slot', el('b', '', S ? ROOMS[S.room].name : 'Partida nueva'), el('small', '', S ? `${Math.floor(S.time / 3600)} h ${Math.floor(S.time / 60) % 60} min, ${Camp.percent(S)} %` : `Ranura ${n}`)); b.id = 'slot' + n; b.onclick = () => { Sfx.init(); Camp.start(n, S); }; const x = el('button', 'del', 'Borrar'); x.hidden = !S; x.setAttribute('aria-label', 'Borrar la partida de la ranura ' + n); x.onclick = () => { if (x.dataset.sure) { Camp.wipe(n); this.slots(); $('slot' + n).focus(); } else { x.dataset.sure = 1; x.textContent = '¿Seguro?'; setTimeout(() => { delete x.dataset.sure; x.textContent = 'Borrar'; }, 2500); } }; return el('div', 'slotrow', b, x); }));
+    const box = $('slots'); box.replaceChildren(...[1, 2, 3].map(n => { const S = Camp.read(n), b = el('button', 'slot', el('b', '', S ? ROOMS[S.room].name : 'Partida nueva'), el('small', '', S ? `${Math.floor(S.time / 3600)} h ${Math.floor(S.time / 60) % 60} min, ${Camp.percent(S)} %` : `Ranura ${n}`)); b.id = 'slot' + n; b.onclick = () => { Sfx.init(); Camp.start(n, S); }; const x = el('button', 'del', 'Borrar'); x.hidden = !S; x.setAttribute('aria-label', 'Borrar la partida de la ranura ' + n); x.onclick = () => { if (x.dataset.sure) { Camp.wipe(n); this.slots(); $('slot' + n).focus(); } else { x.dataset.sure = 1; x.textContent = '¿Seguro?'; setTimeout(() => { delete x.dataset.sure; x.textContent = 'Borrar'; }, 2500); } }; return el('div', 'slotrow', b, x); })); if (Secret.on) { const S = Camp.read('pruebas'), b = el('button', 'slot', el('b', '', 'Partida de pruebas'), el('small', '', S ? ROOMS[S.room].name : 'Con F2 se abre el panel')); b.onclick = () => { Sfx.init(); Camp.start('pruebas', S); }; box.append(el('div', 'slotrow', b)); }
   },
 };

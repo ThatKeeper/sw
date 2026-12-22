@@ -30,7 +30,7 @@ No hay inventario de munición. Una bala cargada en la franja dorada entra **fin
 | Mira de agrimensor | Fusil de cerrojo | Los tiros a la cabeza hacen un 35 % más de daño. | 1 pieza y 220 de plata |
 | Cerrojo pulido | Fusil de cerrojo | El punto dorado del cerrojo dura casi el doble. | 1 pieza y 220 de plata |
 
-**Temple** (sin límite de arma, hasta 10 veces): 1 pieza sobrante y plata por +3 % de daño en todas.
+**Temple** (sin límite de arma, hasta 10 veces): plata por +3 % de daño en todas.
 
 ### Habilidades (en los descansos)
 
@@ -115,6 +115,24 @@ Montacargas de los Monjes · Catacumbas del Norte · El Osario *(emboscada)* · 
 
 **Habilidades de exploración:** Espuelas de Cuervo, Lazo de Soga Medina, Máscara del capataz, Mirada del Abismo.
 
+## Lo que se recoge
+
+La plata y las almas salen de los enemigos y de los encargos, nunca del suelo.
+
+- **Relicarios (14).** Un cofre por prueba superada, siempre con una mejora permanente: 6 herraduras (+25 de salud), 4 petacas y 4 monedas de párpado.
+- **Piezas de armero (12, una por mejora).** De tres jefes, seis encargos, el duelo y dos tiendas.
+- **Encargos.** Sus objetos no aparecen hasta que alguien los pide.
+- **Expedientes (6 de 4 páginas).** El menú dice en qué región falta cada página, y en qué sala si ya la has pisado.
+
+| Expediente | Ventaja al completarlo |
+|---|---|
+| El sexto | Con el arma vacía, el culatazo hace el doble de daño |
+| El valle vendido | Las tiendas rebajan una cuarta parte |
+| El turno que no terminó | +30 % de daño a mineros, excavadores, condenados y sujetos |
+| Lo que duerme debajo | El Ojo Muerto guarda 40 almas más |
+| El eclipse de fray Luján | La petaca cura 25 más |
+| Las cuentas de don Evaristo | +40 % de plata de los muertos |
+
 ## Misiones
 
 | Misión | La da | Pasos | Recompensa |
@@ -123,7 +141,7 @@ Montacargas de los Monjes · Catacumbas del Norte · El Osario *(emboscada)* · 
 | Los hermanos Salcedo | Sheriff Barragán | 3 | plata:200, almas:10 |
 | Lo que pasó en el pozo | Remedios | 2 | vida |
 | Un día de retraso | Elías | 4 | plata:120, pieza |
-| Dibujos al viento | Lucía | 2 | ojo, almas:30 |
+| Dibujos al viento (tres) | Lucía | 2 | ojo, almas:30 |
 | Tres toques | Cipriano | 2 | plata:150, vida |
 | Los nombres del turno | Brígida | 2 | petaca, almas:25 |
 | Letra pequeña | Octavio Reuel | 2 | almas:40, ojo |
@@ -153,7 +171,7 @@ Sus frases cambian con los jefes vencidos y las decisiones tomadas.
 |---|---|
 | Salas | 96 |
 | Descansos | 25 |
-| Cofres | 102 |
-| Papeles | 97 |
-| Lugares que se examinan | 42 |
+| Relicarios | 14 |
+| Papeles | 24, en seis expedientes |
+| Objetos de encargo y lugares que se examinan | 32 |
 | Habilidades | 28 |

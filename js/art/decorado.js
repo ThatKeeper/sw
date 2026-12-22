@@ -90,7 +90,8 @@ const Decor = {
   // --- Capas de fondo por ambiente (tres por sala, en caché) ---
   back(key, B) {
     let L3 = this.backs.get(key); if (L3) return L3; const bg = B.bg;
-    if (B.sky) L3 = this.graves(bg); else L3 = bg.map(([col, edge], i) => [this.cave(i, col, edge, B), [0.12, 0.27, 0.46][i], col, true]);
+    const img = [0, 1, 2].map(i => Assets.back(key + '-' + i)); if (img.every(Boolean)) L3 = bg.map(([col], i) => B.sky ? [img[i], [0.12, 0.27, 0.46][i], col] : [img[i], [0.12, 0.27, 0.46][i], col, true]);
+    else if (B.sky) L3 = this.graves(bg); else L3 = bg.map(([col, edge], i) => [this.cave(i, col, edge, B), [0.12, 0.27, 0.46][i], col, true]);
     this.backs.set(key, L3); if (this.backs.size > 3) { const k = this.backs.keys().next().value; for (const l of this.backs.get(k)) l[0].width = 1; this.backs.delete(k); for (const [id] of this.cache) if (ROOMS[id].biome === k) this.cache.delete(id); } return L3;
   },
   cave(n, col, edge, B) { // galerías que se repiten en las dos direcciones; n: 0 lejos, 2 cerca

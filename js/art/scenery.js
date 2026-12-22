@@ -59,7 +59,7 @@ const Scenery = {
       let px = null; for (let x = 10; x < SW; x += 170) { const y = hill(x) - 88; L(g, x, hill(x) + 4, x + 3, y, 3, col); R(g, x - 9, y + 6, 25, 2, col); if (px !== null) for (let i = 0; i <= 170; i++) R(g, x - 170 + i, px + (y - px) * i / 170 + 8 + Math.sin(i / 170 * Math.PI) * 13, 1, 1, col); px = y; }
       for (let i = 0; i < 34; i++) { const x = i < 16 ? 205 + i * 13 + r() * 6 : r() * SW, y = hill(x) + 3, h = 10 + r() * 13; if (r() < 0.55) { L(g, x, y, x + r() * 4 - 2, y - h, 2, col); R(g, x - 4, y - h + 4, 10, 2, col); } else { R(g, x, y - h + 4, 9, h, col); D(g, x + 4, y - h + 4, 4, col); } }
     };
-    this.layer = [[mk(cliffs(7, 128, 0.4), PAL.layers.far, 418), 0.12, PAL.layers.far[0]], [mk(rail, PAL.layers.mid, 468), 0.27, PAL.layers.mid[0]], [mk(town, PAL.layers.near, 494), 0.46, PAL.layers.near[0]]];
+    const rec = i => Assets.back('original-' + i); this.layer = [[rec(0) || mk(cliffs(7, 128, 0.4), PAL.layers.far, 418), 0.12, PAL.layers.far[0]], [rec(1) || mk(rail, PAL.layers.mid, 468), 0.27, PAL.layers.mid[0]], [mk(town, PAL.layers.near, 494), 0.46, PAL.layers.near[0]]];
     // Banda de niebla tramada
     const [f, g] = mkCanvas(SW, 110), im = g.createImageData(SW, 110), fc = rgb(PAL.sand[2]);
     for (let y = 0; y < 110; y++) for (let x = 0; x < SW; x++) { const k = TAU / SW, n = Math.sin(x * k * 3 + y * 0.05) + Math.sin(x * k * 7 - y * 0.03) * 0.7 + Math.sin(x * k * 17) * 0.3, v = Math.sin(y / 110 * Math.PI) * (0.55 + n * 0.28), i = (y * SW + x) * 4; if (v * 16 > BAYER[(y & 3) * 4 + (x & 3)] + 2) { im.data[i] = fc[0]; im.data[i + 1] = fc[1]; im.data[i + 2] = fc[2]; im.data[i + 3] = 130; } }
@@ -165,7 +165,7 @@ const Scenery = {
   clean(k = 1) { const [c, g] = this.stain || []; if (!g) return; if (k >= 1) g.clearRect(0, 0, c.width, c.height); else { g.globalCompositeOperation = 'destination-out'; g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; } },
 
   // Objeto horneado una vez: fn dibuja con el origen en (40, 60)
-  item(key, fn) { const m = this.items || (this.items = {}); if (!m[key]) { const [c, g] = mkCanvas(80, 90); g.translate(40, 60); fn(g); m[key] = c; } return m[key]; },
+  item(key, fn) { const m = this.items || (this.items = {}); if (!m[key]) { const im = Assets.frame('i:' + key); if (im) return m[key] = im; const [c, g] = mkCanvas(80, 90); g.translate(40, 60); fn(g); m[key] = c; if (Sprites.spy) Sprites.spy('i:' + key, c); } return m[key]; },
   props(g, t, inside) {
     const w = World, W = PAL.wood, S = PAL.steel;
     if (w.gateY < 48 && inside(58 * Q, 20 * Q, 60)) { const h = 96 - Math.round(w.gateY * A), x = 58 * Q, y = 19 * Q; R(g, x, y, 32, h, '#0b060899'); for (let i = 0; i < 4; i++) { R(g, x + i * 8 + 2, y, 4, h, S[2]); R(g, x + i * 8 + 2, y, 1, h, S[4]); P(g, S[2], [x + i * 8 + 2, y + h - 1, x + i * 8 + 6, y + h - 1, x + i * 8 + 4, y + h + 6 - (h > 90 ? 6 : 0)]); } for (let j = 14; j < h; j += 28) { R(g, x, y + j, 32, 4, S[1]); R(g, x, y + j, 32, 1, S[3]); for (let i = 0; i < 4; i++) R(g, x + i * 8 + 3, y + j + 1, 2, 2, PAL.ember[1]); } }

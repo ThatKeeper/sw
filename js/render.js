@@ -47,7 +47,7 @@ const Render = {
 
   // Reloj visual: sigue avanzando durante el microparón de los impactos
   tick(dt) {
-    const m = Game.mode, fight = m === 'play' && Game.fighting; if (m === 'pause' || m === 'dead') return;
+    const m = Game.mode, fight = m === 'play' && Game.fighting; if (m === 'pause' || m === 'dead' || m === 'debug') return;
     this.warm(); this.t += dt; this.dt = dt; this.mood = approach(this.mood, fight ? 1 : 0, dt * (fight ? ART.moodIn : ART.moodOut)); VFX.update(dt); Actors.tick(dt, Game.player);
   },
 
@@ -87,7 +87,7 @@ const Render = {
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
     Light.draw(G, this.t, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); VFX.draw(G, true);
-    const dim = k => { if (!Game.camp || !Decor.biome) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
+    const dim = k => { if (!Game.camp || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
     // Personajes y efectos
     if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
     Actors.player(p); if (!title) Actors.shots(); Actors.particles(); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
@@ -97,10 +97,11 @@ const Render = {
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
-      if (mode !== 'fin' && mode !== 'talk') Hud.gun(G, Game.time, h, w);
+      if (mode !== 'fin' && mode !== 'talk' && !document.body.dataset.bare) Hud.gun(G, Game.time, h, w);
     }
-    if (mode === 'play') { Hud.markers(G, cam, w, h); Hud.crosshair(G, this.t); }
+    if (mode === 'play') { Hud.markers(G, cam, w, h); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
     if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
+    if (Secret.boxes || Secret.solids || Secret.info) Secret.draw(G, cam, w, h, this.dt || 0.016);
     screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height);
   },
 };

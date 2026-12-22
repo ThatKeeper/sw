@@ -12,17 +12,25 @@ class Player {
   // Cambiar de arma es inmediato, pero la que sale tarda un suspiro en apuntar
   draw(kind) {
     const g = this.guns[kind]; if (!g || g === this.gun || Eye.on) return; if (this.gun.state !== 'closed' && this.gun.latchRelease) { this.gun.slam(); }
-    this.gun = g; g.cool = Math.max(g.cool, 0.1); this.swap = 0.16; this.fresh = 1; Hud.rot = null; Sfx.play('desenfunda'); UI.weapon(kind);
+    Wheel.last = this.gun.kind; this.gun = g; g.cool = Math.max(g.cool, 0.1); this.swap = 0.16; this.fresh = 1; this.twirl(kind === 'revolver'); Hud.rot = null; Sfx.play('desenfunda'); UI.weapon(kind);
+  }
+  // Giro del revólver sobre el dedo. No estorba: cualquier acción con el arma lo corta en seco.
+  twirl(on = true) { this.holster = false; this.calm = 0; this.drawT = on ? CFG.gun.draw : 0; if (on) Sfx.play('giro'); }
+  // Tras un rato tranquilo enfunda; en cuanto mueves la mira o alguien te ve, desenfunda
+  holsters(dt, m) {
+    const g = this.gun, moved = Math.hypot(Input.mx - (this.mx0 ?? Input.mx), Input.my - (this.my0 ?? Input.my)); if (moved > 14) { this.mx0 = Input.mx; this.my0 = Input.my; }
+    this.mx0 ??= Input.mx; this.my0 ??= Input.my; const busy = g.kind !== 'revolver' || g.state !== 'closed' || g.fan || this.kick > 0.2 || this.whipT > 0 || this.hurtT > 0 || Game.fighting || Eye.on || moved > 14 || Input.held('Mouse0', 'KeyR') || Game.enemies.some(e => e.alert && !e.dead && e.kind !== 'dummy');
+    this.calm = busy ? 0 : (this.calm || 0) + dt; if (this.holster && busy) this.twirl(g.state === 'closed' && this.kick < 0.2 && !Input.held('Mouse0')); else if (this.calm > 4 && !this.holster) { this.holster = true; Sfx.play('enfunda'); }
   }
   get sx() { return this.x + this.face; }
   get sy() { return this.y - 18; }
 
   update(dt) {
     const P = CFG.player, I = Input;
-    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'flaskT', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still']) this[k] = Math.max(0, (this[k] || 0) - dt);
+    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'flaskT', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still', 'drawT', 'fanT', 'fanHold']) this[k] = Math.max(0, (this[k] || 0) - dt);
     this.kick *= Math.pow(0.0008, dt);
-    const m = Game.mouse(); this.aim = Math.atan2(m.y - this.sy, m.x - this.sx);
-    if (Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
+    const m = Game.mouse(); if (!Wheel.on) this.aim = Math.atan2(m.y - this.sy, m.x - this.sx);
+    if (!Wheel.on && Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
 
     const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
     if (this.duel > 0) { I.take('Space', 'KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'); }
@@ -86,14 +94,14 @@ class Player {
     if (I.takeUp('KeyR') || !I.held('KeyR')) g.latchRelease();
     if (Game.camp) this.campKeys(I, m);
     if (I.take('KeyE')) g.eject();
-    if (I.take('Mouse2', 'KeyQ')) g.insert();
+    if (I.take('Mouse2')) g.insert();
     if (I.take('KeyF', 'Mouse1')) this.whip();
     if (Eye.on || this.swap > 0) { if (I.take('Mouse0')) Eye.on && !Eye.firing && Eye.mark(m); }
     else if (this.embargo && this.embargo.k === g.kind) { if (I.take('Mouse0')) { Sfx.play('nope'); UI.say('Arma embargada: cambia a otra'); } }
     else if (I.take('Mouse0')) g.trigger();
     else if (Game.skills.fan && I.held('Mouse0') && g.fan && g.state === 'closed') g.trigger(true);
     if (!I.held('Mouse0')) g.fan = false;
-    g.update(dt);
+    g.update(dt); this.holsters(dt, m); if (g.state !== 'closed' || this.kick > 0.5) this.drawT = 0;
     if (this.whipT > 0) this.whipHits();
 
     // Pose del arma (solo visual)
@@ -123,7 +131,7 @@ class Player {
   }
   drink() {
     if (this.flaskT > 0 || this.hp >= this.maxHp) return; if (Camp.S.flasks <= 0) { Sfx.play('nope'); return UI.say('No queda nada en la petaca'); }
-    const k = Camp.up('licor'); Camp.S.flasks--; this.flaskT = k ? 0.25 : CFG.flask.time; this.heal(CFG.flask.heal + (k ? 20 : 0)); Sfx.play('petaca'); VFX.streaks(this.x, this.y - 14, -Math.PI / 2, 0.9, 7, 40, PAL.ember[3], 0.24, false);
+    const k = Camp.up('licor'); Camp.S.flasks--; this.flaskT = k ? 0.25 : CFG.flask.time; this.heal(CFG.flask.heal + (k ? 20 : 0) + (Exped.done('eclipse') ? 25 : 0)); Sfx.play('petaca'); VFX.streaks(this.x, this.y - 14, -Math.PI / 2, 0.9, 7, 40, PAL.ember[3], 0.24, false);
   }
   // Lazo: se engancha a los ganchos, atrae a los ligeros y te lleva hasta los pesados
   lasso(m) {
@@ -153,7 +161,7 @@ class Player {
   onGun(ev, d) {
     const hx = this.x + this.face * 8, hy = this.y - 19;
     switch (ev) {
-      case 'shot': Game.shoot(this, d); break;
+      case 'shot': this.drawT = 0; this.holster = false; if (d.fanning) { this.fanT = CFG.gun.fanDelay; this.fanHold = 0.26; Sfx.play('martillo'); } Game.shoot(this, d); break;
       case 'lever': Sfx.play(d.good ? 'palancaBien' : 'palanca'); FX.add(hx, hy, -this.face * rnd(20, 70), -130, 4, '#d9a441', 2, 700, 0.45, true); break;
       case 'bolt': Sfx.play('cerrojo'); break; case 'clip': Sfx.play('peine'); break; case 'jam': case 'needBolt': Sfx.play('nope'); break;
       case 'latch': case 'swing': case 'open': case 'dry': Sfx.play(ev); break;
@@ -188,7 +196,7 @@ class Player {
     for (const e of Game.enemies) {
       if (e.rising > 0 || e.dead || this.whipDone.has(e) || !inside(e.x, e.y - e.h / 2, e.w / 2, e.h / 2)) continue;
       this.whipDone.add(e);
-      const k = Game.camp ? (this.combo === 2 ? 1.7 : 1) * (Camp.up('culata') ? 1.5 : 1) : 1;
+      const k = Game.camp ? (this.combo === 2 ? 1.7 : 1) * (Camp.up('culata') ? 1.5 : 1) * (this.gun.loaded === 0 && Exped.done('sexto') ? 2 : 1) : 1;
       const hit = e.damage((this.whipOpen ? CFG.dmg.whipOpen : CFG.dmg.whip) * k, { dir: this.whipDir, melee: true, x: e.x - this.whipDir * 5, y: this.y - 16 });
       Game.freeze(0.05); Game.shake(3); Sfx.play(hit ? 'thud' : 'clang'); Game.style(this.whipOpen ? 'slam' : 'whip', this.whipOpen ? 14 : 8);
     }

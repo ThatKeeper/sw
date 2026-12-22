@@ -1,6 +1,7 @@
 // Personajes: ilustración gótica resuelta en píxeles. Todo se dibuja mirando a la derecha, pies en (0, 0),
 // en píxeles de arte. Cada pose se hornea una vez; el estado del juego solo elige qué fotograma mostrar.
-const step = (ph, len, up) => [Math.cos(ph) * len, -Math.max(0, Math.sin(ph)) * up];
+// Zancada: al avanzar la fase, el pie apoyado retrocede con el suelo (+len a -len) y vuelve por el aire hacia delante
+const step = (ph, len, up) => [Math.cos(ph) * len, -Math.max(0, -Math.sin(ph)) * up];
 function bootShape(g, x, y, c, hi, spur = false) {
   P(g, c, [x - 4, y - 8, x + 2, y - 8, x + 3, y - 4, x + 8, y - 2, x + 8, y, x - 4, y]); R(g, x - 4, y - 8, 7, 2, hi); R(g, x - 4, y - 1, 3, 1, PAL.ink);
   if (spur) { R(g, x - 7, y - 4, 3, 1, PAL.steel[4]); R(g, x - 7, y - 5, 1, 3, PAL.steel[4]); }
@@ -77,11 +78,19 @@ const Hero = {
   arms(g, p, v, q) {
     const gun = p.gun, st = gun.state, dy = this.lift(q), ln = this.lean(q), sx = 4 + ln, sy = -35 + dy, C = PAL.crimson, sk = PAL.skin, k = 1 - p.whipT / 0.13, whip = p.whipT > 0;
     const swing = st === 'opening' ? gun.t / CFG.gun.swing : st === 'open' ? 1 : st === 'closing' ? 1 - gun.t / CFG.gun.swing : st === 'latched' ? 0.12 : 0, open = swing > 0.12;
-    const ang = whip ? -2 + k * 2.7 : p.gunAng - p.kick * 0.75 + (st === 'closing' ? -0.5 * (1 - Math.abs(swing * 2 - 1)) : 0), dist = (whip ? 26 : p.gunDist * 2) - p.kick * 7;
-    const gx = sx + Math.cos(ang) * dist, gy = sy + Math.sin(ang) * dist;
+    const ang = whip ? -2 + k * 2.7 : p.gunAng - p.kick * (p.fanHold > 0 ? 0.3 : 0.75) + (st === 'closing' ? -0.5 * (1 - Math.abs(swing * 2 - 1)) : 0), dist = (whip ? 26 : p.gunDist * 2) - p.kick * 7;
+    const low = whip ? 0 : Math.min(1, (p.fanHold || 0) * 8); // al abanicar baja el arma a la cintura
+    let gx = sx + Math.cos(ang) * dist, gy = sy + Math.sin(ang) * dist + low * 13, turn = ang;
+    const hip = [ln * 0.5 + 5, -21 + dy * 0.7], twirl = !whip && st === 'closed' && p.drawT > 0; // desenfundar: sale de la cadera girando sobre el índice
+    if (p.holster && !twirl) { gx = hip[0]; gy = hip[1]; turn = 2.3; }
+    else if (twirl) { const u = 1 - p.drawT / CFG.gun.draw, e = 1 - Math.pow(1 - u, 2.4), lift = Math.sin(u * Math.PI) * 9; gx = hip[0] + (gx - hip[0]) * e; gy = hip[1] + (gy - hip[1]) * e - lift; turn = ang - (1 - e) * TAU * 2.25; }
     const [ex, ey] = joint(sx, sy, gx, gy, 12, -1);
     limb(g, C[1], sx, sy, 8, ex, ey, 6); limb(g, C[2], ex, ey, 6, gx, gy, 5); L(g, sx + 1, sy - 2, ex, ey - 1, 1, C[3]);
-    this.revolver(g, gun, gx, gy, ang, swing, p.kick, v);
+    if (twirl) { // el arma gira alrededor del guardamonte y deja estela
+      const pv = [gx + 2, gy - 1], [ox, oy] = spin([-5, -4], turn, pv[0], pv[1]), left = p.drawT / CFG.gun.draw, tail = 2.4 * left;
+      if (left > 0.12) { O(g, pv[0], pv[1], 27, PAL.steel[2], turn - 0.2 - tail, turn - 0.2, 2); O(g, pv[0], pv[1], 24, PAL.steel[4], turn - 0.2 - tail * 0.7, turn - 0.2, 2); O(g, pv[0], pv[1], 13, PAL.sand[3], turn + Math.PI - tail * 0.6, turn + Math.PI, 2); }
+      this.revolver(g, gun, ox, oy, turn, swing, 0, v); if (left < 0.3 && left > 0.05) star(g, PAL.bone[4], ...spin([29, -6], turn, ox, oy), 1, 9 * (1 - left), 4, 1);
+    } else this.revolver(g, gun, gx, gy, turn, swing, p.kick, v, p.fanT > 0 ? p.fanT / CFG.gun.fanDelay : 0);
     D(g, gx, gy, 3, sk[1]); R(g, gx - 1, gy - 2, 3, 2, sk[2]);
     if (st !== 'closed' && !whip) { // mano libre: seguro, varilla, cartucho o cinturón
       const cyl = spin([7, 7 * swing], ang, gx, gy), rod = spin([24, 6], ang, gx, gy), belt = [ln * 0.4 + 2, -21 + dy];
@@ -92,13 +101,20 @@ const Hero = {
       const [ax, ay] = joint(-4 + ln, sy + 1, hx, hy, 12, -1); limb(g, C[1], -4 + ln, sy + 1, 7, ax, ay, 5); limb(g, C[2], ax, ay, 5, hx, hy, 4); D(g, hx, hy, 2.5, sk[2]);
       if (!ej && st === 'open' && gun.count(EMPTY)) { const fine = gun.ch[gun.idx] === FINE && ins; P(g, fine ? PAL.ember[4] : PAL.ember[3], [hx + 1, hy - 5, hx + 4, hy - 5, hx + 4, hy, hx + 1, hy]); R(g, hx + 1, hy - 7, 3, 2, PAL.wood[4]); }
     }
+    else if (p.fanHold > 0 && !whip && !twirl) { // abanicado: la palma barre el martillo, de delante hacia atrás, con cada disparo
+      const u = 1 - clamp(p.fanT / CFG.gun.fanDelay, 0, 1), out = 1 - clamp(p.fanHold / 0.12, 0, 1), hit = u < 0.55, m = hit ? u / 0.55 : (u - 0.55) / 0.45;
+      const o = hit ? [7 - 17 * m, -17 + Math.sin(m * Math.PI) * 5] : [-10 + 17 * m, -14 - Math.sin(m * Math.PI) * 9 - 3 * m], h = spin(o, ang, gx, gy), hx = h[0] + (ln * 0.4 - 4 - h[0]) * out, hy = h[1] + (-22 + dy - h[1]) * out;
+      const [ax, ay] = joint(-4 + ln, sy + 1, hx, hy, 14, -1); limb(g, C[1], -4 + ln, sy + 1, 7, ax, ay, 5); limb(g, C[2], ax, ay, 5, hx, hy, 4);
+      if (hit && out < 0.5) for (const [d, c] of [[4, PAL.bone[4]], [7, PAL.bone[2]]]) L(g, ...spin([o[0] + d, o[1] - 3], ang, gx, gy), ...spin([o[0] + d + 7, o[1] - 4], ang, gx, gy), 1, c);
+      const f = z => spin([z[0] + o[0], z[1] + o[1]], ang, gx + hx - h[0], gy + hy - h[1]); P(g, sk[1], [...f([-4, -3]), ...f([4, -4]), ...f([5, 2]), ...f([-3, 4])]); P(g, sk[2], [...f([-3, -3]), ...f([4, -4]), ...f([4, -2]), ...f([-3, -1])]); L(g, ...f([3, 0]), ...f([8, 1]), 2, sk[2]);
+    }
     return { gx, gy, ang, open };
   },
-  revolver(g, gun, x, y, a, swing, kick, v) {
+  revolver(g, gun, x, y, a, swing, kick, v, fan = 0) {
     const S = PAL.steel, q = (...p) => spin(p, a, x, y);
     P(g, PAL.wood[3], q(-3, -3, 3, 0, 1, 5, -2, 12, -8, 11, -6, 4)); P(g, PAL.wood[4], q(-3, -1, 0, 1, -3, 10, -5, 10));
     P(g, S[2], q(-2, -8, 10, -8, 10, 2, 2, 3, -2, 0)); P(g, S[3], q(8, -8, 33, -8, 33, -4, 8, -4)); P(g, S[4], q(8, -8, 33, -8, 33, -7, 8, -7)); P(g, S[2], q(10, -4, 25, -4, 25, -2, 10, -2)); P(g, S[4], q(30, -10, 33, -10, 32, -8, 30, -8)); R(g, ...q(33, -6), 1, 1, PAL.ink);
-    P(g, S[2], q(2, 2, 8, 2, 7, 6, 3, 6)); const hm = kick > 0.4 ? 0 : -3; P(g, S[3], q(-3, -8, 0, -8, hm - 1, -13, hm - 4, -12));
+    P(g, S[2], q(2, 2, 8, 2, 7, 6, 3, 6)); const hm = fan ? (fan > 0.6 ? 1 : -8 + 9 * Math.max(0, 0.3 - fan)) : kick > 0.4 ? 0 : -3; // martillo: caído al disparar, atrás del todo al martillarlo P(g, S[3], q(-3, -8, 0, -8, hm - 1, -13, hm - 4, -12));
     if (swing <= 0.12) { P(g, S[1], q(1, -9, 11, -9, 11, 2, 1, 2)); P(g, S[3], q(2, -9 + swing * 20, 10, -9 + swing * 20, 10, 2 + swing * 20, 2, 2 + swing * 20)); for (const u of [-6, -2]) P(g, S[1], q(4, u, 10, u, 10, u + 1, 4, u + 1)); if (swing) R(g, ...q(1, -5), 3, 3, PAL.ember[3]); return; }
     P(g, PAL.ink, q(2, -8, 10, -8, 10, 1, 2, 1)); // hueco del tambor
     const [cx, cy] = q(7, 1 + 11 * swing); L(g, ...q(9, 0), cx, cy, 2, S[2]);

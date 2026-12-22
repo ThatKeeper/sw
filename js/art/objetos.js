@@ -68,7 +68,7 @@ const Things = {
       case 'spot': if (on) this.spot(g, SPOTS[o.id].art, x, y, t); return;
     }
   },
-  put2(g, key, x, y, w, h, fn) { const m = this.big || (this.big = {}); if (!m[key]) { const [c, q] = mkCanvas(w, h); q.translate(w / 2, h); fn(q); m[key] = c; } g.drawImage(m[key], x - w / 2, y - h); },
+  put2(g, key, x, y, w, h, fn) { const m = this.big || (this.big = {}); if (!m[key]) m[key] = Assets.frame('g:' + key); if (!m[key]) { const [c, q] = mkCanvas(w, h); if (Sprites.spy) Sprites.spy('g:' + key, c); q.translate(w / 2, h); fn(q); m[key] = c; } g.drawImage(m[key], x - w / 2, y - h); },
   rest(g, o, x, y, t) { // seis velas: las que has encendido siguen ardiendo
     const lit = Camp.one('desc:' + Camp.room.id + ':' + o.id), S = PAL.steel; this.put(g, 'rest', x, y, q => { R(q, -23, -9, 46, 9, PAL.ink); R(q, -21, -7, 42, 7, S[2]); R(q, -21, -7, 42, 1, S[4]); R(q, -15, -14, 30, 6, PAL.ink); R(q, -13, -12, 26, 5, S[3]); [9, 15, 11, 20, 13, 7].forEach((h, i) => { const a = -18 + i * 7; R(q, a - 1, -7 - h, 6, h, PAL.ink); R(q, a, -6 - h, 4, h, PAL.bone[2]); R(q, a, -6 - h, 1, h, PAL.bone[4]); }); });
     if (!lit) return; [9, 15, 11, 20, 13, 7].forEach((h, i) => { const a = x - 16 + i * 7, f = Math.floor(t * 8 + i * 1.7) % 3; P(g, PAL.ember[2], [a - 3, y - 7 - h, a - 1 + f, y - 15 - h - f, a + 3, y - 7 - h]); R(g, a - 1, y - 11 - h, 2, 4, PAL.ember[4]); });

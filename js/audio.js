@@ -1,6 +1,6 @@
-// Sonido sintetizado: no hay archivos de audio.
+// SONIDO. Aquí se sintetiza todo: es el taller del que salen los archivos de assets/ y la reserva si falta alguno.
 const Sfx = {
-  ctx: null, vol: 0.7, musicVol: 0.5, heat: 0,
+  ctx: null, vol: 0.7, musicVol: 0.5, heat: 0, from: null, quiet: false, // from: enemigo que está actuando, para colocar sus ruidos
   init() {
     if (this.ctx) { this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -13,7 +13,7 @@ const Sfx = {
     this.noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.plucks = {}; this.step = 0; this.next = c.currentTime + 0.1;
-    setInterval(() => this.sequence(), 40);
+    setInterval(() => this.sequence(), 40); Assets.decode();
   },
   setVol(v, m) { this.vol = v; this.musicVol = m; if (this.ctx) { this.out.gain.value = v; this.music.gain.value = m * 0.55; } },
   noise(dur, freq, gain, type = 'lowpass', q = 0.7, to = freq, at = 0, bus = this.out) {
@@ -81,22 +81,24 @@ const Sfx = {
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.plucks[midi]; g.gain.value = gain;
     s.connect(g).connect(this.music); s.start(at);
   },
-  sequence() { // la música se densifica con "heat" (0 calma, 1 combate)
-    const c = this.ctx; if (!c || c.state !== 'running' || !this.musicVol) { if (c) this.next = c.currentTime + 0.05; return; }
-    if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05;
-    while (this.next < c.currentTime + 0.12) {
-      const s = this.step % 64, q = s % 16, bar = s >> 4, at = this.next, off = at - c.currentTime, hot = this.heat > 0.5;
-      const root = [40, 40, 41, 38][bar];
-      const mel = [[64, 0, 0, 65, 0, 0, 64, 0, 62, 0, 0, 60, 0, 0, 59, 0], [59, 0, 0, 60, 0, 0, 59, 0, 0, 0, 56, 0, 59, 0, 0, 0],
-        [65, 0, 0, 67, 0, 0, 65, 0, 64, 0, 0, 65, 0, 0, 60, 0], [62, 0, 0, 60, 0, 0, 59, 0, 0, 0, 57, 0, 56, 0, 0, 0]][bar][q];
-      if (q % 8 === 0 || (hot && [3, 6, 11, 14].includes(q))) this.pluck(root + (q === 6 || q === 14 ? 7 : 0), at, 0.55);
-      if (mel && (hot || (this.step >> 6) % 2 === 0)) this.pluck(mel, at, hot ? 0.34 : 0.22);
-      if (hot) {
-        if (q % 4 === 0) this.tone(110, 0.13, 0.6, 'sine', 38, off, this.music);
-        if (q % 8 === 4) this.noise(0.13, 1900, 0.3, 'bandpass', 0.8, 900, off, this.music);
-        if (q % 2 === 0 || q % 4 === 3) this.noise(0.03, 6500, 0.1, 'highpass', 0.7, 6500, off, this.music);
-      }
-      this.step++; this.next += 60 / (hot ? 138 : 104) / 4;
+  // Tema del modo Oleadas, semicorchea a semicorchea. Se densifica con el combate
+  beat0(step, at, off, hot) {
+    const s = step % 64, q = s % 16, bar = s >> 4, root = [40, 40, 41, 38][bar];
+    const mel = [[64, 0, 0, 65, 0, 0, 64, 0, 62, 0, 0, 60, 0, 0, 59, 0], [59, 0, 0, 60, 0, 0, 59, 0, 0, 0, 56, 0, 59, 0, 0, 0],
+      [65, 0, 0, 67, 0, 0, 65, 0, 64, 0, 0, 65, 0, 0, 60, 0], [62, 0, 0, 60, 0, 0, 59, 0, 0, 0, 57, 0, 56, 0, 0, 0]][bar][q];
+    if (q % 8 === 0 || (hot && [3, 6, 11, 14].includes(q))) this.pluck(root + (q === 6 || q === 14 ? 7 : 0), at, 0.55);
+    if (mel && (hot || (step >> 6) % 2 === 0)) this.pluck(mel, at, hot ? 0.34 : 0.22);
+    if (hot) {
+      if (q % 4 === 0) this.tone(110, 0.13, 0.6, 'sine', 38, off, this.music);
+      if (q % 8 === 4) this.noise(0.13, 1900, 0.3, 'bandpass', 0.8, 900, off, this.music);
+      if (q % 2 === 0 || q % 4 === 3) this.noise(0.03, 6500, 0.1, 'highpass', 0.7, 6500, off, this.music);
     }
+  },
+  // Reloj de la música: primero el archivo de assets/musica; si no lo hay, el sintetizador (heat: 0 calma, 1 combate)
+  sequence() {
+    const c = this.ctx; if (!c) return; const hot = this.heat > 0.5, M = this.theme ? THEMES[this.theme] : null, key = this.quiet ? null : (this.theme || 'oleadas') + (hot || (M && M.gallop) ? '-combate' : '-calma'); Assets.tick();
+    if (c.state !== 'running' || !this.musicVol || !key || Assets.tune(key)) { this.next = c.currentTime + 0.05; if (!key) Assets.hush(); return; }
+    if (M) return this.themed(M); if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05;
+    while (this.next < c.currentTime + 0.12) { this.beat0(this.step, this.next, this.next - c.currentTime, hot); this.step++; this.next += 60 / (hot ? 138 : 104) / 4; }
   },
 };

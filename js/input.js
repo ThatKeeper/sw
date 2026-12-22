@@ -14,7 +14,8 @@ const GAME_KEYS = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'ShiftLeft',
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (Menus.key(e)) return e.preventDefault();
+  if (Game.mode === 'debug' && e.code !== 'F2' && e.code !== 'Escape') return;
+  if (Title.key(e) || Menus.key(e)) return e.preventDefault();
   if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) Game.togglePause(); e.preventDefault(); return; }
   if (Game.mode !== 'play' || !GAME_KEYS.has(e.code)) return;
   e.preventDefault();

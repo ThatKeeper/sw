@@ -2,7 +2,7 @@
 // Con la Mirada del Abismo (h_abismo) sostiene además las plataformas espectrales mientras está abierto.
 const Eye = {
   v: 0, on: false, marks: [], firing: 0, k: 0, hot: 0,
-  get max() { return Game.camp ? CFG.eye.max + Camp.count('ojo') * 15 + (Camp.up('ojo1') ? 30 : 0) : 0; },
+  get max() { return Game.camp ? CFG.eye.max + Camp.count('ojo:') * 18 + (Exped.done('debajo') ? 40 : 0) + (Camp.up('ojo1') ? 30 : 0) : 0; },
   reset(full) { this.on = false; this.marks = []; this.firing = 0; World.ghost = false; if (full) this.v = this.max; this.v = Math.min(this.v, this.max); },
   gain(kind) { if (Game.camp && !this.on) this.v = Math.min(this.max, this.v + (CFG.eye.gain[kind] || 0)); },
   toggle() {
@@ -28,7 +28,7 @@ const Eye = {
   fire() { // cobra una marca
     let m; do { m = this.marks.shift(); if (!m) return this.close(); } while (m.o.dead || m.o.on === false || m.o.life <= 0);
     const p = Game.player, g = p.gun, s = this.spot(m), a = Math.atan2(s.y - p.sy, s.x - p.sx), W = WEAPON[g.kind]; if (!g.take()) return this.close();
-    p.aim = a; p.gunAng = Math.atan2(Math.sin(a), Math.cos(a) * p.face); if (Math.abs(s.x - p.x) > 3) p.face = s.x > p.x ? 1 : -1; p.muzzle = 0.045; p.kick = 1;
+    p.aim = a; p.gunAng = Math.atan2(Math.sin(a), Math.cos(a) * p.face); if (Math.abs(s.x - p.x) > 3) p.face = s.x > p.x ? 1 : -1; p.muzzle = 0.045; p.kick = 1; if (g.kind === 'revolver') { p.fanT = CFG.gun.fanDelay; p.fanHold = 0.26; }
     VFX.shot(p, a, { x: s.x, y: s.y }, true); FX.line(p.sx + Math.cos(a) * 21, p.sy + Math.sin(a) * 21, s.x, s.y, PAL.crimson[4], 3, 0.16); Sfx.play(Game.gunSound(g.kind, true)); Game.shake(3.5);
     if (m.o instanceof Enemy) {
       const base = (g.kind === 'recortada' ? W.live * 5 : W.fine) * (Camp.up('ojo3') ? 1.25 : 1), e = m.o; e.damage(base, { dir: s.x > p.x ? 1 : -1, fine: true, eye: true, x: s.x, y: m.head ? e.y - e.h + 3 : s.y, head: W.head, pierce: g.kind === 'fusil' });

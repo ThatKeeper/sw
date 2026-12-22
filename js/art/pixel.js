@@ -58,7 +58,7 @@ const Sprites = {
   get(key, dir, fn, o = {}) {
     if (this.override[key]) { const c = this.override[key]; c.ox ??= this.OX; c.oy ??= this.OY; return c; }
     const k = key + (dir < 0 ? '<' : '>') + (o.line || ''); let c = this.cache.get(k);
-    if (!c) { if (this.cache.size > 900) this.cache.clear(); c = this.bake(fn, dir, o); this.cache.set(k, c); }
+    if (!c) { if (this.cache.size > 900) this.cache.clear(); c = Assets.frame(k) || this.bake(fn, dir, o); if (this.spy) this.spy(k, c); this.cache.set(k, c); }
     return c;
   },
   bake(fn, dir, { line = PAL.ink, rim = PAL.sand[5], big = false } = {}) { // big: lienzo doble para jefes y colosos

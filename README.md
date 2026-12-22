@@ -5,35 +5,47 @@ Metroidvania de acción, western gótico y pixel art. JavaScript y canvas, sin d
 ## Jugar
 
 Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón.
-En la portada hay tres ranuras de campaña y el **Modo Oleadas**, que es la demo original.
+En la portada: Jugar o Continuar, tres partidas, el **Modo Oleadas** (la demo original), opciones, controles y créditos.
 
 | Tecla | Acción |
 |---|---|
 | A D, Espacio, S | Moverse, saltar, bajar de una plataforma |
 | Shift | Dash en 8 direcciones |
 | Clic izquierdo | Disparar |
-| R, E, clic derecho (o Q) | Abrir o cerrar el arma, expulsar o accionar la palanca, cargar una bala |
+| R, E, clic derecho | Abrir o cerrar el arma, expulsar o accionar la palanca, cargar una bala |
 | F | Culatazo: devuelve balas y ejecuta a los rendidos |
 | V | Ojo Muerto: marca con el ratón y vuelve a pulsar para disparar |
 | G, C | Petaca, lazo |
-| 1 a 4, rueda | Cambiar de arma |
+| Q | Mantener: menú radial de armas, con el mundo casi parado. Toque corto: arma anterior |
+| 1 a 4, rueda | Revólver, escopeta, carabina, fusil |
 | E | Hablar, abrir, leer, descansar |
 | M, J, I, Esc | Mapa, diario, equipo, pausa |
 
-La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En la pausa hay volumen, sacudida y «Menos daño recibido».
+La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay volúmenes, velocidad y letra del texto, sacudida y «Menos daño recibido».
+
+## Assets
+
+Sprites, fondos, música, sonidos, voces y tipografías están en [`assets/`](assets/LEEME.md) y se pueden sustituir.
+
+## Modo de pruebas
+
+Teclea seis seises (`666666`) en la portada. Desde entonces, **F2** abre el panel en cualquier momento: trampas, viajar a cualquier sala o jefe, dar objetos, poner enemigos, banderas y encargos, escuchar todos los sonidos, cajas de colisión y oleadas. Trabaja en su propia ranura: no toca tus partidas.
 
 ## Probar
 
 Las de lógica solo necesitan Node:
 
 ```bash
-for t in revolver globales alcance; do node tests/$t.test.js; done
+for t in revolver globales alcance assets; do node tests/$t.test.js; done
 ```
 
 Las de navegador necesitan Playwright con Chromium:
 
 ```bash
 node tests/navegador/sistemas.js
+```
+```bash
+node tests/navegador/novedades.js
 ```
 ```bash
 node tests/navegador/confines.js

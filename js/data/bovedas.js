@@ -4,17 +4,7 @@ Object.assign(SIGNS, {
   s_descenso: ['*BÓVEDAS PARTICULARES DE D. EVARISTO VENTURA. Solo accionistas.', { if: 'jefe_horror', then: ['*La trampilla del suelo está abierta. Los contrapesos eran ciento trece y ya no pesan.'], else: ['*Una trampilla en el suelo, trabada por un contrapeso enorme. El cartel lo explica: «Sujeta por el Turno». Mientras el Turno siga en su puesto, no se moverá.'] }],
 });
 Object.assign(DOCS, {
-  d_descenso: ['Reparto de dividendos', 'entranas', 'Accionista mayor: E. Ventura. Accionista segundo: E. Ventura. Accionista tercero, por si acaso: E. Ventura.', 'Dividendo por muerto y día: 2 centavos. Días transcurridos: uno. El contable ha escrito al lado, muy pequeño: «y lo que queda».'],
-  d_recibidor: ['Libro de visitas', 'entranas', '«Una casa preciosa.» «Una casa preciosa.» «Una casa preciosa.» Trescientas firmas distintas y una sola letra.', 'La última visita ha escrito otra cosa: «¿Por qué no hay ventanas?». Al lado consta el importe de la multa.'],
-  d_comedor: ['Menú de la junta anual', 'entranas', 'Entrante, sopa. Segundo, sopa. Postre, el informe de resultados.', 'Nota del servicio: «Los señores accionistas llevan seis años sentados. No comen, pero tampoco se levantan. Retirar las servilletas con pinzas».'],
-  d_biblioteca: ['Contrato tipo', 'entranas', 'Cláusula 1: el empleado trabajará hasta el fin del día. Cláusula 2: el día lo mide la Compañía.', 'Cláusula 9, bajo una mancha de café: «Si el empleado muere, la vacante la cubrirá el empleado».'],
   d_biblioteca2: ['Contrato de la Compañía con nadie', 'entranas', 'La Compañía Ventura cede a «lo que hay debajo» un peso de carne al mes. Recibe a cambio que no suba.', 'Lo que hay debajo firmó. No es una firma: es una quemadura con forma de ojo. El notario pidió el traslado ese mismo día.'],
-  d_invernadero: ['Cuaderno de jardinería', 'entranas', 'He puesto un naranjo donde la veta asoma. Ha dado fruto en una semana. La naranja tenía pulso.', 'Don Evaristo quiere un jardín para la señora. La señora no ha bajado a verlo. Yo tampoco volvería, pero vivo aquí.'],
-  d_capillaprivada: ['Carta de Mercedes a su marido', 'entranas', 'Evaristo: me preguntas qué me falta. Me falta el pozo de mi pueblo, que era de todos. Lo cerraste para regalármelo.', 'He tirado el anillo a la veta. No por rabia. Es que quería ver algo tuyo caer sin que lo recogieras.'],
-  d_baile: ['Carné de baile', 'entranas', 'Vals: ocupado. Vals: ocupado. Vals: ocupado. No hay más piezas. La orquesta no se sabe otra.', 'Al final, a lápiz: «Me duelen los pies desde agosto. Por favor, que alguien se equivoque de compás».'],
-  d_elevador: ['Límite de carga', 'entranas', 'Máximo, 40 lingotes o 6 personas. En caso de duda, bajen los lingotes.', 'Con un clavo: «Íbamos seis. Había un lingote».'],
-  d_vetamadre: ['Última página de un geólogo', 'entranas', 'No es un filón. Los filones no se apartan cuando los tocas. Lo que llevamos veinte años picando es la costra.', 'He pegado el oído. Hay dos ruidos: uno muy grande, que duerme, y uno pequeño, que cuenta dinero.'],
-  d_antedespacho: ['Orden del día', 'entranas', '1. Ruegos. 2. Preguntas. 3. Se deniegan ambos.', '4. Don Evaristo bajó a comprobar un ruido. El ruido era él, que ya estaba abajo. No conviene que se conozcan.'],
   d_tesoro: ['Testamento de don Evaristo', 'entranas', 'Lego todo lo que tengo a mí mismo. Si yo faltara, a mí mismo.', 'No hay testigos. En su lugar, un espejo clavado a la página, y en el espejo el despacho vacío.'],
 });
 Object.assign(SPOTS, {

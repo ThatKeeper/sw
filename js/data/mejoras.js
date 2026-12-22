@@ -57,7 +57,7 @@ const ITEMS = {
   k_mina: { name: 'Llave de la Compañía', txt: 'Abre la Boca de la Mina, al este del cañón. La llevaba Cuervo al cuello, donde los demás llevamos la soga.' },
 };
 // Enemigos con nombre: vida multiplicada, tamaño de la recompensa y título
-const TEMPLE = { max: 10, dmg: 0.03, cost: n => 180 + n * 60 }; // sumidero de piezas y plata sobrantes: sube todas las armas
+const TEMPLE = { max: 10, dmg: 0.03, cost: n => 180 + n * 60 }; // sumidero de plata sobrante: sube todas las armas
 const ELITES = {
   coloso: { name: 'El Coloso de San Telmo', hp: 2.1, plata: 60, almas: 8 }, soga: { name: 'Soga Medina', hp: 3, plata: 80, almas: 10 },
   capataz: { name: 'Capataz Ruiz', hp: 2, plata: 80, almas: 10 }, heraldo: { name: 'Heraldo de Santa Vela', hp: 1.9, plata: 80, almas: 12 },

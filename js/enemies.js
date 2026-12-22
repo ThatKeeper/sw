@@ -7,7 +7,9 @@ const KINDS = {
   gunner: { w: 12, h: 26, hp: 24, speed: 62, souls: 2, silver: 3, undead: 1, name: 'Ahorcado' },
   brute:  { w: 24, h: 38, hp: 150, speed: 42, souls: 7, silver: 12, undead: 1, heavy: 1, name: 'Coloso' },
 };
+const LOUD = new Set(['aim', 'blink', 'scream', 'duel', 'tollUp', 'dropUp', 'burst', 'charge']); // también avisan con la voz
 const TELLS = new Set(['windup', 'slamUp', 'chargeUp', 'swingUp', 'leapUp', 'digUp', 'throwUp', 'castUp', 'lassoUp']);
+const MINE = new Set(['miner', 'digger', 'damned', 'experiment', 'horror']); // la cuadrilla: véase el expediente «El turno que no terminó»
 class Enemy {
   constructor(kind, x, y, o = {}) {
     const k = KINDS[kind];
@@ -19,14 +21,16 @@ class Enemy {
     if (this.rising) Sfx.play('rise');
   }
   get exposed() { return this.kind === 'brute' && (this.st === 'open' || this.stun > 0); }
-  go(st) { this.st = st; this.t = 0; }
+  go(st) { this.st = st; this.t = 0; if (TELLS.has(st) || LOUD.has(st)) this.cry('ataque'); }
+  // Voz: no se pisa a sí mismo salvo para morir, y el dolor tiene un respiro
+  cry(ev) { if (this.kind === 'dummy' || !Sfx.ctx) return; const t = Game.time; if (ev !== 'muerte' && t < (this.voxT || 0)) return; this.voxT = t + { calma: 1.2, alerta: 0.9, ataque: 0.7, dolor: 0.28, muerte: 9 }[ev]; this.quietT = rnd(2.4, 6); const from = Sfx.from; Sfx.from = null; Sfx.place(this.x, this.y, () => Sfx.foe(this.kind, ev)); Sfx.from = from; }
 
   // Devuelve false si la armadura desvía el golpe.
   damage(n, o) {
     const K = KINDS[this.kind]; if (this.dead || this.rising > 0 || this.under || this.asleep) return false;
     if (K.ghost && !this.solid && !Eye.on) { VFX.puff(o.x ?? this.x, o.y ?? this.y - 14, 2, 0, [PAL.violet[3], PAL.violet[2]]); return null; }
     if (!this.alert) { this.wake(); n *= 1.5; } // primer golpe por sorpresa
-    if (o.eye) n *= CFG.eye.bonus;
+    if (o.eye) n *= CFG.eye.bonus; if (Game.camp && MINE.has(this.kind) && Exped.done('turno')) n *= 1.3;
     let clean = true, head = false;
     if (this.kind === 'brute') {
       const front = o.dir && o.dir !== this.dir;
@@ -47,23 +51,23 @@ class Enemy {
     if (Game.camp && !K.boss && K.hp >= 30 && this.hp > 0 && !this.wasBroken && this.hp <= this.maxHp * Camp.execAt) { this.wasBroken = true; this.broken = CFG.exec.time; this.stun = CFG.exec.time; this.go('move'); this.vx = 0; Sfx.play('broken'); Camp.onBroken(this); }
     VFX.hurt(this, n, o, clean, head);
     if (head) { Sfx.play('head'); Game.style('head', 12); Eye.gain('head'); }
-    if (this.hp <= 0) this.die(o);
+    if (this.hp <= 0) this.die(o); else if (clean) this.cry('dolor');
     return clean;
   }
   die(o) {
     const K = KINDS[this.kind]; if (K.onDie && K.onDie(this, o) === false) return; // hay quien no muere a la primera
-    this.dead = true; Sfx.play('die'); VFX.kill(this, o);
+    this.dead = true; this.cry('muerte'); Sfx.play('die'); VFX.kill(this, o);
     if (this.kind === 'dummy') { Game.dummyBack.push({ x: this.x, y: this.y, t: 2.5 }); return; }
     const big = !!K.heavy;
     Game.freeze(big ? 0.12 : 0.035); Game.shake(big ? 8 : 3); Game.kills++;
     Game.style('kill-' + (o.melee ? 'melee' : o.blast ? 'blast' : o.fine ? 'fine' : 'shot'), big ? 50 : 18);
-    const n = KINDS[this.kind].souls + (o.melee ? 1 : 0) + (Game.camp && o.fine && !o.melee && Camp.up('hambriento') ? 2 : 0); if (Game.camp && (o.melee || o.exec) && Camp.up('sangria')) Game.player.heal(8);
+    const n = Math.round(KINDS[this.kind].souls * (Game.camp ? CFG.souls : 1)) + (o.melee ? 1 : 0) + (Game.camp && o.fine && !o.melee && Camp.up('hambriento') ? 2 : 0); if (Game.camp && (o.melee || o.exec) && Camp.up('sangria')) Game.player.heal(8);
     for (let i = 0; i < n; i++) Game.souls.push({ x: this.x, y: this.y - this.h / 2, vx: rnd(-90, 90), vy: rnd(-150, -40), t: 7 });
     Eye.gain('kill'); if (Game.camp) Camp.killed(this, o);
   }
   // Se entera de que estás ahí y avisa a los suyos
   wake() {
-    if (this.alert) return; this.alert = true; this.cd = Math.max(this.cd, 0.35); VFX.alert(this);
+    if (this.alert) return; this.alert = true; this.cry('alerta'); this.cd = Math.max(this.cd, 0.35); VFX.alert(this);
     for (const e of Game.enemies) if (!e.alert && Math.hypot(e.x - this.x, e.y - this.y) < 170) { e.alert = true; e.cd = rnd(0.5, 1.2); }
   }
   // ¿Hay suelo un paso más allá?
@@ -103,6 +107,8 @@ class Enemy {
     if (!World.arena) this.x = clamp(this.x, this.w / 2 + 2, WORLD_W - this.w / 2 - 2); // nadie sale de la sala por las puertas
     if (this.y > WORLD_H + 60 && !this.dead) this.die({ dir: 1 });
     this.anim += Math.abs(this.vx) * dt * 0.1;
+    if ((this.quietT = (this.quietT ?? rnd(0.5, 4)) - dt) <= 0 && !this.under) this.cry('calma');
+    if (this.ground && !KINDS[this.kind].fly && (this.stepD = (this.stepD || 0) + Math.abs(this.vx) * dt) > (KINDS[this.kind].heavy ? 34 : 40)) { this.stepD = 0; Sfx.play(KINDS[this.kind].heavy ? 'pisada' : 'paso', Game.camp ? Camp.floor : 0); }
     this.bumped = this.wall && Math.abs(push) > 5;
   }
   // La meseta es roca maciza. Devuelve hacia dónde rodearla (0 = camino directo):
