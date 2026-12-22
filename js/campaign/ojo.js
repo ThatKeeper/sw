@@ -7,7 +7,7 @@ const Eye = {
   gain(kind) { if (Game.camp && !this.on) this.v = Math.min(this.max, this.v + (CFG.eye.gain[kind] || 0)); },
   toggle() {
     if (this.firing) return; if (this.on) return this.release();
-    if (this.v < CFG.eye.min) { Sfx.play('nope'); return UI.say('El Ojo Muerto necesita más almas'); }
+    if (this.v < CFG.eye.min) { Hud.no = 0.5; Sfx.play('nope'); return UI.say('El Ojo Muerto necesita más almas'); }
     this.on = true; this.marks = []; Game.player.gun.slam(); Sfx.play('ojo'); VFX.ringOut(Game.player.x, Game.player.y - 16, 230, PAL.crimson[3]);
     if (Camp.has('h_abismo')) World.ghost = true;
   },
@@ -21,7 +21,7 @@ const Eye = {
   spot(m) { const o = m.o; return m.o instanceof Enemy ? { x: o.x, y: m.head ? o.y - o.h + 4 : o.y - o.h * 0.45 } : { x: o.x, y: o.fuse !== undefined && o.on !== undefined ? o.y - 8 : o.y }; },
   mark(mouse) {
     const g = Game.player.gun, n = g.loaded; if (this.marks.length >= n) return Sfx.play('dry'); const t = this.under(mouse); if (!t) return Sfx.play('nope');
-    this.marks.push({ o: t.o, head: t.head }); Sfx.play('marca', this.marks.length); if (this.marks.length >= n) this.release();
+    this.marks.push({ o: t.o, head: t.head }); Sfx.play('marca', this.marks.length); Pad.buzz(0.25, 50); if (this.marks.length >= n) this.release();
   },
   release() { if (!this.marks.length) return this.close(); this.firing = 0.05; },
   close() { this.on = false; this.firing = 0; this.marks = []; World.ghost = false; Sfx.play('ojofin'); },

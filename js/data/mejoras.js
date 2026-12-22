@@ -46,14 +46,14 @@ const MODS = {
   cerrojo:  { gun: 'fusil', cost: 220, name: 'Cerrojo pulido', txt: 'El punto dorado del cerrojo dura casi el doble.' },
 };
 const ITEMS = {
-  w_recortada: { name: 'Escopeta recortada', gun: 'recortada', txt: 'Dos cañones. R la quiebra y tira los casquillos; E dispara los dos a la vez. De cerca corta cualquier ataque y revienta la roca agrietada.' },
-  w_carabina: { name: 'Carabina de repetición', gun: 'carabina', txt: 'Ocho balas y se rellena en cualquier momento. Tras cada tiro, E acciona la palanca: a ritmo, cada tercera deja una bala fina.' },
-  w_fusil: { name: 'Fusil de cerrojo', gun: 'fusil', txt: 'Atraviesa enemigos y tapias. Mantén R para abrir el cerrojo y suéltala en el punto dorado. Con el cerrojo abierto, E mete un peine entero.' },
+  w_recortada: { name: 'Escopeta recortada', gun: 'recortada', txt: 'Dos cañones. {KeyR} la quiebra y tira los casquillos; {KeyE} dispara los dos a la vez. De cerca corta cualquier ataque y revienta la roca agrietada.' },
+  w_carabina: { name: 'Carabina de repetición', gun: 'carabina', txt: 'Ocho balas y se rellena en cualquier momento. Tras cada tiro, {KeyE} acciona la palanca: a ritmo, cada tercera deja una bala fina.' },
+  w_fusil: { name: 'Fusil de cerrojo', gun: 'fusil', txt: 'Atraviesa enemigos y tapias. Mantén {KeyR} para abrir el cerrojo y suéltala en el punto dorado. Con el cerrojo abierto, {KeyE} mete un peine entero.' },
   k_ficha: { name: 'Ficha de salida', txt: 'Latón, número 114. La Compañía hizo ciento trece y esta. Abre la segunda reja de la Antesala de la Veta.' },
   h_salto: { name: 'Espuelas de Cuervo', txt: 'Pulsa saltar otra vez en el aire. Cuervo pasó años bailando en la horca: algo aprendió.' },
-  h_lazo: { name: 'Lazo de Soga Medina', txt: 'C se engancha a los garfios. También arrastra a los enemigos ligeros y te lleva hasta los pesados.' },
+  h_lazo: { name: 'Lazo de Soga Medina', txt: '{KeyC} se engancha a los garfios. También arrastra a los enemigos ligeros y te lleva hasta los pesados.' },
   h_mascara: { name: 'Máscara del capataz', txt: 'El gas de la Compañía ya no te hiere.' },
-  h_abismo: { name: 'Mirada del Abismo', txt: 'Con el Ojo Muerto abierto (V), las plataformas espectrales sostienen tu peso.' },
+  h_abismo: { name: 'Mirada del Abismo', txt: 'Con el Ojo Muerto abierto ({KeyV}), las plataformas espectrales sostienen tu peso.' },
   k_mina: { name: 'Llave de la Compañía', txt: 'Abre la Boca de la Mina, al este del cañón. La llevaba Cuervo al cuello, donde los demás llevamos la soga.' },
 };
 // Enemigos con nombre: vida multiplicada, tamaño de la recompensa y título

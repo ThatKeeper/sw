@@ -45,7 +45,7 @@ const Game = {
   banner(a, b) { UI.toast(a, b); },
   freeze(t) { this.frozen = Math.max(this.frozen, t); },
   shake(n) { if (this.shakeOn) this.shakeV = Math.min(10, Math.max(this.shakeV, n)); },
-  mouse() { const k = devicePixelRatio / View.s; return { x: Input.mx * k + this.cam.x, y: Input.my * k + this.cam.y }; },
+  mouse() { const k = View.dpr / View.s; return { x: Input.mx * k + this.cam.x, y: Input.my * k + this.cam.y }; },
 
   // Repetir la misma acción vale cada vez menos: se premia variar.
   style(kind, pts) {
@@ -241,7 +241,7 @@ const Game = {
     this.souls = this.souls.filter(s => s.t > 0);
   },
   camTarget() {
-    const p = this.player, k = devicePixelRatio / View.s;
+    const p = this.player, k = View.dpr / View.s;
     const lx = (Input.mx * k - View.w / 2) * 0.24, ly = (Input.my * k - View.h / 2) * 0.3;
     let cx = p.x + clamp(lx, -70, 70) - View.w / 2, cy = p.y - 24 + clamp(ly, -60, 60) - View.h / 2;
     if (this.camp && !World.arena) { // en las salas la cámara no enseña lo que hay fuera
@@ -259,6 +259,7 @@ const Game = {
 
   loop(now) {
     requestAnimationFrame(t => Game.loop(t));
+    if (this.fpsMax && now - (this.shown || 0) < 1000 / this.fpsMax - 2) return; this.shown = now;
     const dt = Math.min(0.05, Math.max(0, now - (this.last ?? now)) / 1000); this.last = now;
     Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode);
     if (this.mode === 'play') {
@@ -266,9 +267,10 @@ const Game = {
       while (this.acc >= STEP && this.mode === 'play') { Secret.step(STEP); this.step(STEP); Secret.after(); this.acc -= STEP; }
     } else if (this.mode === 'title') {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
-      this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.7 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;
+      this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;
     }
     if (this.mode === 'talk') { this.time += dt; Talk.update(dt); }
+    Pad.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt);
     Render.tick(dt); Render.frame(); UI.update();
   },
 };

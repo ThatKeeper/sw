@@ -107,10 +107,10 @@ const approach = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d
 
 // Partículas, trazadoras y destellos. Puramente visual.
 const FX = {
-  parts: [], lines: [], rings: [],
+  parts: [], lines: [], rings: [], keep: 1,
   clear() { this.parts = []; this.lines = []; this.rings = []; },
   add(x, y, vx, vy, life, col, size = 2, grav = 500, bounce = 0, casing = false) {
-    if (this.parts.length > 420) this.parts.shift();
+    if (this.keep < 1 && vr() > this.keep) return; if (this.parts.length > 420) this.parts.shift();
     this.parts.push({ x, y, vx, vy, life, max: life, col, size, grav, bounce, casing, rang: 0 });
   },
   burst(x, y, n, cols, spd = 120, life = 0.4, size = 2, grav = 400) {

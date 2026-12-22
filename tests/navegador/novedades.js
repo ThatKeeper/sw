@@ -2,8 +2,8 @@
 require('./comun')(async (p, errs) => {
   const ok = (c, m) => { console.log((c ? 'bien  ' : 'FALLA ') + m); if (!c) errs.push(m); }, run = (f, a) => p.evaluate(f, a); p.setDefaultTimeout(6000);
   // --- Portada con teclado
-  const t0 = await run(() => [Game.mode, document.activeElement.id, $('go').textContent].join()); ok(t0 === 'title,go,Jugar', 'la portada arranca en «Jugar» ' + t0);
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); const t1 = await run(() => Title.view); await p.keyboard.press('Escape'); await p.click('#openOpts'); await p.selectOption('#txtSpeed', '1.8'); await p.check('#plain'); await p.keyboard.press('Escape');
+  const t0 = await run(() => [Game.mode, document.activeElement.id, $('go').textContent.trim()].join()); ok(t0 === 'title,go,Nueva partida', 'sin partidas, la portada arranca en «Nueva partida» ' + t0);
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); const t1 = await run(() => Title.view); await p.keyboard.press('Escape'); await p.click('#openOpts'); await p.click('#optTabs [data-tab=acceso]'); await p.selectOption('#txtSpeed', '1.8'); await p.check('#plain'); await p.keyboard.press('Escape');
   const t2 = await run(() => [Title.view, document.body.dataset.opts, Talk.speed, Talk.plain, JSON.parse(localStorage.getItem('seis-tumbas-opciones')).t].join()); ok(t1 === 'partidas' && t2 === 'inicio,,1.8,true,1.8', 'vistas y opciones, que se guardan ' + t1 + ' ' + t2);
   await run(() => { $('plain').checked = false; $('txtSpeed').value = 1; Opts.apply(); Render.frame = () => {}; Render.tick = () => {}; Game.loop = () => {}; });
   // --- Assets grabados: cargados e iguales a lo que dibuja el código

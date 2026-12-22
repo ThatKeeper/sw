@@ -11,7 +11,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados: el taller del que salen los archivos de `assets/`. Los arreglos por lugar están en `ARREGLOS` y `ROOM_THEME` |
 | Assets | `assets.js`, `assets/` | Carga hojas, música y sonidos grabados; si falta algo, se genera al vuelo |
 | Voces | `voces.js`, `data/voces.js` | Garganta sintetizada: enemigos y personajes, con su tipografía |
-| Interfaz | `ui.js`, `portada.js`, `index.html` | Pantallas, portada y opciones |
+| Interfaz | `js/ui/*`, `ui.js`, `portada.js`, `campaign/menus.js`, `campaign/cronica.js`, `css/*`, `index.html` | Todo lo que se lee y se pulsa. Ver [INTERFAZ.md](INTERFAZ.md) |
 | Pruebas a mano | `secreto.js` | Panel de F2. Sus ganchos son `step`, `after` y `draw` |
 
 ## Regla central: todo lo que el mundo recuerda es una bandera

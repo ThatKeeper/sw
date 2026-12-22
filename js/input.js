@@ -11,25 +11,26 @@ const Input = {
   clear() { this.down = {}; this.flush(); },
 };
 const GAME_KEYS = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyR', 'KeyE', 'KeyQ', 'KeyF', 'KeyH', 'KeyG', 'KeyV', 'KeyC', 'Digit1', 'Digit2', 'Digit3', 'Digit4',
-  'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
-addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (Game.mode === 'debug' && e.code !== 'F2' && e.code !== 'Escape') return;
-  if (Title.key(e) || Menus.key(e)) return e.preventDefault();
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) Game.togglePause(); e.preventDefault(); return; }
-  if (Game.mode !== 'play' || !GAME_KEYS.has(e.code)) return;
-  e.preventDefault();
-  if (!e.repeat) Input.press(e.code);
-});
-addEventListener('keyup', e => Input.release(e.code));
-addEventListener('mousemove', e => { Input.mx = e.clientX; Input.my = e.clientY; });
+  'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Mouse0', 'Mouse1', 'Mouse2']);
+// Todo lo que se pulsa pasa por aquí: teclado, botones del ratón y mando (js/ui/controles.js)
+function onKey(e) {
+  if (Game.mode === 'debug' && e.code !== 'F2' && e.code !== 'Escape') return false;
+  const q = { code: Keys.of(e.code), raw: e.code, repeat: !!e.repeat, target: e.target || document.activeElement };
+  if (Title.key(q) || Menus.key(q)) return true;
+  if (e.code === 'Escape' || (e.code === 'KeyP' && !Keys.back.KeyP)) { if (!e.repeat) Game.togglePause(); return true; }
+  if (Game.mode !== 'play' || !GAME_KEYS.has(q.code)) return false;
+  if (!e.repeat) Input.press(q.code); return true;
+}
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; Pad.use(false); if (onKey(e)) e.preventDefault(); });
+addEventListener('keyup', e => Input.release(Keys.of(e.code)));
+addEventListener('mousemove', e => { if (Pad.on && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; Pad.use(false); Input.mx = e.clientX; Input.my = e.clientY; });
 addEventListener('mousedown', e => {
   if (Game.mode !== 'play') return;
   e.preventDefault(); window.focus();
   Input.mx = e.clientX; Input.my = e.clientY;
-  Input.press('Mouse' + e.button);
+  const c = Keys.of('Mouse' + e.button); if (c) Input.press(c);
 });
 addEventListener('wheel', e => { if (Game.mode === 'play' && Game.camp) Input.wheel = e.deltaY; }, { passive: true });
-addEventListener('mouseup', e => Input.release('Mouse' + e.button));
+addEventListener('mouseup', e => Input.release(Keys.of('Mouse' + e.button)));
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => { Input.clear(); if (Game.mode === 'play') Game.togglePause(); });

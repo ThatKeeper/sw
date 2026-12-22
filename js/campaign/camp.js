@@ -7,7 +7,7 @@ const Camp = {
   S: null, slot: 0, near: null, trans: null, amb: null, boss: null, timer: null, focus: null, pools: [], seals: null, safe: null, floor: 0,
 
   // --- Estado ---
-  blank() { return { v: 1, flags: {}, silver: 0, souls: 0, gun: 'revolver', up: [], mods: [], hp: 100, flasks: CFG.flask.base, room: 'seis', at: null, rest: { room: 'seis', id: 'r_seis' }, seen: {}, heard: {}, docs: [], time: 0, kills: 0, deaths: 0, relics: 1, eye: 40, lastStand: false, easy: false }; },
+  blank() { return { v: 1, flags: {}, silver: 0, souls: 0, gun: 'revolver', up: [], mods: [], hp: 100, flasks: CFG.flask.base, room: 'seis', at: null, rest: { room: 'seis', id: 'r_seis' }, seen: {}, heard: {}, docs: [], time: 0, kills: 0, deaths: 0, relics: 1, eye: 40, lastStand: false, easy: false, log: {}, read: {}, track: 'historia' }; },
   one(f) {
     const F = this.S.flags; if (f[0] === '#') { const [k, n] = f.slice(1).split('>='); return this.count(k) >= +n; }
     if (f === 'nave') return !!(F.f_campana && F.f_nombre && F.f_hora); return !!F[f];
@@ -56,7 +56,7 @@ const Camp = {
     if (at.side) { const g = Rooms.gap(r, at); if (at.side === 'L') { x = 10; y = g.floor * T; } else if (at.side === 'R') { x = WORLD_W - 10; y = (r.arena ? 17 : g.floor) * T; } else if (at.side === 'U') { x = (g.a + 2) * T; y = 28; } else { x = (g.a + 2) * T; y = (r.h * CH - 3) * T; p.vy = -330; } if (at.keep) p.vx = at.keep; }
     else if (at.obj) { const o = World.objs.find(o => o.id === at.obj); if (o) { x = o.x; y = o.y; } } else if (at.door) { const o = World.objs.find(o => o.k === 'door' && o.id === at.door); if (o) { x = o.x; y = o.y; } } else { x = at.x; y = at.y; }
     p.x = x; p.y = y; this.safe = { x, y }; S.at = at.side ? { side: at.side, n: at.n } : at; Actors.scarf = []; Game.snapCam(); Input.wheel = 0;
-    Sfx.scene(r); if (first || !from || from.zone !== r.zone || r.town) UI.place(r.name, r.zone ? ZONES[r.zone] : ''); this.save(); Missions.check();
+    Sfx.scene(r); if (first || !from || from.zone !== r.zone || r.town) UI.place(r.name, r.zone ? ZONES[r.zone] : ''); this.save(); Missions.check(); UI.goalAt = Game.time;
   },
   leave() { const p = Game.player; for (const s of Game.souls) { this.S.souls++; } this.S.hp = Math.max(1, Math.round(p.hp)); this.S.gun = p.gun.kind; this.S.eye = Math.round(Eye.v); },
   spawn(f, o = {}) { const el = ELITES[f[3]], e = new Enemy(f[0], f[1] * T + 8, f[2] * T, { tag: f[3], elite: el ? el.hp : 0, ...o }); if (el && this.has('elite_' + f[3])) return null; if (KINDS[f[0]].ghost) e.y -= 10; Game.enemies.push(e); return e; },
@@ -170,13 +170,13 @@ const Camp = {
 
   // --- Guardado ---
   key(n) { return 'seis-tumbas-partida-' + n; },
-  save() { if (!Game.camp || !this.S) return; const p = Game.player, S = this.S; if (!p.dead) { S.hp = Math.max(1, Math.round(p.hp)); S.gun = p.gun.kind; S.eye = Math.round(Eye.v); } S.when = Date.now(); try { localStorage.setItem(this.key(this.slot), JSON.stringify(S)); this.saveFail = false; } catch { if (!this.saveFail) { this.saveFail = true; Game.toast('No se ha podido guardar', 'El navegador no deja guardar datos'); } } },
+  save() { if (!Game.camp || !this.S) return; Chron.sync(); const p = Game.player, S = this.S; if (!p.dead) { S.hp = Math.max(1, Math.round(p.hp)); S.gun = p.gun.kind; S.eye = Math.round(Eye.v); } S.when = Date.now(); try { localStorage.setItem(this.key(this.slot), JSON.stringify(S)); this.saveFail = false; } catch { if (!this.saveFail) { this.saveFail = true; Game.toast('No se ha podido guardar', 'El navegador no deja guardar datos'); } } },
   read(n) { try { return this.check(JSON.parse(localStorage.getItem(this.key(n)))); } catch { return null; } },
   // Una partida dañada o ajena no debe romper el juego: se rellena lo que falte y se descarta lo que no encaje
   check(d) {
-    if (!d || d.v !== 1 || typeof d.flags !== 'object' || !d.flags) return null; const F = d.flags; if (F.f_boca) F.f_presa = true; if (F.f_veta && d.seen && d.seen.estomago) F.f_ficha = true; if (F.f_nave) F.f_hora = true; /* partidas anteriores a los Confines */ const S = { ...this.blank(), relics: 0, ...d }, num = (k, lo, hi) => { S[k] = Number.isFinite(S[k]) ? clamp(S[k], lo, hi) : this.blank()[k]; };
+    if (!d || d.v !== 1 || typeof d.flags !== 'object' || !d.flags) return null; const F = d.flags; if (F.f_boca) F.f_presa = true; if (F.f_veta && d.seen && d.seen.estomago) F.f_ficha = true; if (F.f_nave) F.f_hora = true; /* partidas anteriores a los Confines */ const S = { ...this.blank(), relics: 0, log: null, ...d }, num = (k, lo, hi) => { S[k] = Number.isFinite(S[k]) ? clamp(S[k], lo, hi) : this.blank()[k]; };
     num('silver', 0, 1e6); num('souls', 0, 1e6); num('hp', 1, 999); num('flasks', 0, 20); num('time', 0, 1e8); num('eye', 0, 999); num('temple', 0, TEMPLE.max); num('kills', 0, 1e7); num('deaths', 0, 1e6); S.up = (Array.isArray(S.up) ? S.up : []).filter(u => UPGRADES[u]); S.mods = (Array.isArray(S.mods) ? S.mods : []).filter(m => MODS[m]); S.docs = (Array.isArray(S.docs) ? S.docs : []).filter(k => DOCS[k]);
-    this.modernize(S); if (!ROOMS[S.room]) { S.room = 'seis'; S.at = null; } if (!S.rest || !ROOMS[S.rest.room]) S.rest = { room: 'seis', id: 'r_seis' }; if (!S.at || !(S.at.side || S.at.obj || S.at.door)) { S.room = S.rest.room; S.at = { obj: S.rest.id }; } if (!WEAPON[S.gun]) S.gun = 'revolver'; if (typeof S.seen !== 'object' || !S.seen) S.seen = {}; if (typeof S.heard !== 'object' || !S.heard) S.heard = {}; return S;
+    this.modernize(S); if (!ROOMS[S.room]) { S.room = 'seis'; S.at = null; } if (!S.rest || !ROOMS[S.rest.room]) S.rest = { room: 'seis', id: 'r_seis' }; if (!S.at || !(S.at.side || S.at.obj || S.at.door)) { S.room = S.rest.room; S.at = { obj: S.rest.id }; } if (!WEAPON[S.gun]) S.gun = 'revolver'; if (typeof S.seen !== 'object' || !S.seen) S.seen = {}; if (typeof S.heard !== 'object' || !S.heard) S.heard = {}; if (typeof S.log !== 'object' || Array.isArray(S.log)) S.log = null; /* sin registro: se apunta todo en silencio */ if (typeof S.read !== 'object' || !S.read) S.read = {}; if (typeof S.track !== 'string') S.track = 'historia'; return S;
   },
   // Partidas de la versión 004: los cofres que ya no existen se convierten en plata para que nadie se lleve el doble ni se quede sin nada
   modernize(S) {

@@ -6,8 +6,8 @@ Metroidvania de acción, western gótico y pixel art. JavaScript y canvas, sin d
 
 ## Jugar
 
-Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón.
-En la portada: Jugar o Continuar, tres partidas, el **Modo Oleadas** (la demo original), opciones, controles y créditos.
+Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón o con mando.
+En la portada: nueva partida o continuar, tres ranuras, capítulos ya alcanzados, el **Modo Oleadas** (la demo original), opciones, créditos y salir.
 
 | Tecla | Acción |
 |---|---|
@@ -21,9 +21,11 @@ En la portada: Jugar o Continuar, tres partidas, el **Modo Oleadas** (la demo or
 | Q | Mantener: menú radial de armas, con el mundo casi parado. Toque corto: arma anterior |
 | 1 a 4, rueda | Revólver, escopeta, carabina, fusil |
 | E | Hablar, abrir, leer, descansar |
-| M, J, I, Esc | Mapa, diario, equipo, pausa |
+| M, J, K, N, I, Esc | Mapa, cuaderno, encargos, expedientes, alforja, pausa |
 
-La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay volúmenes, velocidad y letra del texto, sacudida y «Menos daño recibido».
+Todas las teclas y botones del mando se cambian en Opciones, Controles.
+
+La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay vídeo, sonido, controles, juego y accesibilidad; se guardan al momento.
 
 ## Assets
 
@@ -47,6 +49,9 @@ Las de navegador necesitan Playwright con Chromium:
 node tests/navegador/sistemas.js
 ```
 ```bash
+node tests/navegador/interfaz.js
+```
+```bash
 node tests/navegador/novedades.js
 ```
 ```bash
@@ -61,4 +66,4 @@ node tests/navegador/bot.js boss cuervo
 
 ## Documentos
 
-[Auditoría](docs/AUDITORIA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Contenido](docs/CONTENIDO.md) · [Lore](docs/LORE.md) · [Estado y problemas conocidos](docs/ESTADO.md) · [Versiones](versiones/HISTORIAL.md)
+[Auditoría](docs/AUDITORIA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Interfaz](docs/INTERFAZ.md) · [Contenido](docs/CONTENIDO.md) · [Lore](docs/LORE.md) · [Estado y problemas conocidos](docs/ESTADO.md) · [Versiones](versiones/HISTORIAL.md)

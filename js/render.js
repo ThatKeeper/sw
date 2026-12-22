@@ -4,14 +4,14 @@ const Render = {
   mood: 0, t: 0, motes: [], v: Actors.v,
   boot() { Scenery.layers(); Scenery.world(); this.resize(); },
   resize() {
-    const dpr = devicePixelRatio, dw = Math.round(innerWidth * dpr), dh = Math.round(innerHeight * dpr), css = View.cv.style;
+    const dpr = View.dpr = devicePixelRatio * View.res, dw = Math.round(innerWidth * dpr), dh = Math.round(innerHeight * dpr), css = View.cv.style;
     View.s = Math.max(2, Math.round(Math.min(dw / 470, dh / 262))); View.w = Math.max(1, Math.ceil(dw / View.s)); View.h = Math.max(1, Math.ceil(dh / View.s));
     const w = artC.width = View.w * A, h = artC.height = View.h * A; G.imageSmoothingEnabled = false;
     // Escala entera cuando se puede. Si toca media escala (por ejemplo x1,5) se amplía al entero siguiente
     // sin suavizar y el navegador reduce el resultado: bordes limpios en vez de píxeles desiguales.
     const k = Math.ceil(View.s / A); View.cv.width = w * k; View.cv.height = h * k; screenG.imageSmoothingEnabled = false;
-    css.width = View.w * View.s / dpr + 'px'; css.height = View.h * View.s / dpr + 'px'; css.imageRendering = View.s % A ? 'auto' : 'pixelated';
-    document.documentElement.style.setProperty('--px', View.s / dpr + 'px');
+    css.width = View.w * View.s / dpr + 'px'; css.height = View.h * View.s / dpr + 'px'; css.imageRendering = View.s % A || View.res < 1 ? 'auto' : 'pixelated';
+    document.documentElement.style.setProperty('--px', View.s / dpr + 'px'); document.documentElement.style.setProperty('--hp', View.s / dpr / A * View.hud + 'px'); Fogata.resize();
     this.skies = {}; this.skyFor(this.skyKey || null);
     this.edge = [this.makeEdge(PAL.ink, ART.vignette), this.makeEdge(PAL.crimson[2], 0.1)];
     this.motes = Array.from({ length: ART.dust }, () => ({ x: vr() * w, y: vr() * h, z: vrnd(0.3, 1.1), p: vr() * 9 }));
@@ -78,7 +78,7 @@ const Render = {
   },
 
   frame() {
-    const w = artC.width, h = artC.height, mode = Game.mode, title = mode === 'title', p = Game.player, sh = Game.shakeV * 0.6 * A;
+    const w = artC.width, h = artC.height, mode = Game.mode, title = mode === 'title', p = Game.player, sh = Game.shakeV * 0.6 * A; Hud.over = null;
     const cam = { x: Math.round(Game.cam.x * A + vrnd(-sh, sh)), y: Math.round(Game.cam.y * A + vrnd(-sh, sh)) }, inside = (x, y, m) => x > cam.x - m && x < cam.x + w + m && y > cam.y - m && y < cam.y + h + m;
     G.setTransform(1, 0, 0, 1, 0, 0);
     this.parallax(cam, w, h);
@@ -97,11 +97,11 @@ const Render = {
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
-      if (mode !== 'fin' && mode !== 'talk' && !document.body.dataset.bare) Hud.gun(G, Game.time, h, w);
+      if ((mode === 'play' || mode === 'debug') && !document.body.dataset.bare) Hud.show(w, h);
     }
-    if (mode === 'play') { Hud.markers(G, cam, w, h); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
+    if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Cues.draw(G, cam, w, h, this.dt || 0.016); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
     if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
     if (Secret.boxes || Secret.solids || Secret.info) Secret.draw(G, cam, w, h, this.dt || 0.016);
-    screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height);
+    screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height); if (Hud.over) screenG.drawImage(Hud.over, 0, 0, View.cv.width, View.cv.height);
   },
 };

@@ -19,14 +19,14 @@ const Talk = {
   },
   close(back) { this.live = false; const t = this.then; this.then = null; if (back && Game.mode === 'talk') Game.setMode('play'); Camp.save(); if (t) t(); },
   show(s) {
-    let who = NPC[this.who] && this.who !== 'sign' ? NPC[this.who].name : '', kind = 'npc'; const m = s.match(/^@(\w+)\|(.*)$/s); if (m) { who = NPC[m[1]].name; s = m[2]; }
+    s = Keys.text(s); let who = NPC[this.who] && this.who !== 'sign' ? NPC[this.who].name : '', kind = 'npc'; const m = s.match(/^@(\w+)\|(.*)$/s); if (m) { who = NPC[m[1]].name; s = m[2]; }
     if (s[0] === '>') { who = 'Sexto'; kind = 'me'; s = s.slice(1); } else if (s[0] === '*') { who = this.who === 'sign' ? 'Letrero' : ''; kind = 'narr'; s = s.slice(1); }
     if (kind === 'npc' && !who) kind = 'narr'; this.full = s; this.shown = 0; const b = $('talk'); b.dataset.kind = kind; UI.paint('talkWho', who, 28, kind === 'me' ? PAL.crimson[4] : PAL.ember[3], kind === 'me' ? PAL.crimson[2] : PAL.sand[2]); $('talkWho').hidden = !who;
     $('talkAsk').replaceChildren(); $('talkText').textContent = ''; $('talkText').setAttribute('aria-label', s); $('talkMore').hidden = false; this.asking = null; this.portrait(kind === 'npc' ? this.who : kind === 'me' ? 'me' : null); this.dress(kind === 'me' ? 'me' : kind === 'npc' ? (m ? m[1] : this.who) : null);
   },
   ask(list) {
     this.asking = list.filter(o => !o[2] || Camp.has(o[2])); $('talkMore').hidden = true; if (this.shown < this.full.length) { this.shown = this.full.length; $('talkText').textContent = this.full; }
-    $('talkAsk').replaceChildren(...this.asking.map((o, i) => { const b = document.createElement('button'); b.innerHTML = '<kbd>' + (i + 1) + '</kbd>'; b.append(o[0]); b.onclick = () => this.pick(i); return b; })); $('talkAsk').firstChild.focus({ preventScroll: true });
+    $('talkAsk').replaceChildren(...this.asking.map((o, i) => { const b = document.createElement('button'); b.className = 'k-link'; b.append(el('kbd', '', String(i + 1)), el('span', 'lbl', o[0])); b.onclick = () => this.pick(i); return b; })); $('talkAsk').firstChild.focus({ preventScroll: true });
   },
   pick(i) { const o = this.asking && this.asking[i]; if (!o) return; this.asking = null; Sfx.play('marca', i); $('talkAsk').replaceChildren(); const s = typeof o[1] === 'string' ? SCRIPTS[o[1]] : o[1]; this.q.unshift(...s); this.next(); },
   tap() { if (this.asking) return; if (this.shown < this.full.length) { this.shown = this.full.length; $('talkText').textContent = this.full; } else this.next(); },
@@ -35,7 +35,7 @@ const Talk = {
     $('talkText').textContent = this.full.slice(0, n); this.speak(was, n);
   },
   // Voz y letra de quien habla: tono, ritmo, canto y tipografía salen de js/data/voces.js
-  dress(id) { const P = this.P = id ? { ...VOZ_BASE, ...VOCES[id] } : { ...VOZ_BASE, cps: 62, mute: true }, t = $('talkText').style; this.id = id; t.fontFamily = Talk.plain || P.font === VOZ_BASE.font ? '' : `"v-${P.font}", "IM Fell English", Georgia, serif`; t.fontSize = Talk.plain || P.px === 1 ? '' : 25 * P.px + 'px'; this.beat = 0; this.wait = 0; },
+  dress(id) { const P = this.P = id ? { ...VOZ_BASE, ...VOCES[id] } : { ...VOZ_BASE, cps: 62, mute: true }, t = $('talkText').style; this.id = id; t.fontFamily = Talk.plain || P.font === VOZ_BASE.font ? '' : `"v-${P.font}", "IM Fell English", Georgia, serif`; t.fontSize = Talk.plain || P.px === 1 ? '' : P.px + 'em'; this.beat = 0; this.wait = 0; },
   hold(dt) { if (this.wait > 0 && Talk.speed < 9) { this.wait -= dt; return 0; } return this.P.cps * Talk.speed; }, speed: 1, plain: false,
   speak(from, to) { // una sílaba por vocal; la frase sube en las preguntas, aprieta en los gritos y respira en las comas
     for (let i = from; i < to; i++) { const c = this.full[i], P = this.P; if (/[.!?…]/.test(c) && !/[.!?…]/.test(this.full[i + 1] || '')) this.wait = 0.16; else if (/[,;:]/.test(c)) this.wait = 0.08; if (P.mute) { if (/\S/.test(c) && i % 4 === 0) Sfx.play('pluma'); continue; }

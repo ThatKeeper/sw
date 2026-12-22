@@ -29,7 +29,7 @@ class Player {
     const P = CFG.player, I = Input;
     for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'flaskT', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still', 'drawT', 'fanT', 'fanHold']) this[k] = Math.max(0, (this[k] || 0) - dt);
     this.kick *= Math.pow(0.0008, dt);
-    const m = Game.mouse(); if (!Wheel.on) this.aim = Math.atan2(m.y - this.sy, m.x - this.sx);
+    const m = Game.mouse(); if (!Wheel.on) this.aim = Aid.aim(this, Math.atan2(m.y - this.sy, m.x - this.sx));
     if (!Wheel.on && Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
 
     const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
