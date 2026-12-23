@@ -1,0 +1,9 @@
+# Solo se publica el juego
+/versiones
+/docs
+/tests
+/herramientas
+/README.md
+/project.yaml
+/.claude
+/.gitignore
