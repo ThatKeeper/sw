@@ -94,7 +94,7 @@ const Hud = {
   over: null,
   show(w, h) {
     const k = View.hud; let g = G; if (k !== 1) { const W = Math.round(w / k), H = Math.round(h / k); if (!this.sheet || this.sheet[0].width !== W || this.sheet[0].height !== H) this.sheet = mkCanvas(W, H); g = this.sheet[1]; g.clearRect(0, 0, W, H); w = W; h = H; this.over = this.sheet[0]; }
-    const p = Game.player, t = Game.time; this.reticle(g, t, w, h); this.gun(g, t, h, w); this.vitals(g, p, h, Game.camp); this.effects(g, p, h); if (Game.camp) { this.eye(g, t, h, w); this.foe(g, t, h, w); }
+    const p = Game.player, t = Game.time; this.reticle(g, t, w, h); if (Touch.on) return Touch.hud(g, t, w, h); this.gun(g, t, h, w); this.vitals(g, p, h, Game.camp); this.effects(g, p, h); if (Game.camp) { this.eye(g, t, h, w); this.foe(g, t, h, w); }
   },
   // --- Señales sobre las cosas del mundo: un dibujo por tipo, solo mientras quede algo que hacer ---
   marks: true,

@@ -13,7 +13,7 @@ const Eye = {
   },
   // Qué hay bajo la mira: enemigo (cabeza o cuerpo), bala enemiga o barril
   under(m) {
-    let best = null; const p = Game.player, try1 = (o, x, y, r, head) => { const d = Math.hypot(m.x - x, m.y - y); if (d < r && (!best || d < best.d) && World.sees(p.sx, p.sy, x, y)) best = { o, d, head }; };
+    let best = null; const wide = Touch.on ? 1.6 : 1; const p = Game.player, try1 = (o, x, y, r, head) => { const d = Math.hypot(m.x - x, m.y - y); if (d < r * wide && (!best || d < best.d) && World.sees(p.sx, p.sy, x, y)) best = { o, d, head }; };
     for (const e of Game.enemies) if (!e.dead && !e.under && !e.asleep && !(e.rising > 0)) { try1(e, e.x, e.y - e.h + 4, 11, true); try1(e, e.x, e.y - e.h * 0.45, Math.max(16, e.h * 0.55), false); }
     for (const b of World.barrels || []) if (b.on) try1(b, b.x, b.y - 8, 15, false); for (const s of Game.shots) if (!s.mine && !s.wave && s.kind !== 'pillar') try1(s, s.x, s.y, 14, false);
     return best;

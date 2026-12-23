@@ -12,7 +12,7 @@ const Keys = {
   PADS: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Atrás', 'Inicio', 'L3', 'R3', 'Cruceta arriba', 'Cruceta abajo', 'Cruceta izq.', 'Cruceta dcha.'],
   phys(code) { return this.map[code] || code; }, button(code) { return this.pad[code] ?? (ACTIONS.find(a => a[0] === code) || [])[3]; },
   name(c) { return this.NAMES[c] || c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num '); },
-  label(code) { if (Pad.on) { const b = this.button(code); if (b !== undefined) return this.PADS[b]; if (code === 'Escape') return 'Inicio'; } return this.name(this.phys(code)); },
+  label(code) { if (Pad.on) { const b = this.button(code); if (b !== undefined) return this.PADS[b]; if (code === 'Escape') return 'Inicio'; } if (Touch.on && Touch.label(code)) return Touch.label(code); if (code === 'Truco') code = 'Mouse2'; return this.name(this.phys(code)); },
   rebuild() { this.back = {}; for (const [c] of ACTIONS) this.back[this.phys(c)] = c; this.paint(); },
   // Tecla física -> acción. Una tecla cuya acción se ha mudado deja de hacerla; flechas y Mayús derecha son siempre alternativas
   of(phys) { if (this.back[phys]) return this.back[phys]; return ACTIONS.some(a => a[0] === phys) ? '' : phys; },
@@ -25,15 +25,15 @@ const Keys = {
   paint() { document.querySelectorAll('kbd[data-key]').forEach(k => { k.textContent = this.label(k.dataset.key); }); },
   // Sustituye «R», «clic derecho»… en los textos del juego por la tecla que toque
   text(s) { return s.replace(/\{(\w+)\}/g, (_, c) => this.label(c)); },
-  help() { const G = {}; for (const [c, n, g] of ACTIONS) (G[g] ??= []).push(el('li', '', this.kbd(c), n)); return Object.entries(G).map(([g, L]) => el('div', 'keygroup', el('h4', '', g), el('ul', '', ...L))); },
+  help() { if (Touch.on) return Touch.help(); const G = {}; for (const [c, n, g] of ACTIONS) (G[g] ??= []).push(el('li', '', this.kbd(c), n)); return Object.entries(G).map(([g, L]) => el('div', 'keygroup', el('h4', '', g), el('ul', '', ...L))); },
   kbd(c) { return Kit.kbd(c); },
 };
 // MANDO. Se lee una vez por fotograma. En partida pulsa acciones; en los menús mueve el cursor.
 const Pad = {
   on: false, was: [], rep: 0, sens: 1, rumble: true, aim: null, ax: 1, ay: 0, grab: null,
   get gp() { try { return [...(navigator.getGamepads?.() || [])].find(p => p && p.connected) || null; } catch { return null; } },
-  use(v) { if (this.on === v) return; this.on = v; document.body.classList.toggle('pad', v); Keys.paint(); UI.cache = {}; },
-  buzz(k = 0.4, ms = 90) { if (!this.on || !this.rumble) return; const v = this.gp?.vibrationActuator; if (v?.playEffect) v.playEffect('dual-rumble', { duration: ms, strongMagnitude: k, weakMagnitude: k * 0.6 }).catch(() => {}); },
+  use(v) { if (this.on === v) return; if (v) Touch.use(false); this.on = v; document.body.classList.toggle('pad', v); Keys.paint(); UI.cache = {}; },
+  buzz(k = 0.4, ms = 90) { if (Touch.on) return Touch.tick(Math.round(ms * k * 0.6)); if (!this.on || !this.rumble) return; const v = this.gp?.vibrationActuator; if (v?.playEffect) v.playEffect('dual-rumble', { duration: ms, strongMagnitude: k, weakMagnitude: k * 0.6 }).catch(() => {}); },
   poll(dt) {
     const p = this.gp; if (!p) { if (this.held) { for (const c of this.held) Input.release(c); this.held = null; } return; } const dead = v => Math.abs(v) < 0.28 ? 0 : v, X = dead(p.axes[0] || 0), Y = dead(p.axes[1] || 0), RX = dead(p.axes[2] || 0), RY = dead(p.axes[3] || 0), B = p.buttons.map(b => b.pressed || b.value > 0.45), hit = i => B[i] && !this.was[i];
     if (B.some(Boolean) || X || Y || RX || RY) { if (!this.on) Sfx.init(); this.use(true); } if (this.grab) { const i = B.findIndex((b, i) => b && !this.was[i]); if (i >= 0) { const g = this.grab; this.grab = null; g(i); } this.was = B; return; }
@@ -54,7 +54,7 @@ const Pad = {
 };
 // ASISTENCIA DE PUNTERÍA: corrige el ángulo hacia el enemigo más centrado. Con mando, siempre ayuda un poco.
 const Aid = {
-  level: 0, get k() { return Math.max(this.level, Pad.on ? 1 : 0); },
+  level: 0, get k() { return Math.max(this.level, Pad.on || Touch.on ? 1 : 0); },
   aim(p, a) { const k = this.k; if (!k || Eye.on) return a; const cone = [0, 0.11, 0.2][k]; let best = null; for (const e of Game.enemies) { if (e.dead || e.under || e.asleep || e.rising > 0) continue; const x = e.x - p.sx, y = e.y - e.h * 0.55 - p.sy, d = Math.hypot(x, y); if (d > 340) continue; const q = Math.atan2(y, x), u = Math.atan2(Math.sin(q - a), Math.cos(q - a)); if (Math.abs(u) < cone + 6 / d && (!best || Math.abs(u) < Math.abs(best.u)) && World.sees(p.sx, p.sy, e.x, e.y - e.h * 0.55)) best = { u }; } return best ? a + best.u * [0, 0.6, 0.9][k] : a; },
 };
 addEventListener('gamepadconnected', () => { UI.say('Mando conectado'); }); addEventListener('gamepaddisconnected', () => { Pad.use(false); if (Game.mode === 'play') Game.togglePause(); });

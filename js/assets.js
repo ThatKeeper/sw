@@ -29,9 +29,11 @@ const Assets = {
   // --- Música: dos altavoces que se relevan justo donde acaba el bucle, y fundido al cambiar de tema o de calma a combate ---
   tune(key) { // devuelve false si no hay archivo: entonces lo toca el sintetizador
     const M = key && !this.off && this.idx.musica[key]; if (!M || M.roto) { this.hush(); return false; }
-    if (!this.deck || this.deck.key !== key) { this.hush(); const mk = () => { const a = new Audio('assets/' + M.src); a.preload = 'auto'; a.volume = 0; a.onerror = () => { M.roto = true; }; return a; }; this.deck = { key, M, a: mk(), b: mk(), vol: 0 }; this.start(this.deck, 'a'); }
+    if (!this.deck || this.deck.key !== key) { this.hush(); const mk = () => { const a = this.mute ? new Reel('assets/' + M.src) : new Audio('assets/' + M.src); a.preload = 'auto'; a.volume = 0; a.onerror = () => { M.roto = true; }; return a; }; this.deck = { key, M, a: mk(), b: mk(), vol: 0 }; this.start(this.deck, 'a'); }
     return true;
   },
+  // El iPhone no deja que una página cambie el volumen de un altavoz: allí la música sale por el mismo cable que los efectos
+  get mute() { if (this.deaf === undefined) { const a = new Audio(); a.volume = 0.5; this.deaf = a.volume !== 0.5 && location.protocol !== 'file:' && !!Sfx.ctx; } return this.deaf; },
   start(d, k) { d.cur = k; const a = d[k]; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); },
   hush() { if (this.deck) { this.old.push(this.deck); this.deck = null; } },
   tick() { // cada 40 ms
@@ -39,4 +41,16 @@ const Assets = {
     this.old = this.old.filter(o => { set(o, o.vol - 0.06); if (o.vol > 0) return true; clearTimeout(o.next); o.a.pause(); o.b.pause(); return false; });
   },
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden || !Assets.deck) return; Assets.deck.a.pause(); Assets.deck.b.pause(); });
+document.addEventListener('visibilitychange', () => { if (Sfx.ctx) document.hidden ? Sfx.ctx.suspend() : Sfx.ctx.resume(); if (!document.hidden || !Assets.deck) return; Assets.deck.a.pause(); Assets.deck.b.pause(); });
+// Un altavoz de mentira con lo justo de <audio>: play, pause, currentTime y volume, pero sonando por Web Audio
+class Reel {
+  static tapes = new Map(); // solo se guardan las dos últimas cintas: cada una son unos megas
+  static tape(src) { let t = this.tapes.get(src); if (!t) { t = fetch(src).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => Sfx.ctx.decodeAudioData(b, ok, no))); this.tapes.set(src, t); if (this.tapes.size > 2) this.tapes.delete(this.tapes.keys().next().value); } return t; }
+  constructor(src) { this.g = Sfx.ctx.createGain(); this.g.connect(Sfx.ctx.destination); this.paused = true; this.at = 0; this.from = 0; Reel.tape(src).then(b => { this.buf = b; if (!this.paused) this.spin(); }, () => { this.onerror?.(); }); }
+  spin() { this.src?.stop(); const s = this.src = Sfx.ctx.createBufferSource(); s.buffer = this.buf; s.connect(this.g); s.start(0, this.at); this.from = Sfx.ctx.currentTime; }
+  play() { this.paused = false; if (this.buf) this.spin(); return null; }
+  pause() { if (this.paused) return; this.at = this.currentTime; this.paused = true; try { this.src?.stop(); } catch { /* aún no sonaba */ } this.src = null; }
+  get currentTime() { return this.paused || !this.src ? this.at : Math.min(this.buf.duration, this.at + Sfx.ctx.currentTime - this.from); }
+  set currentTime(v) { this.at = v; if (!this.paused && this.src) this.spin(); }
+  set volume(v) { this.g.gain.value = v; } get volume() { return this.g.gain.value; }
+}

@@ -32,7 +32,8 @@ const Actors = {
   player(p) {
     const q = Hero.pose(p, this.v), body = Sprites.get('h' + q.a + q.f + ',' + q.sway, p.face, g => Hero.draw(g, q)), x = p.x * A, y = p.y * A;
     if (p.rope && p.rope.t > 0) { p.rope.t -= Render.dt || 0; this.ropeLine(x + p.face * 8, y - 34, p.rope.x * A, p.rope.y * A, this.t); }
-    if (p.dashT > 0) for (let i = 3; i > 0; i--) this.put(body, x - p.vx * A * i * 0.02, y - p.vy * A * i * 0.02, { flat: i === 1 ? PAL.crimson[3] : PAL.crimson[1], alpha: 0.75 - i * 0.18 });
+    const rush = Math.abs(p.vx) > CFG.moves.show || p.dive, hot = p.dive || Math.abs(p.vx) > 500; // la inercia deja sombra: roja, y de ascua cuando ya va lanzado
+    if ((p.dashT > 0 || rush) && !p.dead) for (let i = 3; i > 0; i--) this.put(body, x - p.vx * A * i * 0.02, y - p.vy * A * i * 0.02, { flat: hot ? PAL.ember[i === 1 ? 2 : 1] : i === 1 ? PAL.crimson[3] : PAL.crimson[1], alpha: (p.dashT > 0 || hot ? 0.75 : 0.5) - i * 0.15 });
     if (p.inv > 0 && p.inv < 0.55 && p.hurtT <= 0 && p.dashT <= 0 && Math.floor(p.inv * 22) % 2) return;
     if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, PAL.crimson[2], 0], [3, PAL.crimson[4], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
     const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
@@ -46,8 +47,8 @@ const Actors = {
     G.save(); G.translate(Math.round(x), Math.round(y)); if (p.face < 0) G.scale(-1, 1);
     for (const [a, b] of CROSS) G.drawImage(armS, a / 2 - 100, b / 2 - 130); G.drawImage(armC, -100, -130);
     if (p.whipT > 0) { // media luna del culatazo
-      const k = 1 - p.whipT / 0.13, r = 46, a1 = -1.6 + k * 2.5, a0 = a1 - 1.5, arc = m => { const u = [], n = 8; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; u.push(6 + Math.cos(a) * (r + m), -32 + Math.sin(a) * (r + m)); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n, d = r - i * 1.8 - m; u.push(6 + Math.cos(a) * d, -32 + Math.sin(a) * d); } return u; };
-      P(G, PAL.ink, arc(3)); P(G, p.whipOpen ? PAL.ember[3] : PAL.bone[4], arc(0));
+      const k = Math.max(0, 1 - p.whipT / 0.13), r = p.ram > 0 ? 54 : 46; if (p.whipDown) { G.translate(-30, -22); G.rotate(Math.PI / 2); } const a1 = -1.6 + k * 2.5, a0 = a1 - 1.5, arc = m => { const u = [], n = 8; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; u.push(6 + Math.cos(a) * (r + m), -32 + Math.sin(a) * (r + m)); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n, d = r - i * 1.8 - m; u.push(6 + Math.cos(a) * d, -32 + Math.sin(a) * d); } return u; };
+      P(G, PAL.ink, arc(3)); P(G, p.whipOpen || p.ram > 0 ? PAL.ember[3] : PAL.bone[4], arc(0));
     }
     G.restore();
   },

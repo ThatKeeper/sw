@@ -152,7 +152,7 @@ const Camp = {
       case 'chest': { const g = this.give(o.arg[0], o.id); this.set(o.id); Sfx.play('cofre'); VFX.burst(o.x, o.y - 14, 26, [PAL.ember[3], PAL.ember[4]], 0.2, 10); Game.toast(...g); break; }
       case 'item': this.take(o.id); break;
       case 'doc': Sfx.play('papel'); if (!this.S.docs.includes(o.id)) { this.S.docs.push(o.id); this.dirty = true; Exped.read(o.id); } Menus.doc(o.id); break;
-      case 'sign': Sfx.play('papel'); this.say([{ who: 'sign' }, ...SIGNS[o.id]]); break;
+      case 'sign': Sfx.play('papel'); this.say([{ who: 'sign' }, ...(Touch.on && Touch.SIGNS[o.id] || SIGNS[o.id])]); break;
       case 'npc': Folk.talk(o.id); break;
       case 'door': Sfx.play('puerta'); this.go(o.id, { door: this.room.id }); break;
       case 'lever': this.set(o.id); Sfx.play('palanca'); Game.shake(2); UI.say(LEVERS[o.id] || 'Algo pesado se ha movido'); break;
@@ -165,6 +165,9 @@ const Camp = {
   take(id) { const it = ITEMS[id]; this.set(id); Sfx.play('learn'); Game.slow = 0.6; VFX.concentrate(Game.player.x, Game.player.y - 14, 0.4, PAL.ember[1]); Menus.found(it); if (it.gun) Game.player.draw(it.gun); },
   rest(o) { const p = Game.player, S = this.S; Sfx.play('descanso'); S.rest = { room: this.room.id, id: o.id }; S.at = { obj: o.id }; this.set('desc:' + this.room.id + ':' + o.id); this.refresh(); this.save(); Menus.open('rest'); },
   refresh() { const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
+  // Dejarlo estar: de vuelta a la última vela y, si ya estás en su sala, a Seis Tumbas. Así ningún atajo deja a nadie encerrado
+  get exitTo() { const R = this.S.rest; return this.room.id !== R.room || R.room === 'seis' ? R : { room: 'seis', id: 'r_seis' }; },
+  retreat() { const S = this.S; if (this.one('prologo')) return; const R = this.exitTo; S.rest = { ...R }; S.deaths--; this.respawn(); this.save(); },
   respawn() { const S = this.S; S.deaths++; Game.player.dead = false; this.room = null; this.timer = null; this.refresh(); Game.styleV = 0; Game.setMode('play'); this.load(S.rest.room, { obj: S.rest.id }); this.trans = { out: false, t: 0.4 }; },
   travel(room, id) { this.refresh(); this.S.rest = { room, id }; Game.setMode('play'); this.go(room, { obj: id }); },
   say(script, then) { Talk.open(script, then); },

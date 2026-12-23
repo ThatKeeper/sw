@@ -81,5 +81,6 @@ Con «reducir movimiento» en el sistema, el juego arranca con las animaciones d
 - Un capítulo solo se ofrece cuando se ha llegado a él en alguna partida. Empieza en una ranura vacía con lo imprescindible de los actos anteriores y sin las decisiones opcionales.
 - La sincronización vertical la pone el navegador. La opción de fotogramas solo puede limitarlos a la baja.
 - «Cerrar el juego» depende del navegador: si no deja cerrar la pestaña, el juego lo dice.
-- El mando se ha probado simulado, no con uno físico. No hay control táctil.
+- El mando se ha probado simulado, no con uno físico.
+- **Táctil** (`js/ui/tactil.js`, `css/tactil.css`): los botones se colocan y se aciertan por distancia, no como elementos HTML, para que un dedo pueda resbalar de uno a otro. `PLACE` dice dónde va cada uno, en unidades desde la esquina. Pulsan las mismas acciones que el teclado (`Input`), así que una mecánica nueva funciona sin tocar nada aquí. `Keys.label` cambia los nombres de las teclas por los de los botones; los carteles que enseñan controles tienen texto propio en `Touch.SIGNS`.
 - Los sonidos de la interfaz no se han exportado a `assets/`: se sintetizan siempre.

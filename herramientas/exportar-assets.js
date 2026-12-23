@@ -48,7 +48,7 @@ const png = q => { if (q.png) return Buffer.from(q.png, 'base64'); const part = 
     const res = await p.evaluate(words => {
       const got = {}, groups = {}; let group; Sprites.spy = (k, c) => { if (got[k] || !group) return; got[k] = true; (groups[group] ??= []).push([k, c]); }; Sprites.cache.clear(); Scenery.items = {}; Things.big = {}; Wheel.pics = {};
       const hero = (a, f, sway) => { for (const d of [1, -1]) Sprites.get('h' + a + f + ',' + sway, d, g => Hero.draw(g, { a, f, sway })); };
-      group = 'personajes/sexto'; for (let s = -2; s < 4; s++) { for (let f = 0; f < 10; f++) hero('run', f, s); for (let f = 0; f < 3; f++) hero('air', f, s); hero('land', 0, s); } for (let f = 0; f < 6; f++) hero('idle', f, 0); for (let f = 0; f < 2; f++) { hero('dash', f, 3); hero('dead', f, 0); } hero('hurt', 0, -2); for (let f = 0; f < 8; f++) hero('spin', f, 0);
+      group = 'personajes/sexto'; for (let s = -2; s < 4; s++) { for (let f = 0; f < 10; f++) hero('run', f, s); for (let f = 0; f < 3; f++) hero('air', f, s); hero('land', 0, s); } for (let f = 0; f < 6; f++) hero('idle', f, 0); for (let f = 0; f < 2; f++) { hero('dash', f, 3); hero('dead', f, 0); } hero('hurt', 0, -2); for (let f = 0; f < 8; f++) hero('spin', f, 0); for (const a in MANAS) for (let f = 0; f < MANAS[a].length; f++) for (const s of [-2, 0, 3]) hero(a, f, s);
       group = 'personajes/gente'; for (const id in NPC) for (let f = 0; f < 2; f++) for (const d of [1, -1]) Folk.sprite(id, f, d);
       for (const kind in KINDS) {
         group = (KINDS[kind].boss ? 'jefes/' : 'enemigos/') + kind; const src = String(Enemy.prototype[kind] || '') + String(Foes.frame) + String(Beasts.frame), sts = ['move', ...words.filter(w => src.includes("'" + w + "'"))];

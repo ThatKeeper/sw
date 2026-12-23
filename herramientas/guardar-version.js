@@ -4,7 +4,7 @@
 // Nunca modifica ni borra versiones anteriores.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), dir = path.join(root, 'versiones');
-const INCLUDE = ['index.html', 'css', 'js', 'assets', 'tests', 'herramientas'];
+const INCLUDE = ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'assets', 'tests', 'herramientas'];
 const [name, msg, ...notes] = process.argv.slice(2);
 if (!name || !msg) { console.error('Uso: node herramientas/guardar-version.js "nombre-corto" "Mensaje" ["detalle" ...]'); process.exit(1); }
 const walk = (base, rel = '') => { const p = path.join(base, rel); if (!fs.existsSync(p)) return []; return fs.statSync(p).isDirectory() ? fs.readdirSync(p).sort().flatMap(f => walk(base, path.posix.join(rel, f))) : [rel]; };

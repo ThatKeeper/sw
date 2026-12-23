@@ -82,6 +82,12 @@ const VFX = {
   jump(p, air) { if (air) { const x = p.x * A, y = p.y * A; this.add(0.2, (g, k) => { const r = 9 + k * 22; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; L(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.3, x + Math.cos(a) * (r + 7), y + Math.sin(a) * (r + 7) * 0.3, 2, PAL.bone[3]); } }); } else this.puff(p.x, p.y, 3); },
   land(p, v) { this.puff(p.x - 5, p.y, 3, -1); this.puff(p.x + 5, p.y, 3, 1); },
   slam(e) { this.burst(e.x + e.dir * 18, e.y - 3, 46, [PAL.sand[4], PAL.bone[4]], 0.16, 12, 1.5); this.puff(e.x + e.dir * 16, e.y, 10); this.streaks(e.x + e.dir * 18, e.y - 2, -Math.PI / 2, 1.2, 9, 90, PAL.sand[3], 0.2); this.word('¡BROOM!', e.x + e.dir * 18, e.y - 52, true); Scenery.splat((e.x + e.dir * 18) * A, e.y * A + 6, 24, PAL.ink); Light.flash(e.x + e.dir * 18, e.y, 176, 0.12); },
+  // Plomada: el suelo se abre en abanico bajo las botas
+  quake(x, y, r, k) {
+    const X = x * A, Y = y * A, q = r * A, s = vr() * 99; Light.flash(x, y - 6, 176 + k * 60, 0.16); this.burst(x, y - 3, 26 + k * 20, [PAL.ember[2], PAL.ember[4]], 0.15, 12, 1.6);
+    this.add(0.3, (g, u) => { const w = q * (0.45 + u * 0.75), h = 10 * (1 - u) + 2; for (const [m, c] of [[4, PAL.ink], [0, u < 0.4 ? PAL.ember[3] : PAL.sand[3]]]) for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const a = X + d * w * (0.35 + i * 0.22), t = h * (2.6 - i * 0.5) * (1 + 0.3 * Math.sin(s + i * 5)) + m; P(g, c, [a - 7 - m, Y + 2, a + d * 10, Y - t, a + 7 + m, Y + 2]); } });
+    for (const d of [-1, 1]) this.puff(x + d * r * 0.4, y, 4 + Math.round(k * 4), d * 1.6); this.streaks(x, y - 2, -Math.PI / 2, 1.1, 8, 60 + k * 70, PAL.ember[3], 0.22); Scenery.splat(X, Y + 6, 20 + k * 18, PAL.ink); if (k > 0.45) { this.word('¡BROOM!', x, y - 40, true); this.concentrate(x, y - 8, 0.12); }
+  },
   bell(b, strong) { const x = b.x * A, y = b.y * A; this.add(strong ? 0.6 : 0.4, (g, k) => { for (let i = 0; i < 3; i++) { const r = (strong ? 520 : 90) * k - i * 26; if (r > 20) O(g, x, y, r, i ? PAL.violet[3] : PAL.bone[4], 0, TAU, strong ? 3 - i : 2); } }, { back: true }); this.word('¡TOLÓN!', b.x, b.y - 26, strong); },
   // --- Campaña ---
   muzzle(e, a, h, k = 1) { const x = e.x + Math.cos(a) * 20, y = e.y - h + Math.sin(a) * 20; this.burst(x, y, 16 * k, [PAL.ember[2], PAL.ember[4]], 0.08, 7); this.puff(x, y, 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(x, y, 128); },

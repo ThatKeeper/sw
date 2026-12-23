@@ -20,7 +20,7 @@ const DOCS = {
 };
 const SIGNS = {
   s_glosa: ['*Un libro encadenado al atril, abierto por una nota al margen.', 'La nave se abre en la hora de difuntos y para quien venga con nombre. La hora la quitó la Compañía. Los nombres los compró el mes siguiente.', 'Falta también que suene la campana. Nadie la toca, porque entonces habría que contar a quién se entierra.'],
-  s_mover: ['*{KeyA} y {KeyD} para andar, {Space} para saltar. {ShiftLeft} es el quiebro: hacia donde pulses, incluso en el aire.'],
+  s_mover: ['*{KeyA} y {KeyD} para andar, {Space} para saltar. {ShiftLeft} es el quiebro: hacia donde pulses, incluso en el aire.', '*Debajo, con otra letra: «Salta antes de que el quiebro acabe y te llevas la carrera. En diagonal contra el suelo, más todavía».'],
   s_disparo: ['*{Mouse0} dispara. {KeyF} golpea con el arma. Si golpeas una bala enemiga en el momento justo, se la devuelves.'],
   s_recarga: ['*{KeyR} abre el tambor. {KeyE} tira los casquillos. {Mouse2} mete una bala. {KeyR} cierra.', '*Cuando la aguja cruza la franja dorada, la bala entra fina: pega más y atraviesa.'],
   s_plataforma: ['*{KeyS} te deja caer de una plataforma. Los barriles revientan. La campana llama.'],

@@ -6,7 +6,7 @@ class Player {
       coyote: 0, jumpBuf: 0, airJumps: 0, dashT: 0, dashes: P.dashCharges, inv: 0, whipT: 0, whipCd: 0, hurtT: 0,
       kick: 0, flash: 0, run: 0, aim: 0, gunAng: 0, gunDist: 9, handT: 0, spin: 0, dead: false });
     this.gun = new Revolver((ev, d) => this.onGun(ev, d)); this.guns = { revolver: this.gun };
-    this.swap = 0; this.flaskT = 0; this.lassoCd = 0; this.combo = 0; this.comboT = 0; this.fresh = 0; this.stepD = 0;
+    this.swap = 0; this.flaskT = 0; this.lassoCd = 0; this.combo = 0; this.comboT = 0; this.fresh = 0; this.stepD = 0; Feats.reset(this);
   }
   get maxDash() { return CFG.player.dashCharges + (Game.camp && Camp.up('espuela') ? 1 : 0); }
   // Cambiar de arma es inmediato, pero la que sale tarda un suspiro en apuntar
@@ -33,20 +33,19 @@ class Player {
     if (!Wheel.on && Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
 
     this.sip(dt); const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
-    if (this.duel > 0) { I.take('Space', 'KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'); }
+    Feats.tick(this, dt); if (this.duel > 0) { I.take('Space', 'KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'); }
     if (I.take('Space', 'KeyW', 'ArrowUp')) this.jumpBuf = P.jumpBuffer;
-    if (I.take('KeyS', 'ArrowDown') && this.onPlat) { this.drop = 0.16; this.y += 1; }
+    if (I.take('KeyS', 'ArrowDown') && this.onPlat) { this.dropY = this.y; this.drop = 0.16; this.y += 1; }
 
     // Dash en ocho direcciones
     if (this.embargo && (this.embargo.t -= dt) <= 0) this.embargo = null;
-    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * (Game.camp && Camp.up('galope') ? 1.5 : 1));
-    if (I.take('ShiftLeft', 'ShiftRight') && this.dashes >= 1 && this.dashT <= 0) { this.stopSip();
+    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * (Game.camp && Camp.up('galope') ? 1.5 : 1) * (this.ground && this.dashT <= 0 ? 1.4 : 1)); if (I.take('ShiftLeft', 'ShiftRight')) this.dashBuf = P.dashBuffer;
+    if (this.dashBuf > 0 && !bound && this.dashes >= 1 && this.dashT <= 0) { this.stopSip(); this.dashBuf = 0;
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;
       const n = Math.hypot(dx, dy);
       this.hook = null; this.dashes--; this.dashT = P.dashTime; this.inv = Math.max(this.inv, P.dashInv);
-      this.vx = dx / n * P.dashSpeed; this.vy = dy / n * P.dashSpeed * 0.85;
-      if (dy > 0) this.drop = P.dashTime;
+      Feats.dash(this, dx, dy, n); this.slide = 0;
       Sfx.play('dash'); VFX.dash(this);
       if (this.gun.state !== 'closed') Game.style('dash', 4);
     }
@@ -55,21 +54,24 @@ class Player {
     else if (this.dashT > 0) {
       if (Game.camp && Camp.up('sombra')) for (const e of Game.enemies) if (!e.dead && !(e.rising > 0) && e.shadow !== this.dashes && Math.abs(e.x - this.x) < e.w / 2 + 9 && Math.abs(e.y - this.y) < 30) { e.shadow = this.dashes; e.damage(12, { dir: Math.sign(this.vx) || 1, melee: true, x: e.x, y: e.y - 12 }); }
       this.dashT -= dt;
-      if (this.dashT <= 0) { this.vx *= P.dashKeep; this.vy *= 0.4; }
-    } else {
+      if (this.dashT <= 0) Feats.dashDone(this);
+    } else if (this.dive) Feats.diving(this, dt);
+    else if (Feats.ground(this, dir, dt)) this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * dt);
+    else {
       const top = P.run * (this.drinking ? CFG.flask.slow : 1), over = Math.abs(this.vx) > top && Math.sign(this.vx) === dir && !this.drinking;
-      if (over) this.vx = approach(this.vx, dir * P.run, P.overspeedDecay * dt);
+      if (over) this.vx = approach(this.vx, dir * P.run, (this.ground ? this.flowT > 0 ? 0 : CFG.moves.landDrag : CFG.moves.airDrag) * dt);
+      else if (this.steer > 0 && dir === this.steerX) ; // recién salido de una coz: la pared no te vuelve a atrapar
       else this.vx = approach(this.vx, dir * top, (dir ? (this.ground ? P.accel : P.airAccel) : (this.ground ? P.friction : P.airAccel * 0.5)) * dt);
       this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * dt);
     }
 
     // Salto: con margen al dejar el borde y al pulsar antes de aterrizar
-    if (this.jumpBuf > 0 && !this.hook && !this.drinking) {
+    if (this.jumpBuf > 0 && !this.drinking && !Feats.jump(this, dir)) {
       const base = this.ground || this.coyote > 0;
       if (base || this.airJumps > 0) {
         if (!base) { this.airJumps--; this.spin = 1; }
         VFX.jump(this, !base);
-        if (this.dashT > 0) { this.dashT = 0; this.vx = clamp(this.vx, -310, 310); }
+        this.dashT = 0; this.dive = null; this.slide = 0;
         this.vy = -P.jump * (base ? 1 : 0.94); this.ground = false; this.coyote = 0; this.jumpBuf = 0; this.cut = true;
         Sfx.play(base ? 'jump' : 'jump2');
       }
@@ -78,10 +80,10 @@ class Player {
     if (this.vy >= 0) this.cut = false;
 
     const was = this.ground;
-    World.move(this, dt);
+    if (this.dive && this.jumpBuf > 0) this.jumpBuf += dt; Feats.corners(this, dt); World.move(this, dt); if (this.ground && this.dive) Feats.slam(this); if (this.dashT > 0 || this.dashEnd > 0) Feats.skim(this);
     if (this.ground) {
       this.coyote = P.coyote; this.airJumps = Game.skills.jump ? 1 : 0;
-      if (!was && this.fallV > 180) { Sfx.play('land'); VFX.land(this); Render.v.land = 0.09; }
+      if (!was && this.fallV > 180 && !(this.bump > 0)) { Sfx.play('land'); VFX.land(this); Render.v.land = 0.09; }
       this.run += this.vx * dt * 0.085;
       this.stepD += Math.abs(this.vx) * dt; if (this.stepD > 46) { this.stepD = 0; Sfx.play('paso', Game.camp ? Camp.floor : 0); }
       if (Math.abs(this.vx) > 120 && Math.random() < dt * 14) FX.add(this.x, this.y - 1, -this.vx * 0.15, rnd(-30, -5), 0.35, '#b08a58', 2, 60);
@@ -155,7 +157,7 @@ class Player {
       if (KINDS[e.kind].heavy) { this.hook = { x: e.x - Math.sign(e.x - this.x) * (e.w / 2 + 12), y: e.y - 30, t: 0.3 }; } else { e.vx = s * 420; e.vy = -150; e.ground = false; e.stun = Math.max(e.stun, 0.75); e.wake(); e.go('move'); Game.style('lasso', 14); }
       return;
     }
-    this.hook = best; this.dashT = 0; this.ground = false; this.vy = Math.min(this.vy, -60);
+    this.hook = best; this.dashT = 0; this.dive = null; this.slide = 0; this.ground = false; this.vy = Math.min(this.vy, -60);
   }
   reel(dt, dir) {
     const h = this.hook, dx = h.x - this.x, dy = h.y - (this.y - 14), d = Math.hypot(dx, dy); this.rope = { x: h.x, y: h.y, t: 0.05 };
@@ -163,7 +165,7 @@ class Player {
     this.vx = dx / d * CFG.lasso.pull; this.vy = dy / d * CFG.lasso.pull; h.t += dt;
   }
   execute(e) { // remate sobre un enemigo rendido
-    this.whipCd = 0.5; this.whipT = 0.13; this.whipDone = new Set([e]); this.whipOpen = true; this.whipDir = this.face = e.x > this.x ? 1 : -1; this.inv = Math.max(this.inv, 0.6); this.vx = this.face * 60;
+    this.whipCd = 0.5; this.whipT = 0.13; this.whipDone = new Set([e]); this.whipOpen = true; this.whipDir = this.face = e.x > this.x ? 1 : -1; this.inv = Math.max(this.inv, 0.6); this.vx = this.face * 60; this.dashes = this.maxDash; this.dive = null; this.whipDown = false;
     Sfx.play('ejecuta'); Game.freeze(0.16); Game.shake(7); Game.slow = 0.35; Eye.gain('exec'); Game.style('exec', 45); this.heal(CFG.exec.heal); if (Camp.up('bendita')) this.blessT = 6; if (Camp.up('verdugo')) this.gun.refill();
     VFX.word('¡BANG!', e.x, e.y - e.h, true); VFX.concentrate(e.x, e.y - e.h / 2, 0.25, PAL.crimson[2]); e.lastHead = true; e.damage(9999, { dir: this.face, melee: true, exec: true, fine: true, x: e.x, y: e.y - e.h + 4 });
   }
@@ -194,30 +196,31 @@ class Player {
     if (this.whipCd > 0) return;
     if (Game.camp) { const e = Game.enemies.find(e => e.broken > 0 && !e.dead && Math.hypot(e.x - this.x, (e.y - this.y) * 0.8) < 46); if (e) return this.execute(e); this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 0.75; }
     this.whipOpen = this.gun.slam();
-    this.whipT = 0.13; this.whipCd = 0.36; this.whipDone = new Set(); this.whipDir = this.face;
-    this.vx += this.face * 70; Sfx.play('whip');
+    this.whipT = 0.13; this.whipCd = 0.36; this.whipDone = new Set(); this.whipDir = this.face; this.whipDown = false; this.ram = 0; Feats.whip(this);
+    if (!this.ram && !this.whipDown) this.vx += this.face * 70; Sfx.play('whip');
   }
   whipHits() {
-    const cx = this.x + this.whipDir * 18, cy = this.y - 14, big = Game.camp && (this.combo === 2 || Camp.up('reflejos')) ? 5 : 0, inside = (x, y, hw, hh) => Math.abs(x - cx) < 20 + big + hw && Math.abs(y - cy) < 19 + hh;
+    const dn = this.whipDown, cx = this.x + (dn ? 0 : this.whipDir * 18), cy = this.y - (dn ? -9 : 14), big = Game.camp && (this.combo === 2 || Camp.up('reflejos')) ? 5 : 0, inside = (x, y, hw, hh) => Math.abs(x - cx) < 20 + big + hw && Math.abs(y - cy) < 19 + hh;
     for (const b of Game.shots) if (!b.mine && !b.wave && inside(b.x, b.y, 4, 4)) { // devolver la bala con el arma
       if (b.kind === 'pillar') continue;
-      b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2; b.grav = 0; Eye.gain('parry'); if (Game.camp && Camp.up('reflejos')) for (let i = 0; i < 2; i++) { const g = this.gun, k = g.ch.findIndex(c => c === SPENT || c === EMPTY); if (g.kind === 'revolver' && k >= 0) g.ch[k] = FINE; }
+      b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2; b.grav = 0; Eye.gain('parry'); this.dashes = Math.min(this.maxDash, this.dashes + 1); if (Game.camp && Camp.up('reflejos')) for (let i = 0; i < 2; i++) { const g = this.gun, k = g.ch.findIndex(c => c === SPENT || c === EMPTY); if (g.kind === 'revolver' && k >= 0) g.ch[k] = FINE; }
       Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); VFX.parry(this, b); Game.style('parry', 30); this.heal(CFG.parryHeal); this.inv = Math.max(this.inv, 0.25);
     }
     for (const e of Game.enemies) {
       if (e.rising > 0 || e.dead || this.whipDone.has(e) || !inside(e.x, e.y - e.h / 2, e.w / 2, e.h / 2)) continue;
       this.whipDone.add(e);
-      const k = Game.camp ? (this.combo === 2 ? 1.7 : 1) * (Camp.up('culata') ? 1.5 : 1) * (this.gun.loaded === 0 && Exped.done('sexto') ? 2 : 1) : 1;
-      const hit = e.damage((this.whipOpen ? CFG.dmg.whipOpen : CFG.dmg.whip) * k, { dir: this.whipDir, melee: true, x: e.x - this.whipDir * 5, y: this.y - 16 });
-      Game.freeze(0.05); Game.shake(3); Sfx.play(hit ? 'thud' : 'clang'); Game.style(this.whipOpen ? 'slam' : 'whip', this.whipOpen ? 14 : 8);
+      const k = Game.camp ? (this.combo === 2 ? 1.7 : 1) * (Camp.up('culata') ? 1.5 : 1) * (this.gun.loaded === 0 && Exped.done('sexto') ? 2 : 1) : 1, ram = this.ram > 0 ? this.ramK : 1;
+      const hit = e.damage((this.whipOpen ? CFG.dmg.whipOpen : CFG.dmg.whip) * k * ram, { dir: this.whipDir, melee: true, x: e.x - this.whipDir * 5, y: this.y - 16 });
+      Game.freeze(0.05); Game.shake(3); Sfx.play(hit ? 'thud' : 'clang'); Game.style(this.whipOpen ? 'slam' : 'whip', this.whipOpen ? 14 : 8); if (dn) return Feats.bounce(this); if (ram > 1) Feats.rammed(this, e);
     }
+    if (dn && this.vy > -60 && [-6, 0, 6].some(d => World.at(Math.floor((this.x + d) / T), Math.floor((this.y + 9) / T)) === SPIKE)) { this.inv = Math.max(this.inv, 0.1); Sfx.play('clang'); VFX.burst(this.x, this.y + 6, 14, [PAL.bone[4], '#ffffff'], 0.1, 7); return Feats.bounce(this); }
     if (World.arena) { if (inside(68 * T + 8, 20 * T, 8, 24)) World.breakPlanks(); }
   }
 
   hurt(n, fromX) {
     if (this.inv > 0 || this.dead || Game.god) return false;
     if (Game.camp) { if (Camp.boss && Camp.boss.on) n = Math.round(n * (KINDS[Camp.boss.e.kind].might || 1)); if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (Camp.S.easy) n = Math.ceil(n * 0.6); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
-    this.stopSip(); this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
+    this.stopSip(); this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0; this.dive = null; this.slide = 0; this.trick = null;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
     VFX.playerHurt(this, this.x < fromX ? -1 : 1);

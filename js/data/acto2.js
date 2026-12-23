@@ -5,15 +5,15 @@ Object.assign(LOCKS, {
 });
 Object.assign(LEVERS, { t_aguja1: 'Una aguja cambia de vía. A lo lejos, otra se lo piensa', t_aguja2: 'Una aguja cambia de vía. Se oye rodar algo pesado' });
 Object.assign(ITEMS, {
-  a_revolver: { name: 'Giro de Quiroga', alt: 'revolver', txt: '{Mouse2} con el tambor cerrado: Sexto hace girar el revólver y suelta una bala que rebota de enemigo en enemigo y en las paredes.' },
-  a_recortada: { name: 'Triple ráfaga', alt: 'recortada', txt: '{Mouse2} con la escopeta cerrada: tres descargas seguidas, avanzando. Gasta los dos cartuchos y te deja un momento al descubierto.' },
-  a_carabina: { name: 'Lluvia de palanca', alt: 'carabina', txt: 'Mantén {Mouse2} con cuatro balas o más: Sexto dispara al ritmo de la palanca y las balas caen en abanico sobre todo lo que tenga delante.' },
-  a_fusil: { name: 'Estaca de barreno', alt: 'fusil', txt: '{Mouse2} con el cerrojo cerrado: clava un barreno donde apuntes. Revienta al medio segundo, y revienta más si le disparas tú.' },
+  a_revolver: { name: 'Giro de Quiroga', alt: 'revolver', txt: '{Truco} con el tambor cerrado: Sexto hace girar el revólver y suelta una bala que rebota de enemigo en enemigo y en las paredes.' },
+  a_recortada: { name: 'Triple ráfaga', alt: 'recortada', txt: '{Truco} con la escopeta cerrada: tres descargas seguidas, avanzando. Gasta los dos cartuchos y te deja un momento al descubierto.' },
+  a_carabina: { name: 'Lluvia de palanca', alt: 'carabina', txt: 'Mantén {Truco} con cuatro balas o más: Sexto dispara al ritmo de la palanca y las balas caen en abanico sobre todo lo que tenga delante.' },
+  a_fusil: { name: 'Estaca de barreno', alt: 'fusil', txt: '{Truco} con el cerrojo cerrado: clava un barreno donde apuntes. Revienta al medio segundo, y revienta más si le disparas tú.' },
   k_sello: { name: 'Sello del propietario', txt: 'Lacre y bronce, una V. Con él firma la Compañía cuando no quiere que se vea la mano. Abre la Dirección General, al final de la Línea Muerta.' },
 });
 Object.assign(SIGNS, {
   s_vereda: ['*«CORTADO POR ORDEN». Alguien ha tachado ORDEN y ha escrito encima: MIEDO.', '*Hacia el oeste, una vereda sube entre rocas. En lo alto hay unos garfios de colgar carretas.'],
-  p_mueve: ['*{KeyA} y {KeyD} para andar, {Space} para saltar, {ShiftLeft} para esquivar.', '*Es la letra de Ruelas: «Y para salir, por la puerta, animales».'],
+  p_mueve: ['*{KeyA} y {KeyD} para andar, {Space} para saltar, {ShiftLeft} para esquivar.', '*Es la letra de Ruelas: «Y para salir, por la puerta, animales».', '*Debajo contesta Grillo: «El que salta en mitad del quiebro sale antes que la puerta».'],
   p_dispara: ['*Un blanco de paja con una cara pintada. Alguien le ha puesto manguitos de escribiente.', '*Apunta con el ratón y dispara con {Mouse0}. {KeyR} abre el tambor, {KeyE} tira los casquillos, {Mouse2} mete una bala cada vez, y {KeyR} lo cierra.', '*Si la bala entra cuando la aguja cruza la franja dorada, entra fina.'],
   p_salta: ['*Un mojón con una flecha hecha a navaja y una huella de coyote. La carreta espera arriba.', '*{KeyF} da un culatazo. Devuelve balas, si se da a tiempo. {KeyH} echa un trago: cura, pero te deja quieto mientras bebes.'],
   s_apeadero: ['*APEADERO DE SERVICIO. Línea sin pasajeros. Los bultos viajan sentados; las personas, facturadas.'],
@@ -148,7 +148,7 @@ Object.assign(NPC, {
     ['!sabe_benita', ['¡Alto! ¿Es usted un bulto o una persona?', '>¿Qué diferencia hay?', 'El bulto lleva etiqueta.', 'Esta vía va a la Dirección. Solo la usan los papeles. Entra uno cada noche y no sale ninguno; no sé dónde los meten.', 'Hay dos agujas mal puestas: una en la Torre de Señales y otra en el Viaducto. Y en las Cuadras hay un chico que no deja pasar a nadie. Le trae agua a los caballos. No beben. Se la trae igual.', { do: 'sabe_benita' }, { shop: 'guardagujas' }]],
     ['', ['Cuatro faroles se me apagaron el día del derrumbe. Túnel, Convoy, Barranco y uno que se llevó un cazador más allá de la Linde. Si los enciende, el 12:06 tendrá vía.', { do: 'q_faroles' }, { shop: 'guardagujas' }]]] },
   tornero: { name: 'Maese Zenón, tornero', look: { coat: 'naranja', apron: 1, hat: 'nada', beard: 1, fat: 1, goggles: 1 }, say: [
-    ['!sabe_tornero', ['¿Sabe lo que me piden? Ruedas. Para un tren que no gasta ruedas. Las hago, las guardan, y me piden más.', '>¿Y las piezas de arma?', 'Eso lo hago para no volverme loco. Mire: con {Mouse2} se pueden hacer cosas que Quiroga no ha soñado. Yo le grabé el tambor a ese revólver suyo para que girara. Si encuentra lo que falta, ya verá.', { do: 'sabe_tornero' }, { shop: 'tornero' }]], ['', ['Cuidado con la prensa. Me cae bien, pero no distingue.', { shop: 'tornero' }]]] },
+    ['!sabe_tornero', ['¿Sabe lo que me piden? Ruedas. Para un tren que no gasta ruedas. Las hago, las guardan, y me piden más.', '>¿Y las piezas de arma?', 'Eso lo hago para no volverme loco. Mire: con {Truco} se pueden hacer cosas que Quiroga no ha soñado. Yo le grabé el tambor a ese revólver suyo para que girara. Si encuentra lo que falta, ya verá.', { do: 'sabe_tornero' }, { shop: 'tornero' }]], ['', ['Cuidado con la prensa. Me cae bien, pero no distingue.', { shop: 'tornero' }]]] },
   perdidos: { name: 'Encargado de Objetos Perdidos', look: { coat: 'gris', hat: 'bombin', thin: 1, glasses: 1 }, say: [
     ['!sabe_perdidos', ['¿Qué ha perdido?', '>Seis años.', 'Color y tamaño.', '*Lo apunta. Busca de verdad en tres estanterías.', 'No ha entrado nada así. Tenemos un paraguas, una pierna de madera y una fe. La fe no la ha reclamado nadie.', { do: 'sabe_perdidos' }]], ['', ['Reviso el correo antes de guardarlo. Había unas cartas a una niña. Las mandaba alguien que no ponía remite. Ponía «ya sabes».']]] },
   maquinas: { name: 'Gaspar, fogonero jubilado', look: { coat: 'mostaza', hat: 'minero', beard: 1, thin: 1 }, say: [

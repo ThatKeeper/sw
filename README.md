@@ -8,7 +8,7 @@ Seis hombres hicieron un pacto: «O salíamos todos, o no salía ninguno». A ci
 
 ## Jugar
 
-Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón o con mando.
+Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón, con mando o en el móvil.
 En la portada: nueva partida o continuar, tres ranuras, capítulos ya alcanzados, el **Modo Oleadas** (la demo original), opciones, créditos y salir.
 
 | Tecla | Acción |
@@ -25,6 +25,28 @@ En la portada: nueva partida o continuar, tres ranuras, capítulos ya alcanzados
 | 1 a 4, rueda | Revólver, escopeta, carabina, fusil |
 | E | Hablar, abrir, leer, descansar |
 | M, J, K, N, I, Esc | Mapa de papel, cuaderno, libreta de encargos, expedientes, bandolera y alforja, pausa |
+
+### En el móvil
+
+Hace falta servir la carpeta por **https** (cualquier alojamiento de archivos estáticos vale) y abrirla en el teléfono, tumbado. Desde ahí se instala: en Android, menú del navegador, «Instalar»; en iPhone, Compartir, «Añadir a pantalla de inicio». Instalado, ocupa toda la pantalla y funciona sin conexión (unos 33 MB).
+
+- El pulgar izquierdo anda: la palanca nace donde lo apoyas.
+- **Disparo** tira al más cercano, a la pared en la que te apoyas o hacia abajo si caes empujando abajo. Si arrastras desde el botón, apuntas tú. También se puede tocar el blanco.
+- De **Salto** a **Dash** y al revés se resbala sin levantar el dedo.
+- **Recarga** hace siempre el paso que toca, con su franja dorada. **Arma**: un toque, la anterior; mantener, la rueda.
+- En Opciones, Táctil: tamaño, opacidad, zurdos y vibración. El modo de pruebas se abre tocando seis veces el título.
+
+## Mañas del cuerpo
+
+El dash y las armas se combinan. No hay que desbloquear nada, salvo tener el arma; la alforja apunta las que ya has hecho.
+
+| Maña | Cómo |
+|---|---|
+| Inercia | Salta antes de que acabe el dash: conservas la carrera, y otro dash la aumenta |
+| Rasante | Dash en diagonal contra el suelo y salto: el *wavedash* |
+| Coz | Dispara a la pared que tienes al lado, en el aire: te lanza al lado contrario |
+| Plomada | Cayendo, escopeta hacia abajo: bajas a plomo y revientas el suelo |
+| Las demás | Derrape, rebote, estampida, pisotón, embestida, pogo, honda, contramarcha, palanca, acopio y barreno: están en la alforja |
 
 Todas las teclas y botones del mando se cambian en Opciones, Controles.
 
@@ -43,7 +65,7 @@ Teclea seis seises (`666666`) en la portada. Desde entonces, **F2** abre el pane
 Las de lógica solo necesitan Node:
 
 ```bash
-for t in revolver globales alcance assets; do node tests/$t.test.js; done
+for t in revolver globales alcance assets offline; do node tests/$t.test.js; done
 ```
 
 Las de navegador necesitan Playwright con Chromium:
@@ -71,6 +93,15 @@ node tests/navegador/jefes.js
 ```
 ```bash
 node tests/navegador/trucos.js
+```
+```bash
+node tests/navegador/movimiento.js
+```
+```bash
+node tests/navegador/movil.js
+```
+```bash
+node tests/navegador/instalado.js
 ```
 ```bash
 node tests/navegador/bot.js boss cuervo

@@ -12,13 +12,30 @@ function thinLeg(g, hx, hy, [fx, fy], l, c, c2, bt, bh, w = 6, spur = false) {
 // Bajo rasgado: devuelve puntos en zigzag de (x0,y0) a (x1,y1)
 const rag = (x0, y0, x1, y1, n, amp, ph = 0) => { const p = []; for (let i = 0; i <= n; i++) { const t = i / n; p.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + (i % 2 ? amp : -amp * 0.4) + Math.sin(ph + i * 1.7) * 1.6); } return p; };
 
+// Poses de las mañas: [pie delantero, pie trasero, inclinación, cuánto baja el hombro, vuelo del faldón] por fotograma.
+// Con sway negativo el cuerpo va hacia atrás: se dibuja la misma pose del revés
+const MANAS = {
+  boost: [[[13, -14], [-17, -3], 8, 1, -8], [[17, -11], [-20, -5], 9, 2, -11], [[12, -8], [-14, -6], 6, 1, -8]],
+  wave:  [[[20, -5], [-22, -3], 13, 8, -8], [[22, -8], [-25, -7], 12, 6, -13], [[15, -9], [-17, -7], 8, 3, -10]],
+  slide: [[[25, -3], [13, 0], -12, 17, 2], [[26, -2], [14, 0], -11, 18, 4]],
+  kick:  [[[21, -13], [16, -5], -10, 3, 2], [[13, -17], [5, -12], -4, -1, 8], [[7, -9], [-9, -4], 3, 0, -4]],
+  dive:  [[[9, -13], [-4, -17], 2, -1, -22], [[8, -12], [-5, -16], 2, -1, -26]],
+  slam:  [[[17, 0], [-16, 0], 5, 16, -16], [[16, 0], [-15, 0], 4, 14, -9], [[13, 0], [-12, 0], 2, 8, -2]],
+  stomp: [[[4, 1], [-3, 1], 1, -2, 6], [[9, -14], [-2, -15], 3, 1, 9]],
+  ram:   [[[15, -3], [-19, 0], 15, 7, -8], [[18, 0], [-22, 0], 16, 8, -11]],
+  back:  [[[17, -9], [9, -3], -11, 2, 4], [[14, -12], [4, -5], -8, 0, 8]],
+};
 const Hero = {
+  // Fotograma que toca de una maña con principio y fin
+  trick(k, sway) { const n = MANAS[k.a].length; return { a: k.a, f: clamp(Math.floor((1 - k.t / k.max) * n), 0, n - 1), sway }; },
   // Elige pose y fotograma a partir del estado del jugador
   pose(p, v) {
     const vx = p.vx * p.face, sway = clamp(Math.round(vx / 85), -2, 3);
     if (p.dead) return { a: 'dead', f: p.ground ? 1 : 0, sway: 0 };
     if (p.hurtT > 0) return { a: 'hurt', f: 0, sway: -2 };
     if (p.drinking) { const u = 1 - p.flaskT / p.flaskMax; return { a: 'heal', f: u < 0.18 ? 0 : u < 0.3 ? 1 : u < 0.8 ? 2 + Math.floor(v.t * 9) % 2 : 1, sway: 0 }; }
+    const go = Math.abs(vx) > 40 && vx < 0 ? -2 : 3; if (p.trick && p.whipDown !== true) return this.trick(p.trick, ['kick', 'slam', 'stomp', 'back'].includes(p.trick.a) ? 0 : go);
+    if (p.dive) return { a: 'dive', f: Math.floor(v.t * 20) % 2, sway: 0 }; if (p.slide > 0) return { a: 'slide', f: Math.floor(v.t * 14) % 2, sway: go };
     if (p.spin > 0) return { a: 'spin', f: Math.floor((1 - p.spin) * 8) % 8, sway: 0 };
     if (p.dashT > 0) return { a: 'dash', f: Math.floor(v.t * 24) % 2, sway: 3 };
     if (!p.ground) return { a: 'air', f: p.vy < -130 ? 0 : p.vy < 90 ? 1 : 2, sway };
@@ -27,18 +44,18 @@ const Hero = {
     return { a: 'idle', f: Math.floor(v.t * 5) % 6, sway: 0 };
   },
   // Altura del hombro respecto a los pies según la pose (el brazo se dibuja aparte)
-  lift({ a, f }) { return a === 'run' ? [0, -2, -3, -2, 0, 0, -2, -3, -2, 0][f] : a === 'land' ? 6 : a === 'idle' ? [0, 0, 1, 1, 1, 0][f] : a === 'dash' ? 5 : a === 'heal' ? [2, 1, 0, 1][f] : 0; },
-  lean({ a, f, sway }) { return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : a === 'heal' ? [1, -1, -4, -4][f] : sway; },
+  lift({ a, f }) { if (MANAS[a]) return MANAS[a][f][3]; return a === 'run' ? [0, -2, -3, -2, 0, 0, -2, -3, -2, 0][f] : a === 'land' ? 6 : a === 'idle' ? [0, 0, 1, 1, 1, 0][f] : a === 'dash' ? 5 : a === 'heal' ? [2, 1, 0, 1][f] : 0; },
+  lean({ a, f, sway }) { if (MANAS[a]) return MANAS[a][f][2] * (sway < 0 ? -0.8 : 1); return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : a === 'heal' ? [1, -1, -4, -4][f] : sway; },
   draw(g, q) {
     const { a, f, sway } = q, C = PAL.crimson, S = PAL.sand, W = PAL.wood, U = PAL.earth, dy = this.lift(q), ln = this.lean(q), hy = -21 + dy * 0.7, t = f * 1.05;
     if (a === 'dead') return this.corpse(g, f);
     if (a === 'spin') return this.ball(g, f);
-    let b, r; // pie trasero y delantero
-    if (a === 'run') { const ph = f / 10 * TAU; r = step(ph, 15, 12); b = step(ph + Math.PI, 15, 12); }
+    let b, r; const M = MANAS[a] && MANAS[a][f]; // pie trasero y delantero
+    if (M) { const s = sway < 0 ? -1 : 1; r = [M[s > 0 ? 0 : 1][0] * s, M[s > 0 ? 0 : 1][1]]; b = [M[s > 0 ? 1 : 0][0] * s, M[s > 0 ? 1 : 0][1]]; } else if (a === 'run') { const ph = f / 10 * TAU; r = step(ph, 15, 12); b = step(ph + Math.PI, 15, 12); }
     else if (a === 'dash') { r = [-14, -6 - f]; b = [-23, -1]; } else if (a === 'hurt') { r = [12, -6]; b = [3, 0]; }
     else if (a === 'air') { r = [[9, -13], [9, -8], [7, -2]][f]; b = [[-9, 1], [-8, -4], [-6, -8]][f]; } else if (a === 'land') { r = [11, 0]; b = [-11, 0]; } else { r = [7, 0]; b = [-7, 0]; }
     // Faldón trasero del abrigo
-    const back = -sway * 5 - (a === 'dash' ? 8 : 0), up = a === 'air' ? [6, -2, -12][f] : a === 'dash' ? -9 : a === 'run' ? Math.sin(t) * 2 - Math.max(0, sway) * 2 : 0;
+    const back = -sway * 5 - (a === 'dash' ? 8 : 0), up = M ? M[4] : a === 'air' ? [6, -2, -12][f] : a === 'dash' ? -9 : a === 'run' ? Math.sin(t) * 2 - Math.max(0, sway) * 2 : 0;
     P(g, U[1], [-6 + ln, -36 + dy, 5, -34 + dy, 6, hy + 4, ...rag(3 + back * 0.4, -7 + up, -15 + back, -9 + up, 5, 3, t), -9 + back * 0.4, hy]);
     thinLeg(g, -2, hy, b, 10, U[1], U[0], W[1], W[2], 7, true); thinLeg(g, 3, hy, r, 10, U[3], U[2], W[3], W[4], 7, true);
     P(g, U[2], [4, hy - 3, 8, hy, 11 + back * 0.3, hy + 9 + up * 0.4, 6 + back * 0.4, hy + 12 + up * 0.5, 2, hy + 2]);
@@ -94,9 +111,9 @@ const Hero = {
   // Brazos y revólver: se dibujan en vivo porque siguen la mira y cada paso de la recarga
   arms(g, p, v, q) {
     if (p.drinking) return this.drink(g, p, v, q);
-    const gun = p.gun, st = gun.state, dy = this.lift(q), ln = this.lean(q), sx = 4 + ln, sy = -35 + dy, C = PAL.crimson, sk = PAL.skin, k = 1 - p.whipT / 0.13, whip = p.whipT > 0;
+    const gun = p.gun, st = gun.state, dy = this.lift(q), ln = this.lean(q), sx = 4 + ln, sy = -35 + dy, C = PAL.crimson, sk = PAL.skin, k = Math.max(0, 1 - p.whipT / 0.13), whip = p.whipT > 0;
     const swing = st === 'opening' ? gun.t / CFG.gun.swing : st === 'open' ? 1 : st === 'closing' ? 1 - gun.t / CFG.gun.swing : st === 'latched' ? 0.12 : 0, open = swing > 0.12;
-    const ang = whip ? -2 + k * 2.7 : p.gunAng - p.kick * (p.fanHold > 0 ? 0.3 : 0.75) + (st === 'closing' ? -0.5 * (1 - Math.abs(swing * 2 - 1)) : 0), dist = (whip ? 26 : p.gunDist * 2) - p.kick * 7;
+    const ang = whip ? (p.whipDown ? 0.4 + k * 1.9 : -2 + k * 2.7) : p.gunAng - p.kick * (p.fanHold > 0 ? 0.3 : 0.75) + (st === 'closing' ? -0.5 * (1 - Math.abs(swing * 2 - 1)) : 0), dist = (whip ? 26 : p.gunDist * 2) - p.kick * 7;
     const low = whip ? 0 : Math.min(1, (p.fanHold || 0) * 8); // al abanicar baja el arma a la cintura
     let gx = sx + Math.cos(ang) * dist, gy = sy + Math.sin(ang) * dist + low * 13, turn = ang;
     const hip = [ln * 0.5 + 5, -21 + dy * 0.7], twirl = !whip && st === 'closed' && p.drawT > 0; // desenfundar: sale de la cadera girando sobre el índice

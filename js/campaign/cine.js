@@ -98,7 +98,7 @@ const Cine = {
   on: null,
   play(id, then) {
     const c = CINES[id]; if (!c || Cine.off) { if (then) then(); return; } this.on = { id, shots: c.shots, then }; this.i = -1; this.back = Game.mode; Input.clear(); Game.setMode('cine');
-    if (c.theme && Sfx.scene) Sfx.scene({ theme: c.theme, amb: '', raw: true }); const k = $('cineArt'); k.width = CW2; k.height = CH2; this.g = k.getContext('2d'); this.g.imageSmoothingEnabled = false; $('cineKeys').textContent = Keys.text('{KeyE} seguir. Escape, saltar'); this.next();
+    if (c.theme && Sfx.scene) Sfx.scene({ theme: c.theme, amb: '', raw: true }); const k = $('cineArt'); k.width = CW2; k.height = CH2; this.g = k.getContext('2d'); this.g.imageSmoothingEnabled = false; $('cineKeys').replaceChildren(...(Touch.on ? [el('span', '', 'Toca para seguir'), Kit.btn('side', 'Saltar', () => this.skip(), { snd: 'uiAtras' })] : [Keys.text('{KeyE} seguir. Escape, saltar')])); this.next();
   },
   next() { if (!this.on) return; if (this.i >= 0 && this.shown < this.on.shots[this.i].txt.length && this.t > 0.15) { this.shown = 1e4; this.paint(); return; } if (++this.i >= this.on.shots.length) return this.end(); this.t = 0; this.shown = 0; this.last = null; $('cineText').textContent = ''; $('cineText').setAttribute('aria-label', this.on.shots[this.i].txt); },
   end() { const o = this.on; if (!o) return; this.on = null; if (Game.camp && Camp.room) Sfx.scene(Camp.room); if (Game.mode === 'cine') Game.setMode('play'); if (o.then) o.then(); },

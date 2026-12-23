@@ -9,7 +9,8 @@ const Render = {
     const w = artC.width = View.w * A, h = artC.height = View.h * A; G.imageSmoothingEnabled = false;
     // Escala entera cuando se puede. Si toca media escala (por ejemplo x1,5) se amplía al entero siguiente
     // sin suavizar y el navegador reduce el resultado: bordes limpios en vez de píxeles desiguales.
-    const k = Math.ceil(View.s / A); View.cv.width = w * k; View.cv.height = h * k; screenG.imageSmoothingEnabled = false;
+    // En el móvil amplía la propia pantalla, que no cuesta nada
+    const k = Touch.on ? 1 : Math.ceil(View.s / A); View.cv.width = w * k; View.cv.height = h * k; screenG.imageSmoothingEnabled = false;
     css.width = View.w * View.s / dpr + 'px'; css.height = View.h * View.s / dpr + 'px'; css.imageRendering = View.s % A || View.res < 1 ? 'auto' : 'pixelated';
     document.documentElement.style.setProperty('--px', View.s / dpr + 'px'); document.documentElement.style.setProperty('--hp', View.s / dpr / A * View.hud + 'px'); Fogata.resize();
     this.skies = {}; this.skyFor(this.skyKey || null);
@@ -37,7 +38,7 @@ const Render = {
     if (!this.todo) {
       const q = this.todo = [], foe = (kind, o, line) => { for (const dir of [1, -1]) q.push(() => { const [k, fn] = Foes.frame({ kind, x: 0, vx: 0, ground: true, st: 'move', stun: 0, anim: 0, t: 0, dir, ...o }, o.time || 0); Sprites.get(k, dir, fn, line ? { line: PAL.crimson[4] } : {}); }); };
       const hero = (a, f, sway) => { for (const d of [1, -1]) q.push(() => Sprites.get('h' + a + f + ',' + sway, d, g => Hero.draw(g, { a, f, sway }))); };
-      for (let f = 0; f < 10; f++) for (const s of [2, 1, 3, -2]) hero('run', f, s); for (let f = 0; f < 6; f++) hero('idle', f, 0); for (let f = 0; f < 3; f++) for (const s of [0, 1, 2]) hero('air', f, s); hero('dash', 0, 3); hero('dash', 1, 3); hero('hurt', 0, -2); for (const s of [0, 1, 2]) hero('land', 0, s); for (let f = 0; f < 8; f++) hero('spin', f, 0);
+      for (let f = 0; f < 10; f++) for (const s of [2, 1, 3, -2]) hero('run', f, s); for (let f = 0; f < 6; f++) hero('idle', f, 0); for (let f = 0; f < 3; f++) for (const s of [0, 1, 2]) hero('air', f, s); hero('dash', 0, 3); hero('dash', 1, 3); hero('hurt', 0, -2); for (const a in MANAS) for (let f = 0; f < MANAS[a].length; f++) hero(a, f, ['kick', 'slam', 'stomp', 'back', 'dive'].includes(a) ? 0 : 3); for (const s of [0, 1, 2]) hero('land', 0, s); for (let f = 0; f < 8; f++) hero('spin', f, 0);
       for (const k of ['raider', 'gunner', 'brute']) { for (let i = 0; i < 8; i++) foe(k, { vx: 50, anim: (i + 0.5) * TAU / 8 }); for (let i = 0; i < 4; i++) foe(k, { time: i / 4 + 0.01 }); foe(k, { ground: false }); foe(k, { stun: 1 }); }
       foe('raider', { st: 'windup' }, true); foe('raider', { st: 'lunge' }); foe('brute', { st: 'slamUp' }, true); foe('brute', { st: 'chargeUp' }, true); for (let i = 0; i < 4; i++) { foe('raider', { st: 'rest', time: i / 4 + 0.01 }); foe('brute', { st: 'charge', time: (i + 0.5) / 14 }); } for (let n = -5; n < 6; n++) for (const dir of [1, -1]) q.push(() => { const f = Foes.gunner; Sprites.get('gaim0,' + n, dir, g => f.call(Foes, g, 'aim', 0, n * 0.12)); });
       for (const [w, big] of VFX.vocabulary) for (const t of VFX.tilts) q.push(() => VFX.lettering(w, big, t));

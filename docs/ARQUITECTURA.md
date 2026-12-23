@@ -5,7 +5,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Capa | Archivos | Qué hace |
 |---|---|---|
 | Datos | `js/data/*`, `js/config.js` | Salas, biomas, textos, gente, misiones, mejoras, ajustes |
-| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
+| Reglas | `world`, `rooms`, `revolver`, `weapons`, `manas`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
 | Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados: el taller del que salen los archivos de `assets/`. Los arreglos por lugar están en `ARREGLOS` y `ROOM_THEME` |
@@ -50,6 +50,11 @@ Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se al
 
 ## Rendimiento
 Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.
+
+## Movimiento y móvil
+`js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola.
+
+El móvil es el mismo juego con `js/ui/tactil.js` delante. `manifest.webmanifest` y `sw.js` lo hacen instalable: `sw.js` lleva la lista de archivos y su huella, así que **tras tocar `index.html`, `css`, `js` o `assets` hay que pasar `node herramientas/generar-offline.js`**; si no, los teléfonos seguirían con la versión anterior y `tests/offline.test.js` falla. Solo se registra en https (o con `?sw` en local).
 
 ## Assets grabados
 `herramientas/exportar-assets.js` abre el juego con los assets apagados, recorre poses, objetos y sonidos y los graba. `Sprites.get`, `Scenery.item`, `Things.put2`, `Decor.back`, `Sfx.play`, `Sfx.foe` y `Sfx.talk` piden primero el archivo y solo si no está lo generan.

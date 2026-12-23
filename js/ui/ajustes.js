@@ -2,7 +2,7 @@
 // Las claves v, z, m, s, t y p vienen de versiones anteriores y conservan su significado.
 const Opts = {
   KEY: 'seis-tumbas-opciones', tab: 'video', now: {}, wait: null,
-  TABS: { video: ['Vídeo', 'pantalla'], audio: ['Sonido', 'sonido'], controles: ['Controles', 'tecla'], juego: ['Juego', 'tambor'], acceso: ['Accesibilidad', 'ojo'] },
+  TABS: { video: ['Vídeo', 'pantalla'], audio: ['Sonido', 'sonido'], tactil: ['Táctil', 'mano'], controles: ['Controles', 'tecla'], juego: ['Juego', 'tambor'], acceso: ['Accesibilidad', 'ojo'] },
   LIST: [ // [clave, pestaña, nombre, tipo, valor inicial, opciones o id, explicación]
     ['fs', 'video', 'Pantalla completa', 'on', false, 'full', 'El navegador la activa con la primera tecla o clic de cada visita.'],
     ['rs', 'video', 'Resolución', 'sel', 1, [[1, 'La de la pantalla'], [0.75, 'Tres cuartos'], [0.5, 'La mitad']], 'Bajarla alivia al equipo. El dibujo se ve menos nítido.'],
@@ -11,6 +11,8 @@ const Opts = {
     ['fx', 'video', 'Partículas y efectos', 'sel', 1, [[1, 'Todos'], [0.5, 'La mitad'], [0.15, 'Los justos']], 'Polvo, chispas, casquillos y salpicaduras.'],
     ['hs', 'video', 'Tamaño del indicador', 'sel', 1, [[0.85, 'Pequeño'], [1, 'Normal'], [1.25, 'Grande'], [1.5, 'Muy grande']], 'Arma, salud y Ojo Muerto durante la partida.'],
     ['g', 'audio', 'General', 'vol', 100, 'gen'], ['v', 'audio', 'Efectos', 'vol', 70, 'vol'], ['m', 'audio', 'Música', 'vol', 50, 'mus'], ['z', 'audio', 'Voces', 'vol', 80, 'voz'], ['a', 'audio', 'Ambiente', 'vol', 80, 'amb'], ['u', 'audio', 'Interfaz', 'vol', 80, 'uiv'],
+    ['tz', 'tactil', 'Tamaño de los botones', 'sel', 1, [[0.85, 'Pequeños'], [1, 'Normales'], [1.12, 'Grandes'], [1.25, 'Muy grandes']], 'Crecen desde la esquina.'], ['to', 'tactil', 'Opacidad de los botones', 'vol', 78, 'topac'],
+    ['tl', 'tactil', 'Cambiar de manos', 'on', false, 'tleft', 'La palanca a la derecha y los botones a la izquierda.'], ['tb', 'tactil', 'Vibración', 'on', true, 'tbuzz', 'Un toque corto en cada botón. El iPhone no deja que una página vibre.'], ['tf', 'tactil', 'Pantalla completa al jugar', 'on', true, 'tfull', 'En iPhone hay que añadir el juego a la pantalla de inicio desde el menú de compartir.'],
     ['ps', 'controles', 'Velocidad de la mira con mando', 'vol', 50, 'psens', 'El ratón apunta donde está el cursor y no necesita ajuste.'], ['rb', 'controles', 'Vibración del mando', 'on', true, 'rumble'],
     ['ai', 'juego', 'Ayuda al apuntar', 'sel', 0, [[0, 'Ninguna'], [1, 'Suave'], [2, 'Fuerte']], 'Corrige el tiro hacia el enemigo más centrado. Con mando siempre hay algo de ayuda.'],
     ['gu', 'juego', 'Guía de recarga', 'sel', 2, [[2, 'Dibujos y texto'], [1, 'Solo dibujos'], [0, 'Oculta']]], ['ob', 'juego', 'Encargo en pantalla', 'sel', 1, [[2, 'Siempre'], [1, 'Al cambiar y al llegar'], [0, 'Nunca']]],
@@ -25,7 +27,7 @@ const Opts = {
   read() { for (const r of this.LIST) { const q = $(this.id(r)); this.now[r[0]] = r[3] === 'on' ? q.checked : +q.value; } },
   apply() {
     this.read(); const o = this.now, g = o.g / 100, b = document.body, S = document.documentElement.style; Sfx.setVol(o.v / 100 * g, o.m / 100 * g); Sfx.buses(o.u / 100 * g, o.a / 100 * g, o.z / 114 * g);
-    Talk.speed = o.t; Talk.plain = o.p; Game.shakeOn = o.s; VFX.calm = !o.s || o.rm; b.classList.toggle('calm', o.rm); b.classList.toggle('contrast', o.co); b.classList.toggle('plainfont', o.p); S.setProperty('--ui', o.us); b.dataset.guide = o.gu; Hud.guide = o.gu; UI.goalMode = o.ob; Hud.marks = o.wm; Hud.numbers = o.hn; Aid.level = o.ai; Cues.captions = o.cc; Cues.arrows = o.ar; Pad.sens = 0.4 + o.ps / 50; Pad.rumble = o.rb;
+    Talk.speed = o.t; Talk.plain = o.p; Game.shakeOn = o.s; VFX.calm = !o.s || o.rm; b.classList.toggle('calm', o.rm); b.classList.toggle('contrast', o.co); b.classList.toggle('plainfont', o.p); S.setProperty('--ui', o.us); b.dataset.guide = o.gu; Hud.guide = o.gu; UI.goalMode = o.ob; Hud.marks = o.wm; Hud.numbers = o.hn; Aid.level = o.ai; Cues.captions = o.cc; Cues.arrows = o.ar; Pad.sens = 0.4 + o.ps / 50; Touch.buzz = o.tb; Touch.full = o.tf; S.setProperty('--to', 0.25 + o.to / 133); if (Touch.size !== o.tz || Touch.flip !== o.tl) { Touch.size = o.tz; Touch.flip = o.tl; b.classList.toggle('zurdo', o.tl); if (Touch.on) Touch.measure(); } Pad.rumble = o.rb;
     ART.halos = o.q > 0; ART.fog = [0, 0.3, 0.5][o.q]; ART.stains = o.q > 1; FX.keep = o.fx; Game.fpsMax = o.fp; const dust = Math.round(46 * o.fx); if (View.res !== o.rs || View.hud !== o.hs || ART.dust !== dust) { View.res = o.rs; View.hud = o.hs; ART.dust = dust; if (document.body.classList.contains('ready')) { Render.resize(); if (Game.mode !== 'title') Game.snapCam(); } }
   },
   load() {

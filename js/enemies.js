@@ -43,7 +43,7 @@ class Enemy {
     else if (!K.heavy) {
       this.stun = Math.max(this.stun, o.melee ? 0.45 : o.blast ? 0.7 : 0.13);
       if (o.melee || o.blast || head) this.go('move');
-      this.vx = o.dir * (o.melee ? 230 : 95); if (o.melee || o.blast) { this.vy = -130; this.ground = false; }
+      this.vx = o.dir * (o.melee ? 230 : 95 * (o.a === undefined ? 1 : Math.max(0.15, Math.abs(Math.cos(o.a))))); if (o.melee || o.blast) { this.vy = -130; this.ground = false; }
     } else if (o.blast) { this.stun = Math.max(this.stun, 1.3); this.go('move'); }
     // Interrupción: la recortada a quemarropa y el fusil a la cabeza cortan cualquier ataque anunciado
     if (o.stop && TELLS.has(this.st) && !K.boss) { this.go('move'); this.stun = Math.max(this.stun, 1); this.cd = 1; VFX.word('¡CRAC!', this.x, this.y - this.h); Game.style('stop', 20); }

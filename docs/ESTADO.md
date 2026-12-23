@@ -12,6 +12,8 @@
 | Clic derecho propio para cada arma y una moneda secreta | Firefox y Safari |
 | Misión principal, prólogo y 27 encargos; ocho expedientes, 40 papeles y 41 relicarios | |
 | Mapa de papel, bandolera de armas y libreta de encargos | |
+| Quince mañas de movimiento y armas, con sus poses, y sin que ninguna deje a nadie encerrado: la pausa devuelve a la última vela | Si se sienten bien en las manos |
+| Versión para móvil: controles táctiles, menús, instalación y juego sin conexión, en cinco teléfonos y tabletas emulados | Teléfonos de verdad: tacto, fluidez, sonido en iPhone |
 | Guardado, tres ranuras, partidas de versiones anteriores, capítulos, Modo Oleadas | |
 
 ## Qué comprueba cada prueba
@@ -23,6 +25,9 @@
 | `navegador/prologo` | Cinemática inicial, los cinco, la carreta, la captura, el despertar, la vuelta al escondite, todas las cinemáticas, los dos finales y las portadas |
 | `navegador/jefes` | Cada jefe durante un minuto simulado: arranca, cambia de fase, hace daño, no se sale y cae |
 | `navegador/trucos` | Petaca, los cuatro clics derechos, la moneda y la tienda |
+| `navegador/movimiento` | Las quince mañas: velocidades, distancias, daño y que el salto normal no ha cambiado |
+| `navegador/movil` | Cada control con toques reales de varios dedos, las cuatro recargas y que todo cabe en cinco pantallas |
+| `navegador/instalado`, `offline` | Se instala, abre sin red ni servidor, y la lista de archivos guardados está al día |
 | `navegador/bot` | Entradas al azar en las 163 salas; combate con los controles reales contra cada jefe |
 | `navegador/confines` | Partidas anteriores, compuertas de tres palancas, cerraduras, embargo de armas, Temple |
 | `navegador/interfaz` | Portada, capítulos, opciones, teclas, mando simulado, expedientes, todos los botones de los cuadernos y seis tamaños de ventana |
@@ -50,4 +55,5 @@ Un bot con puntería casi perfecta, solo el revólver y tres mejoras de vida gan
 ## Problemas conocidos
 1. Al entrar en una sala nueva puede notarse un tirón, disimulado por el fundido.
 2. El guardado vive en el navegador: borrar sus datos borra las partidas. No hay exportación.
-3. Un lector de pantalla lee los menús, no la partida, que es un lienzo. No hay control táctil.
+3. Un lector de pantalla lee los menús, no la partida, que es un lienzo. En el móvil, los botones tapan parte del lado derecho; se pueden encoger y aclarar en Opciones.
+4. La fluidez en teléfonos no está medida en uno real. En la máquina de pruebas, sin tarjeta gráfica, el código propio gasta unos 2 ms por fotograma; lo demás es copiar imágenes, que en un teléfono hace la gráfica.

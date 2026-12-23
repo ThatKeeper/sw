@@ -52,7 +52,7 @@ const Special = {
   tick(b, dt) { if (b.on && !b.on.dead) { b.x = b.on.x + b.ox; b.y = b.on.y + b.oy; } b.fuse -= dt; if (Math.random() < dt * 40) FX.add(b.x, b.y, rnd(-20, 20), -50, 0.3, PAL.ember[3], 2, 0); if (b.fuse <= 0) { b.life = 0; const big = b.shot; Game.blast(b.x, b.y, big ? 96 : 66, big ? 165 : 95, true); if (big) VFX.word('¡BARRENO!', b.x, b.y - 24, true); } },
 };
 const Coin = {
-  start() { const p = Game.player; p.coins = 4; Sfx.play('moneda'); Game.toast('Cuatro monedas prestadas', Keys.text('{Mouse2} lanza una. Dispárale en el aire')); this.bait(); },
+  start() { const p = Game.player; p.coins = 4; Sfx.play('moneda'); Game.toast('Cuatro monedas prestadas', Keys.text('{Truco} lanza una. Dispárale en el aire')); this.bait(); },
   bait() { for (const [c, d] of [[33, 0], [41, 0.4], [28, 0.9]]) Game.later(1.2 + d, () => { if (Camp.room && Camp.room.id === 'tunelesc') Game.enemies.push(new Enemy('damned', c * T + 8, (c > 35 ? 13 : 15) * T, { alert: true, minion: true })); }); },
   toss(p) { p.coins--; const up = p.aim; Sfx.play('moneda'); p.handT = 0.16; Game.shots.push({ kind: 'thrown', mine: true, x: p.x + p.face * 8, y: p.y - 24, vx: Math.cos(up) * 120 + p.vx * 0.6, vy: Math.min(-190, Math.sin(up) * 150 - 190), grav: 0.55, life: 2.6 }); if (p.coins === 0) this.last = true; },
   // La bala que da en una moneda va donde quiere: a otra moneda si la hay; si no, al enemigo que más lo merece

@@ -22,11 +22,11 @@ function onKey(e) {
   if (Game.mode !== 'play' || !GAME_KEYS.has(q.code)) return false;
   if (!e.repeat) Input.press(q.code); return true;
 }
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; Pad.use(false); if (onKey(e)) e.preventDefault(); });
+addEventListener('keydown', e => { if (!document.body.classList.contains('ready') || e.ctrlKey || e.metaKey || e.altKey) return; Pad.use(false); Touch.use(false); if (onKey(e)) e.preventDefault(); });
 addEventListener('keyup', e => Input.release(Keys.of(e.code)));
-addEventListener('mousemove', e => { if (Pad.on && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; Pad.use(false); Input.mx = e.clientX; Input.my = e.clientY; });
+addEventListener('mousemove', e => { if (!document.body.classList.contains('ready') || Touch.on) return; if (Pad.on && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; Pad.use(false); Input.mx = e.clientX; Input.my = e.clientY; });
 addEventListener('mousedown', e => {
-  if (Game.mode === 'cine') { e.preventDefault(); return Cine.next(); }
+  if (!document.body.classList.contains('ready')) return; if (Touch.on && Game.mode === 'play') return; if (Game.mode === 'cine') { if (e.target.closest('button')) return; e.preventDefault(); return Cine.next(); }
   if (Game.mode !== 'play') return;
   e.preventDefault(); window.focus();
   Input.mx = e.clientX; Input.my = e.clientY;
@@ -35,4 +35,5 @@ addEventListener('mousedown', e => {
 addEventListener('wheel', e => { if (Game.mode === 'play' && Game.camp) Input.wheel = e.deltaY; }, { passive: true });
 addEventListener('mouseup', e => Input.release(Keys.of('Mouse' + e.button)));
 addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; Camp.save(); Input.clear(); if (Game.mode === 'play') Game.togglePause(); });
 addEventListener('blur', () => { Input.clear(); if (Game.mode === 'play') Game.togglePause(); });

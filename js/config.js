@@ -8,7 +8,16 @@ const CFG = {
     run: 168, accel: 1700, airAccel: 1150, friction: 1500, overspeedDecay: 330,
     jump: 372, jumpCut: 0.45, coyote: 0.1, jumpBuffer: 0.13,
     dashSpeed: 440, dashTime: 0.15, dashKeep: 0.62, dashInv: 0.2, dashCharges: 2, dashRegen: 0.85,
-    hurtInv: 0.75, airRecoil: 78,
+    hurtInv: 0.75, airRecoil: 78, dashBuffer: 0.12,
+  },
+  // MAÑAS (js/manas.js). flow y wave: lo que suma cada salto de dash y cada rasante; cap: tope de velocidad; grace: margen en el suelo sin perderla
+  moves: {
+    flow: 82, wave: 105, waveJump: 0.68, refund: 0.6, cap: 780, show: 300, grace: 0.12, late: 0.07, window: 0.13,
+    airDrag: 48, landDrag: 460,                  // cuánto se gasta la inercia empujando en su dirección
+    slide: 235, slideDrag: 230,
+    wall: 13, kick: 235, kickUp: 312, fade: [1, 0.7, 0.4, 0], // la misma pared, sin tocar suelo ni otra pared, cede cada vez menos
+    diveAt: 45, diveV: 660, diveMax: 900,
+    nudge: 5, step: 7,                           // píxeles que se perdonan al rozar una esquina por debajo o por el lado
   },
   gun: {
     latchMin: 0.04,    // tiempo mínimo entre liberar el seguro y que el tambor salga

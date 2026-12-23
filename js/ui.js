@@ -6,7 +6,7 @@ const UI = {
   cls(id, c, on) { const k = id + '.' + c; if (this.cache[k] !== on) { this.cache[k] = on; $(id).classList.toggle(c, on); } },
   mode(m) {
     document.body.dataset.mode = m; if (Game.camp && m !== 'title') document.body.dataset.camp = 1; else delete document.body.dataset.camp; if (m === 'title') { Title.show(); } delete document.body.dataset.opts;
-    if (m !== 'menu') Fogata.on = false; $('caption').classList.remove('on'); if (m === 'pause') { $('restart').hidden = !!Game.camp; $('pauseWhere').textContent = Game.camp ? `${Camp.room.name}, ${ZONES[Camp.room.zone]}` : 'Modo Oleadas'; $('pauseHelp').replaceChildren(...Keys.help()); }
+    if (m !== 'menu') Fogata.on = false; $('caption').classList.remove('on'); if (m === 'pause') { $('restart').hidden = !!Game.camp; $('retreat').hidden = !Game.camp || Camp.one('prologo'); if (Game.camp) $('retreat').querySelector('.lbl').textContent = Camp.exitTo.room === 'seis' ? 'Volver a Seis Tumbas' : 'Volver a la última vela'; $('pauseWhere').textContent = Game.camp ? `${Camp.room.name}, ${ZONES[Camp.room.zone]}` : 'Modo Oleadas'; $('pauseHelp').replaceChildren(...Keys.help()); }
     if (m === 'dead' && Game.camp) { $('deadInfo').textContent = pick(['La tierra ya te conoce. Te devuelve.', 'Seis años de práctica y todavía duele.', 'Vuelves a la última vela. Lo que llevabas, lo llevas.', 'Nadie muere del todo. Es el problema, de hecho.']); $('retry').querySelector('.lbl').textContent = 'Levantarse'; $('retry').hidden = false; $('again').hidden = true; $('retry').focus({ preventScroll: true }); return; } $('again').hidden = false;
     if (m === 'dead') {
       $('deadInfo').textContent = Game.wave ? `Caíste en la oleada ${Game.wave}. Enemigos abatidos: ${Game.kills}.` : 'La práctica también muerde: cuidado con los barriles.';
@@ -41,8 +41,8 @@ const UI = {
   // Con quién, con qué o adónde: la frase cambia con el objeto, igual que el dibujo
   verb(o) { const t = Camp.label(o); if (o.k === 'npc') return [NPC[o.id].look.dog ? 'Saludar' : t, NPC[o.id].name.split(',')[0]]; if (o.k === 'door') return [t, ROOMS[o.id].name]; if (o.k === 'lock') return Camp.has(o.arg[0]) ? ['Abrir', ''] : ['Mirar', 'Cerrado']; if (o.k === 'doc') return Camp.S.docs.includes(o.id) ? ['Releer', DOCS[o.id][0]] : [t, '']; return [t, '']; },
   camp() {
-    const S = Camp.S, near = Eye.on ? null : Camp.near, o = near ? near.id + near.k + Pad.on + this.verb(near) : '', b = $('prompt'); if (this.cache.prompt !== o) { this.cache.prompt = o; b.className = 'play-only'; if (near) { const [ic, tone] = Hud.sign(near), [v, what] = this.verb(near); b.replaceChildren(Icons.el(ic, tone), Kit.kbd('KeyE'), el('span', '', el('b', '', v), what && el('small', '', what))); b.dataset.kind = tone; void b.offsetWidth; b.className = 'play-only on'; } }
-    if (near) { const k = View.s / View.dpr, up = Hud.sign(near)[2] / A, w = b.offsetWidth / 2, x = clamp((near.x - Game.cam.x) * k, w + 12, innerWidth - w - 12), y = clamp((near.y - Game.cam.y - up) * k, 90, innerHeight - 40); b.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; }
+    const S = Camp.S, near = Eye.on ? null : Camp.near, o = near ? near.id + near.k + Pad.on + Touch.on + this.verb(near) : '', b = $('prompt'); if (this.cache.prompt !== o) { this.cache.prompt = o; b.className = 'play-only'; if (near) { const [ic, tone] = Hud.sign(near), [v, what] = this.verb(near); b.replaceChildren(Icons.el(ic, tone), Kit.kbd('KeyE'), el('span', '', el('b', '', v), what && el('small', '', what))); b.dataset.kind = tone; void b.offsetWidth; b.className = 'play-only on'; } }
+    if (near && Touch.on) b.style.transform = ''; else if (near) { const k = View.s / View.dpr, up = Hud.sign(near)[2] / A, w = b.offsetWidth / 2, x = clamp((near.x - Game.cam.x) * k, w + 12, innerWidth - w - 12), y = clamp((near.y - Game.cam.y - up) * k, 90, innerHeight - 40); b.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; }
     // Bolsa: sale al cobrar, al pagar y en los sitios donde se gasta
     const key = S.silver + '|' + S.souls; if (this.cache.money !== key) { if (this.cache.money !== undefined) this.moneyAt = Game.time; this.cache.money = key; $('silver').textContent = S.silver; $('souls').textContent = S.souls; } const c = this.coins && Game.time - this.coins.t < 2.5 ? `+${this.coins.n}` : ''; this.set('gain', c); this.cls('purse', 'on', Game.time - (this.moneyAt ?? -99) < 5 || !!Camp.room.town || !!Camp.room.inside);
     this.set('timer', Camp.timer ? Camp.timer.label + ': ' + Math.ceil(Camp.timer.t) : ''); this.cls('timer', 'late', !!Camp.timer && Camp.timer.t < 10);
@@ -85,16 +85,16 @@ $('menuBack').onclick = () => Menus.close(); $('talk').onclick = e => { if (!e.t
 $('quit').onclick = () => { if (Game.camp) { Camp.save(); } Game.toTitle(); };
 $('play').onclick = $('again').onclick = $('restart').onclick = () => { Sfx.init(); Game.start(0); };
 $('retry').onclick = () => { Sfx.init(); Game.camp ? Camp.respawn() : Game.start(Game.wave); };
-$('resume').onclick = () => Game.togglePause();
+$('retreat').onclick = () => Camp.retreat(); $('resume').onclick = () => Game.togglePause();
 try { Game.best = +localStorage.getItem('seis-tumbas-mejor') || 0; } catch {}
-addEventListener('beforeunload', () => Camp.save());
+addEventListener('beforeunload', () => Camp.save()); addEventListener('pagehide', () => Camp.save());
 if (Game.best) $('best').textContent = `Tu mejor marca: oleada ${Game.best}`;
 
 // Arranque: espera a las tipografías (máximo 2 s) porque los rótulos del decorado se hornean con ellas
 async function boot() {
   await Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f => document.fonts.load(f, 'Áñ¡A'))).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
   await Promise.race([Assets.load(), new Promise(r => setTimeout(r, 6000))]);
-  Materials.boot(); World.build(); Game.player = new Player(33 * T - 24, 22 * T); Opts.load(); Render.boot(); Covers.set(); Sfx.theme = Sfx.menu;
+  Materials.boot(); World.build(); Game.player = new Player(33 * T - 24, 22 * T); Touch.boot(); Opts.load(); Render.boot(); Covers.set(); Sfx.theme = Sfx.menu;
   UI.paint('logo1', 'DEADWOOD', 74, PAL.bone[4], PAL.sand[3], 4); UI.paint('logo2', 'GOSPEL', 74, PAL.bone[4], PAL.crimson[3], 4); UI.paint('pauseT', 'Pausa', 40, PAL.bone[4], PAL.sand[3]); UI.paint('deadT', 'Has caído', 48, PAL.crimson[4], PAL.crimson[2]);
   document.querySelectorAll('canvas[data-word]').forEach(c => { const w = Words.get(c.dataset.word, 40, PAL.bone[4], { low: PAL.sand[3], th: 3 }); c.width = w.width; c.height = w.height; c.style.setProperty('--w', w.width); c.setAttribute('role', 'img'); c.setAttribute('aria-label', c.dataset.word); c.getContext('2d').drawImage(w, 0, 0); }); document.querySelectorAll('[data-icon]').forEach(b => b.prepend(Icons.el(b.dataset.icon, b.dataset.tone || 'bronce')));
   addEventListener('resize', () => { if (!innerWidth || !innerHeight) return; Render.resize(); if (Game.mode !== 'title') Game.snapCam(); else Covers.resize(); });
