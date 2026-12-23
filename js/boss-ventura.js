@@ -4,7 +4,7 @@ Object.assign(KINDS, {
   ventura: { w: 44, h: 62, hp: 2100, speed: 66, souls: 24, silver: 400, heavy: 1, boss: 1, big: 1, name: 'Evaristo Ventura',
     guard(e, n, o) { const open = e.st === 'open' || e.stun > 0; return { n: n * (open ? 1.7 : 0.5), clean: open || !!o.fine || !!o.pierce, head: false }; } },
 });
-BOSSES.ventura = { sub: 'Propietario del mediodía', theme: 'jefe4', flag: 'jefe_ventura', intro: 'ventura_intro', out: 'ventura_fin' };
+BOSSES.ventura = { sub: 'Propietario de las doce en punto', theme: 'jefe4', flag: 'jefe_ventura', intro: 'ventura_intro', out: 'ventura_fin' };
 Object.assign(Enemy.prototype, {
   ventura(dt, p, dx, dy, ad) {
     const ph = this.phase ?? 1, end = (cd = 0.4) => { this.go('move'); this.cd = cd; this.n = 0; };

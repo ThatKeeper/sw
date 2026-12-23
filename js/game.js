@@ -34,7 +34,7 @@ const Game = {
     this.toast('Practica con los muñecos', 'Dispara a la campana cuando estés listo');
   },
   toTitle() { // vuelve a la portada con la arena de fondo
-    this.camp = false; this.fighting = false; Eye.reset(); Hud.boss = null; this.enemies = []; this.shots = []; this.souls = []; this.delayed = []; Decor.arena(); World.build(); FX.clear(); VFX.clear(); this.player = new Player(33 * T - 24, 22 * T); this.shakeV = 0; Render.skyFor(null); Sfx.scene(null); this.setMode('title');
+    this.camp = false; this.fighting = false; Eye.reset(); Hud.boss = null; this.enemies = []; this.shots = []; this.souls = []; this.delayed = []; FX.clear(); VFX.clear(); this.shakeV = 0; Covers.set(); Sfx.scene(null); this.setMode('title');
   },
   setMode(m) { this.mode = m; Wheel.on = false; delete document.body.dataset.wheel; Input.clear(); UI.mode(m); },
   togglePause() {
@@ -269,7 +269,7 @@ const Game = {
       while (this.acc >= STEP && this.mode === 'play') { Secret.step(STEP); this.step(STEP); Secret.after(); this.acc -= STEP; }
     } else if (this.mode === 'title') {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
-      this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;
+      this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = World.arena ? WORLD_H - View.h - 8 : clamp(this.player.y - View.h * 0.72, 0, Math.max(0, WORLD_H - View.h)); if (!World.arena) this.cam.x = clamp(this.cam.x, 0, Math.max(0, WORLD_W - View.w));
     }
     if (this.mode === 'talk') { this.time += dt; Talk.update(dt); } if (this.mode === 'cine') { this.time += dt; Cine.update(dt); }
     Pad.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt);

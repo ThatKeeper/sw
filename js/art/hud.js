@@ -108,7 +108,7 @@ const Hud = {
   },
   foe(g, t, AH, AW) { // el jefe
     const B = this.boss; if (!B || B.e.dead) return; const W = Math.min(560, AW - 220), X = Math.round((AW - W) / 2), Y = AH - 116 > 200 ? 66 : 40, k = clamp(B.e.hp / B.e.maxHp, 0, 1); B.v = Math.min(1, B.v + 0.02); B.s = Math.max(k, (B.s ?? 1) - 0.004); const q = Math.min(B.v, k);
-    P(g, PAL.ink, [X - 12, Y + 6, X - 2, Y - 5, X + W + 2, Y - 5, X + W + 12, Y + 6, X + W + 2, Y + 17, X - 2, Y + 17]); R(g, X, Y, W, 12, PAL.crimson[0]); R(g, X, Y, W * Math.min(B.v, B.s), 12, PAL.bone[3]); R(g, X, Y, W * q, 12, PAL.crimson[3]); R(g, X, Y + 1, W * q, 2, PAL.crimson[4]); R(g, X, Y + 8, W * q, 4, PAL.crimson[2]); for (const m of { cuervo: [0.55], horror: [0.66, 0.33], custodio: [0.7, 0.35], ventura: [0.65, 0.3] }[B.e.kind]) { R(g, X + W * m - 1, Y - 3, 3, 18, PAL.ink); star(g, PAL.ember[3], X + W * m, Y + 6, 2, 6, 4, 1); }
+    P(g, PAL.ink, [X - 12, Y + 6, X - 2, Y - 5, X + W + 2, Y - 5, X + W + 12, Y + 6, X + W + 2, Y + 17, X - 2, Y + 17]); R(g, X, Y, W, 12, PAL.crimson[0]); R(g, X, Y, W * Math.min(B.v, B.s), 12, PAL.bone[3]); R(g, X, Y, W * q, 12, PAL.crimson[3]); R(g, X, Y + 1, W * q, 2, PAL.crimson[4]); R(g, X, Y + 8, W * q, 4, PAL.crimson[2]); for (const m of { cuervo: [0.55], horror: [0.66, 0.33], custodio: [0.7, 0.35], ventura: [0.65, 0.3] }[B.e.kind] || SCORE[B.e.kind].at) { R(g, X + W * m - 1, Y - 3, 3, 18, PAL.ink); star(g, PAL.ember[3], X + W * m, Y + 6, 2, 6, 4, 1); }
     const c = Words.get(B.name, 24, PAL.bone[4], { low: PAL.sand[3], th: 2 }); g.drawImage(c, Math.round((AW - c.width) / 2), Y - 36);
   },
   crosshair(g, t) { if (Game.player.gun.kind !== 'revolver') return this.cross2(g, t); // las seis cámaras también se leen junto a la mira

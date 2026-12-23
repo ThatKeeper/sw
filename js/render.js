@@ -87,7 +87,7 @@ const Render = {
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
     Light.draw(G, this.t, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); VFX.draw(G, true);
-    const dim = k => { if (!Game.camp || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
+    const dim = k => { if (!Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
     // Personajes y efectos
     if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
     Actors.player(p); if (!title) Actors.shots(); Actors.particles(); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);

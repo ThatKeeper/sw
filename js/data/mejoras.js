@@ -64,5 +64,5 @@ const ELITES = {
   salcedo1: { name: 'Tuco Salcedo', hp: 2.6, plata: 45, almas: 6 }, salcedo2: { name: 'Nacho Salcedo', hp: 2.6, plata: 45, almas: 6 },
   hijo: { name: 'Ramiro Ortega, el mayor', hp: 1.5, plata: 50, almas: 10 }, matarife: { name: 'El Matarife', hp: 1.8, plata: 90, almas: 12 }, presero: { name: 'El Presero', hp: 1.7, plata: 90, almas: 12 },
   cajero: { name: 'El Cajero Mayor', hp: 1.8, plata: 140, almas: 16 }, relojero: { name: 'El Hermano de las Horas', hp: 2, plata: 120, almas: 18 },
-  difunto1: { name: 'Pistolero sin sombra', hp: 1.6, plata: 20, almas: 5 }, difunto2: { name: 'Pistolero sin rostro', hp: 2, plata: 20, almas: 5 }, difunto3: { name: 'Pistolero sin nombre', hp: 2.6, plata: 40, almas: 8 },
+  difunto1: { name: 'Pistolero sin prisa', hp: 1.6, plata: 20, almas: 5 }, difunto2: { name: 'Pistolero sin rostro', hp: 2, plata: 20, almas: 5 }, difunto3: { name: 'Pistolero sin nombre', hp: 2.6, plata: 40, almas: 8 },
 };

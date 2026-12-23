@@ -10,7 +10,7 @@ Object.assign(KINDS, {
 const BOSSES = {
   cuervo: { sub: 'La primera tumba', theme: 'jefe1', flag: 'jefe_cuervo', intro: 'cuervo_intro', out: 'cuervo_fin' },
   horror: { sub: 'Ciento trece hombres que no fichan la salida', theme: 'jefe2', flag: 'jefe_horror', intro: 'horror_intro', out: 'horror_fin' },
-  custodio: { sub: 'Padre Anselmo Luján, santo sin rostro', theme: 'jefe3', flag: 'jefe_custodio', intro: 'custodio_intro', out: 'custodio_fin' },
+  custodio: { sub: 'El santo que apunta las fechas', theme: 'jefe3', flag: 'jefe_custodio', intro: 'custodio_intro', out: 'custodio_fin' },
 };
 Object.assign(Enemy.prototype, {
   phaseUp(at) { // devuelve true una vez por umbral de vida
