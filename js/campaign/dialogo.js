@@ -56,10 +56,10 @@ const Folk = {
     Camp.S.silver += a > b ? 20 : a < b ? -20 : 0; Sfx.play(a > b ? 'moneda' : 'papel'); Talk.push(`*Tú sacas un ${name(a)}. Silvestre saca un ${name(b)}. ` + (a > b ? 'Ganas 20 de plata.' : a < b ? 'Pierdes 20 de plata.' : 'Empate. Nadie se fía de nadie.'));
   },
   face(id) {
-    if (id === 'me') return { c: Sprites.get('hidle0,0', 1, g => Hero.draw(g, { a: 'idle', f: 0, sway: 0 })), x: 80, y: 62 };
+    if (id === 'me') return { c: Sprites.get('hidle0,0', 1, g => Hero.draw(g, { a: 'idle', f: 0, sway: 0 })), x: 80, y: 58 };
     if (id === 'cuervo') return { c: Sprites.get('cuervoidle0,0', 1, g => Beasts.cuervo(g, 'idle', 0, 0)), x: 78, y: 58 };
-    if (KINDS[id]) { const [k, fn, o] = Beasts.frame({ kind: id, x: 0, vx: 0, ground: true, st: 'move', stun: 0, anim: 0, t: 0, dir: 1 }, 0), c = Sprites.get(k, 1, fn, o); return { c, x: c.ox - 24, y: c.oy - ({ custodio: 156, ventura: 142 }[id] || 110) }; }
-    const n = NPC[id]; if (!n || id === 'sign') return null; const y = n.look.dog ? 104 : n.look.child ? 88 : 70; return { c: this.sprite(id, 0, 1), x: 78, y };
+    if (KINDS[id] && id !== 'coyote') { const [k, fn, o] = Beasts.frame({ kind: id, x: 0, vx: 0, ground: true, st: 'move', stun: 0, anim: 0, t: 0, dir: 1 }, 0), c = Sprites.get(k, 1, fn, o); return { c, x: c.ox - 24, y: c.oy - ({ custodio: 156, ventura: 142, ruelas: 84, luna: 88, prieto: 76, grillo: 66, rosaura: 80, jonas: 82, falsario: 70, traidor: 76, horror: 118 }[id] || 110) }; }
+    const n = NPC[id]; if (!n || id === 'sign') return null; const y = n.look.dog ? 104 : n.look.child ? 80 : 60; return { c: this.sprite(id, 0, 1), x: 78, y };
   },
   sprite(id, f, dir) { const k = NPC[id].look; return Sprites.get('n' + id + f, dir, g => Gente.draw(g, k, f)); },
 };

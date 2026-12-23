@@ -16,7 +16,10 @@ Las pantallas son HTML con texturas dibujadas por el juego; el indicador de la p
 | `js/ui/controles.js` | `ACTIONS`, `Keys`, `Pad`, `Aid` (ayuda al apuntar) |
 | `js/ui/ajustes.js` | `Opts`: tabla de opciones, guardado y reasignación |
 | `js/ui/cuadernos.js` | `Books`: cuaderno, encargos, expedientes, alforja |
-| `js/ui/mapa.js`, `fogata.js`, `cartel.js` | Mapa, descanso, cartel de la portada |
+| `js/ui/mapa.js` | `Chart`: mapa en papel y tinta. Se arrastra, se acerca con la rueda y Sexto anota al margen |
+| `js/ui/bandolera.js` | `Bando`: las armas colgadas de la bandolera, con sus cartuchos y su truco |
+| `js/ui/fogata.js`, `cartel.js` | Descanso, cartel de la portada |
+| `js/art/portadas.js` | `Covers`: fondos de la portada según la partida |
 | `js/portada.js` | `Title` (vistas de la portada) y `Acts` (capítulos) |
 | `js/campaign/menus.js` | `Menus`: abre, cierra, recuerda selección y filtro, y dibuja `v_<pestaña>` |
 | `js/campaign/cronica.js` | `Chron`: qué sabe el jugador y qué no ha leído |
@@ -52,7 +55,7 @@ Nada se copia. Una ficha, un apunte o un encargo es una condición sobre `Camp.S
 | Playfair Display | Cabeceras de documento |
 | Zilla Slab | Cifras y teclas |
 
-- Un material por pantalla: cuaderno de cuero, carpeta, tablón, alforja, mapa sobre madera, caja de hierro en las opciones. El pergamino solo aparece donde hay papel de verdad.
+- Un material por pantalla: cuaderno de cuero, carpeta, libreta de encargos con garabatos y fotos pegadas, bandolera, mapa de papel sobre madera, caja de hierro en las opciones. El pergamino solo aparece donde hay papel de verdad.
 - El elemento llamativo es el cartel de la portada, que cambia con la vista y enseña la última partida. El resto se mantiene callado.
 - El Ojo Muerto es un reloj de bolsillo parado a mediodía: tapa cerrada sin almas suficientes, esfera morada que se llena y aguja roja mientras se gasta.
 - Nada de lo que se ve es un botón si no hace algo. Lo que no se puede pulsar dice por qué.

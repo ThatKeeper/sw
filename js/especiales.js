@@ -57,7 +57,7 @@ const Coin = {
   toss(p) { p.coins--; const up = p.aim; Sfx.play('moneda'); p.handT = 0.16; Game.shots.push({ kind: 'thrown', mine: true, x: p.x + p.face * 8, y: p.y - 24, vx: Math.cos(up) * 120 + p.vx * 0.6, vy: Math.min(-190, Math.sin(up) * 150 - 190), grav: 0.55, life: 2.6 }); if (p.coins === 0) this.last = true; },
   // La bala que da en una moneda va donde quiere: a otra moneda si la hay; si no, al enemigo que más lo merece
   hit(b, combo = 1) {
-    b.life = 0; const x = b.x, y = b.y, next = Game.shots.find(q => q.kind === 'thrown' && q.life > 0); Game.freeze(0.07); Game.slow = 0.25; VFX.burst(x, y, 26, [PAL.ember[3], '#ffffff'], 0.2, 9); Sfx.play('parry');
+    b.life = 0; if (Game.camp) Camp.set('moneda_tirada'); const x = b.x, y = b.y, next = Game.shots.find(q => q.kind === 'thrown' && q.life > 0); Game.freeze(0.07); Game.slow = 0.25; VFX.burst(x, y, 26, [PAL.ember[3], '#ffffff'], 0.2, 9); Sfx.play('parry');
     if (next) { Special.line(x, y, next.x, next.y, 4); Game.later(0.05, () => this.hit(next, combo + 1)); return; }
     const e = Game.enemies.filter(e => !e.dead && !e.asleep && !(e.rising > 0)).sort((a, c) => (KINDS[c.kind].boss ? 1 : 0) - (KINDS[a.kind].boss ? 1 : 0) || Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0];
     VFX.word('+ RICOCHET' + (combo > 1 ? ' ×' + combo : ''), x, y - 16, true); if (e) { Special.line(x, y, e.x, e.y - e.h + 4, 5); e.damage(70 * combo, { dir: Math.sign(e.x - x) || 1, fine: true, x: e.x, y: e.y - e.h + 4, head: 1.6 }); Sfx.play('fusil'); }

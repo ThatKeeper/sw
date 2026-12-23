@@ -35,14 +35,14 @@ const Title = {
     const t = Game.time, calm = VFX.calm; Covers.air(g, w, h, t, dt);
     if (w < 620) return; const x = Math.round(Math.max(w * 0.82, w - 250)), top = Math.round(h * 0.5 - 134); if (!this.post) { const [c, q] = mkCanvas(40, 700), r = seeded(6); R(q, 2, 0, 36, 700, PAL.ink); R(q, 5, 0, 30, 700, PAL.wood[1]); R(q, 5, 0, 4, 700, PAL.wood[2]); for (let i = 0; i < 90; i++) R(q, 6 + r() * 27, r() * 700, 1, 10 + r() * 46, r() < 0.6 ? PAL.wood[0] : PAL.wood[2]); this.post = c; } g.drawImage(this.post, x - 20, 0, 40, h, x - 20, 0, 40, h); R(g, x - 23, top - 26, 46, 12, PAL.ink); R(g, x - 21, top - 24, 42, 8, PAL.sand[1]); for (let i = -20; i < 20; i += 5) L(g, x + i, top - 24, x + i + 4, top - 17, 1, PAL.sand[0]);
     const n = 13, k = calm ? 0.2 : 1; for (const [d, col] of [[3, PAL.ink], [0, PAL.crimson[2]]]) { const a = [], b = []; for (let i = 0; i <= n; i++) { const X = x + 18 + i * 8, Y = top - 20 + i * 1.5 + Math.sin(t * 4.2 - i * 0.55) * i * 0.9 * k; a.push(X, Y - d - (i ? 0 : 2)); b.unshift(X, Y + 13 - i * 0.55 + d); } const q = []; for (let i = 0; i < b.length; i += 2) q.push(b[i], b[i + 1]); P(g, col, [...a, ...q]); } // el pañuelo atado al poste
-    Poster.draw(g, x, top, dt, t);
+    if (this.view !== 'capitulos') Poster.draw(g, x, top, dt, t);
   },
 };
 // ACTOS. Se puede empezar por un acto ya alcanzado en cualquier partida: siempre en una ranura libre y con lo mínimo que se lleva al llegar allí.
 const Acts = {
   // [zona, nombre, texto, salas donde empezar, bandera que lo abre (y último paso de la historia que se da por cumplido), ordinal, icono]
   KEY: 'seis-tumbas-actos', LIST: [
-    ['noche', 'Prólogo', 'La noche del 24 de junio. Los seis, el escondite y una carreta sin farol.', ['escondite'], '', 'Prólogo', 'vela'],
+    ['noche', 'La última noche', 'La noche del 24 de junio. Los seis, el escondite y una carreta sin farol.', ['escondite'], '', 'Prólogo', 'vela'],
     ['polvo', 'Polvo de Sangre', 'Sales de la sexta tumba y preguntas en el pueblo por qué te escupen.', ['seis'], 'm_prologo', 'Primero', 'soga'],
     ['entranas', 'Las Entrañas', 'Cuervo te enseñó tu firma. Dicen que el papel se escribió abajo.', ['candil'], 'f_boca', 'Segundo', 'alma'],
     ['consagrada', 'Tierra Consagrada', 'El turno ha fichado la salida. En Santa Vela apuntaban las fechas.', ['montacargas', 'catacumbas', 'ermita'], 'jefe_horror', 'Tercero', 'campana'],

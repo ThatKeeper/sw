@@ -4,6 +4,8 @@
 
 Metroidvania de acción, western gótico y pixel art. JavaScript y canvas, sin dependencias ni compilación.
 
+Seis hombres hicieron un pacto: «O salíamos todos, o no salía ninguno». A cinco los enterraron juntos. A ti, aparte. Seis años después sales de la sexta tumba y todo el valle cree que los vendiste.
+
 ## Jugar
 
 Abre `index.html` en Chrome, Edge o Firefox, con doble clic. No hace falta servidor. Se juega con teclado y ratón o con mando.
@@ -15,13 +17,14 @@ En la portada: nueva partida o continuar, tres ranuras, capítulos ya alcanzados
 | Shift | Dash en 8 direcciones |
 | Clic izquierdo | Disparar |
 | R, E, clic derecho | Abrir o cerrar el arma, expulsar o accionar la palanca, cargar una bala |
+| Clic derecho, arma cerrada | El truco de cada arma, cuando lo encuentras: rebote, tres ráfagas, abanico, barreno |
 | F | Culatazo: devuelve balas y ejecuta a los rendidos |
 | V | Ojo Muerto: marca con el ratón y vuelve a pulsar para disparar |
-| G, C | Petaca, lazo |
+| G, C | Petaca (te frena mientras bebes; se rellena al descansar o comprando), lazo |
 | Q | Mantener: menú radial de armas, con el mundo casi parado. Toque corto: arma anterior |
 | 1 a 4, rueda | Revólver, escopeta, carabina, fusil |
 | E | Hablar, abrir, leer, descansar |
-| M, J, K, N, I, Esc | Mapa, cuaderno, encargos, expedientes, alforja, pausa |
+| M, J, K, N, I, Esc | Mapa de papel, cuaderno, libreta de encargos, expedientes, bandolera y alforja, pausa |
 
 Todas las teclas y botones del mando se cambian en Opciones, Controles.
 
@@ -59,6 +62,15 @@ node tests/navegador/confines.js
 ```
 ```bash
 node tests/navegador/recorrido.js 0
+```
+```bash
+node tests/navegador/prologo.js
+```
+```bash
+node tests/navegador/jefes.js
+```
+```bash
+node tests/navegador/trucos.js
 ```
 ```bash
 node tests/navegador/bot.js boss cuervo

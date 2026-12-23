@@ -11,3 +11,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [005-assets-voces-y-expedientes](005-assets-voces-y-expedientes/CAMBIOS.md) | 2026-12-22 03:17 | Carpeta de assets, portada nueva, voces, menú radial, expedientes y modo de pruebas |
 | [006-deadwood-gospel](006-deadwood-gospel/CAMBIOS.md) | 2026-12-22 03:23 | El juego pasa a llamarse Deadwood Gospel |
 | [007-interfaz](007-interfaz/CAMBIOS.md) | 2026-12-22 04:00 | Interfaz rehecha: portada, indicador, cuadernos, expedientes, mapa, descanso, opciones y mando |
+| [008-la-lealtad](008-la-lealtad/CAMBIOS.md) | 2026-12-23 19:08 | La Lealtad: historia nueva según la biblia narrativa, prólogo, cinco actos y campaña cerrada |

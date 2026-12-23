@@ -43,6 +43,20 @@ const FOE_VOX = {
   horror:    { f: 48, size: 0.62, rough: 0.9, breath: 0.5, v: 'o', type: 'bestia', double: 1.33, loud: 1.4 },
   custodio:  { f: 62, size: 0.72, rough: 0.05, breath: 0.25, v: 'o', type: 'santo', double: 1.5, loud: 1.35 },
   ventura:   { f: 112, size: 0.9, rough: 0.12, v: 'a', type: 'humano', loud: 1.15 },
+  guarda:    { f: 118, size: 0.96, rough: 0.2, v: 'o', type: 'humano', extra: { alerta: (N, O) => { O(2350, 0.34, 0.1, 'square', 2280); O(2520, 0.3, 0.07, 'square', 2440, 0.02); } } }, // silbato
+  fogonero:  { f: 72, size: 0.78, rough: 0.7, breath: 0.7, v: 'o', type: 'humano', loud: 1.1, extra: { calma: N => N(0.6, 1500, 0.2, 'bandpass', 0.8, 700), ataque: N => N(0.4, 900, 0.4, 'bandpass', 1, 2400) } }, // carbón
+  escribiente: { f: 176, size: 1.12, rough: 0.3, breath: 0.5, v: 'e', type: 'muerto', extra: { calma: N => { for (let i = 0; i < 6; i++) N(0.04, 4200, 0.12, 'bandpass', 4, 3000, i * 0.09); } } }, // la pluma rasca
+  buitre:    { f: 410, size: 1.25, rough: 0.9, breath: 0.4, v: 'a', type: 'perro' },
+  ruelas:    { f: 142, size: 0.98, rough: 0.3, v: 'a', type: 'humano', loud: 1.2, extra: { alerta: N => N(0.5, 3800, 0.25, 'highpass'), calma: N => N(0.5, 4200, 0.14, 'highpass') } }, // mecha
+  luna:      { f: 68, size: 0.76, rough: 0.25, v: 'o', type: 'humano', loud: 1.3 },
+  prieto:    { f: 134, size: 0.94, rough: 0.1, breath: 0.4, v: 'e', type: 'humano', loud: 1.1, extra: { calma: N => { for (let i = 0; i < 5; i++) N(0.05, 3600, 0.14, 'bandpass', 4, 2600, i * 0.1); } } },
+  grillo:    { f: 168, size: 1.05, rough: 0.1, v: 'i', type: 'humano', loud: 1.1, extra: { calma: (N, O) => { for (let i = 0; i < 4; i++) O(4100, 0.03, 0.05, 'square', undefined, i * 0.07); } } },
+  rosaura:   { f: 196, size: 1.12, rough: 0.12, v: 'a', type: 'humano', loud: 1.15 },
+  jonas:     { f: 82, size: 0.8, rough: 0.2, v: 'o', type: 'humano', loud: 1.25 },
+  maquinista:{ f: 54, size: 0.64, rough: 0.6, breath: 0.6, v: 'u', type: 'bestia', loud: 1.35, extra: { alerta: (N, O) => { O(620, 0.9, 0.12, 'triangle', 600); O(780, 0.9, 0.1, 'triangle', 752); }, calma: N => { for (let i = 0; i < 4; i++) N(0.14, 700, 0.35, 'lowpass', 1, 300, i * 0.24); } } }, // caldera
+  sujeto:    { f: 210, size: 1.2, rough: 0.35, breath: 0.6, v: 'u', type: 'espectro', double: 1.41, loud: 1.1 },
+  falsario:  { f: 146, size: 0.96, rough: 0.08, breath: 0.25, v: 'e', type: 'humano', loud: 1.2 },
+  traidor:   { f: 96, size: 0.9, rough: 0.6, breath: 0.6, v: 'a', type: 'muerto', double: 1.02, loud: 1.2 },
 };
 // Qué hace cada clase de garganta en cada momento. V(cambios) canta con la voz del enemigo; k varía entre tomas.
 const FOE_CRY = {

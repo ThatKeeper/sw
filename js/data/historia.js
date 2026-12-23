@@ -53,6 +53,7 @@ for (let i = 1; i <= 3; i++) SPOTS['q_confesion' + i] = { label: 'Escuchar', scr
 const EXTRAS = {
   canon: [{ cond: 'q_salcedo&!elite_salcedo1', foe: 'pistolero 30 17 salcedo1' }], tuneles: [{ cond: 'q_salcedo&!q_salcedo2', foe: 'pistolero 50 15 salcedo2' }],
   trituradora: [{ cond: 'q_mecha_on&!q_mecha_ok', obj: 'spot q_mecha 48 15' }], ultima: [{ cond: 'q_caravana_fin', obj: 'npc elias 104 15' }, { cond: 'jefe_cuervo', obj: 'npc coplero 62 15' }], candil: [{ cond: 'm_canario', obj: 'spot canario_feliz 41 15' }],
+  nave: [{ cond: 'jefe_custodio&!f_libros', obj: 'npc lujan 53 15' }], ermita: [{ cond: 'f_libros', obj: 'npc lujan 33 15' }],
 };
 SPOTS.canario_feliz = { label: 'Escuchar al canario', script: 'canariofeliz', art: 'canario' };
 SCRIPTS.canariofeliz = ['*Canta tres notas. Las mismas tres. A Campo Candil le parecen un concierto.'];

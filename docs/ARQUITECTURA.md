@@ -5,7 +5,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Capa | Archivos | Qué hace |
 |---|---|---|
 | Datos | `js/data/*`, `js/config.js` | Salas, biomas, textos, gente, misiones, mejoras, ajustes |
-| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `foes-confines`, `bosses`, `boss-ventura`, `game` | Simulación a 1/120 s, sin dibujar |
+| Reglas | `world`, `rooms`, `revolver`, `weapons`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
 | Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados: el taller del que salen los archivos de `assets/`. Los arreglos por lugar están en `ARREGLOS` y `ROOM_THEME` |
@@ -31,12 +31,20 @@ Cada sala ocupa celdas de 32×18 casillas en un mapa común; las conexiones sale
 ## Los Confines y las Bóvedas
 `salas-confines.js` añade 43 salas a las tres regiones. Sus textos, gente y encargos están en `confines.js` y `bovedas.js`, que se cargan los últimos y solo amplían las tablas. `Camp.check` abre a las partidas anteriores las cerraduras nuevas que ya habían dejado atrás.
 
+## El prólogo
+El Escondite, La Cuadra y la Vereda existen dos veces: la sala normal, en ruinas, y su variante `pro`, viva. `Rooms.live` elige según la bandera `prologo`. Caer en la emboscada no cuenta como muerte: `Prologo` crea la partida limpia, guarda lo hablado (`pro_*`) y despierta a Sexto en la tumba.
+
 ## Añadir contenido
 - **Sala:** un objeto en `js/data/salas-*.js`. **Región:** además, una clave en `ZONES` y sus biomas.
 - **Enemigo:** ficha en `KINDS`, comportamiento en `foes.js` y dibujo en `bestiario.js`.
 - **Misión:** una entrada en `MISSIONS` y sus líneas en `gente.js`.
 - **Arma:** ficha en `WEAPON`, clase con la interfaz de `Revolver`, `makeGun` y dibujo en `armas.js`.
-- **Línea Muerta y Territorio Rojo:** sus entradas ya existen (compuertas `futuro_*` en Andén Cero y La Linde Roja). Basta con añadir salas vecinas y dar valor a esa bandera.
+- **Jefe:** ficha en `KINDS` (`might` es cuánto más duelen sus golpes), textos en `BOSSES` y una lista de movimientos por fase en `boss-seis.js`; los movimientos (`shot`, `fan`, `dash`, `wave`…) son comunes. Dibujo en `js/art/jefes-seis.js`.
+- **Cinemática:** una entrada en `CINES` (`campaign/cine.js`): planos con duración, texto y una función `art(g, t, u)`. `ROOM_CINE` la lanza al entrar en una sala.
+- **Portada:** una entrada en `Covers.LIST` (`js/art/portadas.js`): sala, encuadre, música, aire y la condición `when`.
+- **Truco de arma:** `Special.LIST` y `Special.fire` en `especiales.js`; se aprende con el objeto `a_<arma>`.
+
+`docs/CONTENIDO.md` lo escribe `herramientas/generar-contenido.js`: vuelve a ejecutarlo si cambian los datos.
 
 Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se alcanza en algún orden y que siempre hay vuelta.
 

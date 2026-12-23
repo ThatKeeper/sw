@@ -1,17 +1,18 @@
 // LOS DIEZ JEFES DE LA LEALTAD. Comparten un repertorio (Moves) y cada uno tiene su partitura (SCORE): qué sabe hacer en cada
 // fase, a qué distancia y cuánto se queda descubierto después. El Falsario usa el repertorio de los demás: por eso está escrito así.
+// might: cuánto más duelen los golpes mientras dura su pelea (lo aplica Player.hurt)
 const openGuard = (closed = 0.85, open = 1.6) => (e, n, o) => { const x = e.st === 'open' || e.stun > 0; return { n: n * (x ? open : closed), clean: true, head: !o.melee && !o.blast && o.y < e.y - e.h + 9 }; };
 Object.assign(KINDS, {
-  ruelas:     { w: 13, h: 28, hp: 1250, speed: 150, souls: 14, silver: 160, heavy: 1, boss: 1, human: 1, name: 'Tobías Ruelas', guard: openGuard(1) },
-  luna:       { w: 20, h: 36, hp: 1650, speed: 74, souls: 16, silver: 160, heavy: 1, boss: 1, human: 1, name: 'Nazario Luna', guard: openGuard(0.62, 1.7) },
-  prieto:     { w: 13, h: 28, hp: 1350, speed: 92, souls: 16, silver: 170, heavy: 1, boss: 1, human: 1, name: 'Eladio Prieto', guard: openGuard(0.95) },
-  grillo:     { w: 12, h: 25, hp: 1700, speed: 196, souls: 18, silver: 0, heavy: 1, boss: 1, human: 1, name: 'Ismael, el Grillo', guard: openGuard(1, 1.5) },
-  rosaura:    { w: 15, h: 30, hp: 2150, speed: 128, souls: 20, silver: 220, heavy: 1, boss: 1, human: 1, name: 'Rosaura Vidal', guard: openGuard(0.9) },
-  jonas:      { w: 18, h: 33, hp: 1800, speed: 96, souls: 18, silver: 300, heavy: 1, boss: 1, human: 1, name: 'Jonás Pike', guard: openGuard(0.8, 1.7) },
-  maquinista: { w: 22, h: 40, hp: 2300, speed: 82, souls: 22, silver: 180, heavy: 1, boss: 1, undead: 0, name: 'El Maquinista', guard: openGuard(0.6, 1.8) },
-  sujeto:     { w: 20, h: 38, hp: 2600, speed: 96, souls: 26, silver: 0, heavy: 1, boss: 1, name: 'Sujeto Cero', guard: openGuard(0.75, 1.7) },
-  falsario:   { w: 13, h: 27, hp: 3300, speed: 120, souls: 34, silver: 0, heavy: 1, boss: 1, human: 1, name: 'Cifuentes, el Falsario', guard: openGuard(0.85, 1.6) },
-  traidor:    { w: 12, h: 27, hp: 2500, speed: 172, souls: 30, silver: 6, heavy: 1, boss: 1, human: 1, name: 'El Traidor', guard: openGuard(1, 1.5) },
+  ruelas:     { w: 13, h: 28, hp: 1700, might: 1, speed: 150, souls: 14, silver: 160, heavy: 1, boss: 1, human: 1, name: 'Tobías Ruelas', guard: openGuard(1) },
+  luna:       { w: 20, h: 36, hp: 2300, might: 1.1, speed: 74, souls: 16, silver: 160, heavy: 1, boss: 1, human: 1, name: 'Nazario Luna', guard: openGuard(0.62, 1.7) },
+  prieto:     { w: 13, h: 28, hp: 2300, might: 1.15, speed: 92, souls: 16, silver: 170, heavy: 1, boss: 1, human: 1, name: 'Eladio Prieto', guard: openGuard(0.95) },
+  grillo:     { w: 12, h: 25, hp: 2700, might: 1.2, speed: 196, souls: 18, silver: 0, heavy: 1, boss: 1, human: 1, name: 'Ismael, el Grillo', guard: openGuard(1, 1.5) },
+  rosaura:    { w: 15, h: 30, hp: 3200, might: 1.25, speed: 128, souls: 20, silver: 220, heavy: 1, boss: 1, human: 1, name: 'Rosaura Vidal', guard: openGuard(0.9) },
+  jonas:      { w: 18, h: 33, hp: 2800, might: 1.25, speed: 96, souls: 18, silver: 300, heavy: 1, boss: 1, human: 1, name: 'Jonás Pike', guard: openGuard(0.8, 1.7) },
+  maquinista: { w: 22, h: 40, hp: 3400, might: 1.2, speed: 82, souls: 22, silver: 180, heavy: 1, boss: 1, undead: 0, name: 'El Maquinista', guard: openGuard(0.6, 1.8) },
+  sujeto:     { w: 20, h: 38, hp: 3600, might: 1.25, speed: 96, souls: 26, silver: 0, heavy: 1, boss: 1, name: 'Sujeto Cero', guard: openGuard(0.75, 1.7) },
+  falsario:   { w: 13, h: 27, hp: 5200, might: 1.45, speed: 120, souls: 34, silver: 0, heavy: 1, boss: 1, human: 1, name: 'Cifuentes, el Falsario', guard: openGuard(0.85, 1.6) },
+  traidor:    { w: 12, h: 27, hp: 4600, might: 1.5, speed: 172, souls: 30, silver: 6, heavy: 1, boss: 1, human: 1, name: 'El Traidor', guard: openGuard(1, 1.5) },
 });
 Object.assign(BOSSES, {
   ruelas: { sub: 'Lo que tenga gracia, arde', theme: 'jefe_ruelas', flag: 'jefe_ruelas', intro: 'ruelas_intro', out: 'ruelas_fin' },
