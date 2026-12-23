@@ -63,9 +63,9 @@ if (bad) process.exit(1);
 // Cada habilidad solo se tiene en cuenta en las salas donde cambia algo: así se reutiliza lo ya explorado
 const cache = {}, MATTERS = { h_lazo: 'H', h_mascara: 'N', h_abismo: 'E', w_recortada: 'KW', w_fusil: 'Z' };
 const probe = (id, via, flags) => { const r = ROOMS[id], gates = Rooms.parse(r.ops).filter(o => o[0] === 'G').map(o => o[1]), kinds = Rooms.parse(r.ops).map(o => o[0]).join(''), rel = ['h_salto', ...Object.keys(MATTERS).filter(f => [...MATTERS[f]].some(c => kinds.includes(c)))], k = id + JSON.stringify(via) + [...rel, ...gates].filter(f => holds(flags, f)); if (cache[k]) return cache[k]; const has = f => holds(flags, f); const rs = S.starts(id, via).map(s => S.explore(id, s, has)); const m = rs[0]; for (const q of rs.slice(1)) { for (const e of q.exits) if (!m.exits.includes(e)) m.exits.push(e); q.objs.forEach((o, i) => { m.objs[i].ok = m.objs[i].ok || o.ok; }); } return cache[k] = m; };
-const ENEMY = Object.values(ROOMS).filter(r => r.amb).map(r => r.amb.id), needs = { f_boca: ['k_mina', 'f_presa'], f_ficha: ['k_ficha'], f_nave: ['f_campana', 'f_nombre', 'f_hora'] };
+const ENEMY = Object.values(ROOMS).filter(r => r.amb).map(r => r.amb.id), needs = { f_boca: ['k_mina', 'f_presa'], f_ficha: ['k_ficha'], f_nave: ['f_campana', 'f_nombre', 'f_hora'], f_direccion: ['k_sello'] };
 // Condiciones de las compuertas: una bandera o un recuento '#prefijo>=n'
-const holds = (flags, f) => { if (f[0] !== '#') return flags.has(f); const [k, n] = f.slice(1).split('>='); return [...flags].filter(x => x.startsWith(k)).length >= +n; };
+const holds = (flags, f) => { if (f.includes('|')) return f.split('|').some(q => holds(flags, q)); if (f.includes('&')) return f.split('&').every(q => holds(flags, q)); if (f[0] === '!') return !holds(flags, f.slice(1)); if (f[0] !== '#') return flags.has(f); const [k, n] = f.slice(1).split('>='); return [...flags].filter(x => x.startsWith(k)).length >= +n; };
 const flood = (flags, from) => { // devuelve nodos (sala + entrada) y objetos alcanzados
   const seen = {}, q = [from], got = new Set(), edges = {}; const key = (a, v) => a + '|' + (v.door ? 'door' + v.door : v.obj ? 'obj' + v.obj : v.side + v.n);
   while (q.length) { const [id, via] = q.shift(), k = key(id, via); if (seen[k]) continue; const p = probe(id, via, flags); seen[k] = p; edges[k] = [];
