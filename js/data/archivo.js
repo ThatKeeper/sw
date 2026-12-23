@@ -155,6 +155,7 @@ const APUNTE_CLASES = { suceso: ['Sucesos', 'suceso'], pista: ['Pistas', 'lupa']
 const MISION_CLASES = { principal: ['Principal', 'estrella'], encargo: ['Encargos', 'encargo'], caso: ['Investigaciones', 'lupa'], suceso: ['Sucesos', 'suceso'] };
 const MISION_INFO = {
   historia: { k: 'principal', ctx: 'Seis hombres robaron una nómina para devolverla. A los seis los ahorcaron. A cinco les enseñaron un papel que decía que el sexto los había vendido.', who: 'sexto cuervo ruelas luna prieto grillo' },
+  prologo: { k: 'principal', ctx: 'Seis hombres, una mesa y una carreta sin farol. Lo que pase esta noche no lo sabe nadie todavía.', who: 'pacto lucia' },
   salcedo: { k: 'encargo', ctx: 'Los Salcedo venden vivos a la Compañía. Barragán los quiere fuera de su valle.', who: 'barragan salcedo', out: [['salcedo_libre', 'Dejaste marchar a Nacho.'], ['salcedo_muerto', 'Los dos hermanos están muertos.']] },
   pozo: { k: 'caso', ctx: 'Remedios lleva seis años sirviendo copas encima del sitio donde desapareció su marido.', who: 'remedios', out: [['pozo_verdad', 'Le contaste la verdad.'], ['pozo_mentira', 'Le contaste una muerte mejor.']] },
   caravana: { k: 'encargo', ctx: 'Una carreta salió hacia Última Agua hace seis años. El hermano de Baltasar iba dentro.', who: 'baltasar' },

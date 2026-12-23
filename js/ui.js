@@ -92,7 +92,7 @@ if (Game.best) $('best').textContent = `Tu mejor marca: oleada ${Game.best}`;
 
 // Arranque: espera a las tipografías (máximo 2 s) porque los rótulos del decorado se hornean con ellas
 async function boot() {
-  await Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"'].map(f => document.fonts.load(f, 'Áñ¡A'))).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
+  await Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f => document.fonts.load(f, 'Áñ¡A'))).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
   await Promise.race([Assets.load(), new Promise(r => setTimeout(r, 6000))]);
   Materials.boot(); World.build(); Game.player = new Player(33 * T - 24, 22 * T); Opts.load(); Render.boot(); Covers.set(); Sfx.theme = Sfx.menu;
   UI.paint('logo1', 'DEADWOOD', 74, PAL.bone[4], PAL.sand[3], 4); UI.paint('logo2', 'GOSPEL', 74, PAL.bone[4], PAL.crimson[3], 4); UI.paint('pauseT', 'Pausa', 40, PAL.bone[4], PAL.sand[3]); UI.paint('deadT', 'Has caído', 48, PAL.crimson[4], PAL.crimson[2]);

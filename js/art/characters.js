@@ -28,7 +28,7 @@ const Hero = {
   },
   // Altura del hombro respecto a los pies según la pose (el brazo se dibuja aparte)
   lift({ a, f }) { return a === 'run' ? [0, -2, -3, -2, 0, 0, -2, -3, -2, 0][f] : a === 'land' ? 6 : a === 'idle' ? [0, 0, 1, 1, 1, 0][f] : a === 'dash' ? 5 : a === 'heal' ? [2, 1, 0, 1][f] : 0; },
-  lean({ a, sway }) { return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : a === 'heal' ? [1, -1, -4, -4][f] : sway; },
+  lean({ a, f, sway }) { return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : a === 'heal' ? [1, -1, -4, -4][f] : sway; },
   draw(g, q) {
     const { a, f, sway } = q, C = PAL.crimson, S = PAL.sand, W = PAL.wood, U = PAL.earth, dy = this.lift(q), ln = this.lean(q), hy = -21 + dy * 0.7, t = f * 1.05;
     if (a === 'dead') return this.corpse(g, f);
