@@ -10,11 +10,15 @@ const EXPEDIENTES = {
   debajo:  { name: 'La veta', docs: ['d_raices', 'd_estacion2', 'd_pozohondo', 'd_raiz'], perk: 'Pulso de piedra', txt: 'El Ojo Muerto guarda 40 almas más.', end: 'Una piedra que no suelta lo que toca. Lo demás lo pusieron los hombres.' },
   eclipse: { name: 'Las cuentas de Santa Vela', docs: ['d_capilla', 'd_claustro', 'd_observatorio', 'd_sacristia'], perk: 'Extremaunción', txt: 'Cada trago de la petaca cura 25 más.', end: 'Un tejado nuevo, un libro menos y dos campanas de las que solo una cuelga donde debe.' },
   cuentas: { name: 'Las cuentas de don Evaristo', docs: ['d_oficinas2', 'd_caja', 'd_biblioteca2', 'd_tesoro'], perk: 'Dividendo', txt: 'Los muertos sueltan un 40 % más de plata.', end: 'Un turno que no acaba, una deuda que no muere y una firma que sale siempre igual.' },
+  pacto:   { name: 'O salíamos todos', docs: ['d_pacto', 'd_ruelas', 'd_prieto', 'd_grillo'], perk: 'Seis en uno', txt: 'La sexta bala de cada tambor hace un 60 % más de daño.', end: 'Uno se reía, otro sumaba, otro tallaba caballos. Ninguno vendió a nadie.' },
+  firma:   { name: 'Doce pesos', docs: ['d_contrato', 'd_firma1', 'd_doce', 'd_reloj'], perk: 'Letra pequeña', txt: 'Los tiros especiales del botón derecho se recuperan un 40 % antes.', end: 'Enterrado el 28 de junio. Firmado el 3 de julio. Pagado el 4.' },
+  apuntar: { name: 'Los sin apuntar', docs: ['d_sujeto', 'd_silencio', 'd_carbon', 'd_orden'], perk: 'No consta', txt: 'Tras un trago de petaca, nada te hiere durante un segundo.', end: 'Una madre, un fraile, un chiste y una firma de ayer. A ninguno lo echó en falta un libro.' },
+  linde:   { name: 'La plaza de la carreta', docs: ['d_viuda', 'd_pike', 'd_lucia', 'd_coyote'], perk: 'Tejado azul', txt: 'Los descansos te dejan con 25 de salud de más, hasta que te hieren.', end: 'Había un sitio y dos niñas. Ningún papel sabe qué hacer con eso.' },
 };
 const PAGE_OF = {}; for (const k in EXPEDIENTES) EXPEDIENTES[k].docs.forEach(d => { PAGE_OF[d] = k; });
 for (const d in DOCS) if (!PAGE_OF[d]) throw new Error('Papel sin expediente: ' + d);
 // Los objetos de encargo esperan a que alguien los pida
-for (const [p, f] of [['b_dibujo', 'sabe_lucia'], ['q_nombre', 'sabe_brigida'], ['q_confesion', 'q_velas'], ['q_marca', 'sabe_casilda'], ['q_bill', 'sabe_revisor'], ['q_rem', 'sabe_angela'], ['q_relo', 'sabe_eusebio']]) for (const id in SPOTS) if (id.startsWith(p)) SPOTS[id].when = f;
+for (const [p, f] of [['b_dibujo', 'sabe_nela'], ['q_nombre', 'sabe_brigida'], ['q_confesion', 'q_velas'], ['q_marca', 'sabe_casilda'], ['q_bill', 'sabe_revisor'], ['q_rem', 'sabe_angela'], ['q_relo', 'sabe_eusebio']]) for (const id in SPOTS) if (id.startsWith(p)) SPOTS[id].when = f;
 const DOC_ROOM = {}, RELICS = {}; for (const r of Object.values(ROOMS)) for (const o of Rooms.parse(r.obj)) { if (o[0] === 'doc') DOC_ROOM[o[1]] = r.id; if (o[0] === 'chest') RELICS[o[1]] = r.id; }
 const Exped = {
   got(k) { return EXPEDIENTES[k].docs.filter(d => Camp.S.docs.includes(d)).length; },

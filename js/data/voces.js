@@ -6,7 +6,7 @@ const VOCES = {
   me:         { f: 78, size: 0.88, rough: 0.45, breath: 0.25, cps: 46, sway: 0.04, font: 'almendra', px: 1.04 },
   // Última Agua
   barragan:   { f: 178, size: 1.08, rough: 0.1, cps: 58, sway: 0.06, font: 'zilla-slab', px: 0.94 },
-  lucia:      { f: 330, size: 1.42, rough: 0, breath: 0.4, cps: 40, sway: 0.18, font: 'patrick-hand', px: 1.08, wave: 'triangle' },
+  nela:       { f: 330, size: 1.42, rough: 0, breath: 0.4, cps: 40, sway: 0.18, font: 'patrick-hand', px: 1.08, wave: 'triangle' },
   baltasar:   { f: 104, size: 0.86, rough: 0.2, cps: 60, sway: 0.16, font: 'merienda', px: 0.86 },
   cipriano:   { f: 92, size: 0.98, rough: 0.6, breath: 0.35, cps: 38, sway: 0.07, font: 'kalam', px: 0.98 },
   sepulturero:{ f: 92, size: 0.98, rough: 0.6, breath: 0.35, cps: 38, sway: 0.07, font: 'kalam', px: 0.98 },
@@ -27,8 +27,8 @@ const VOCES = {
   abuelo:     { f: 116, size: 1.04, rough: 0.7, breath: 0.4, cps: 34, sway: 0.1, font: 'kalam', px: 0.98 },
   revisor:    { f: 108, size: 0.94, rough: 0.2, breath: 0.3, cps: 44, sway: 0.03, font: 'special-elite', px: 0.92 },
   viajera:    { f: 196, size: 1.12, breath: 0.45, cps: 42, sway: 0.12, font: 'jim-nightshade', px: 1.26, wave: 'triangle' },
-  jinete:     { f: 184, size: 1.06, rough: 0.3, cps: 60, sway: 0.08, font: 'zilla-slab', px: 0.94 },
-  sombra:     { f: 60, size: 0.8, rough: 0.2, breath: 0.8, cps: 30, sway: 0.03, font: 'jim-nightshade', px: 1.28, wave: 'triangle' },
+  jinete:     { f: 172, size: 1.02, rough: 0.35, breath: 0.2, cps: 46, sway: 0.06, font: 'uncial-antiqua', px: 0.86 },
+  sombra:     { f: 128, size: 1, rough: 0.02, breath: 0.15, cps: 60, sway: 0.03, font: 'special-elite', px: 0.92 },
   // Las Entrañas
   brigida:    { f: 164, size: 0.98, rough: 0.35, cps: 58, sway: 0.08, font: 'sedgwick-ave', px: 1 },
   octavio:    { f: 146, size: 1.08, rough: 0.05, breath: 0.25, cps: 64, sway: 0.08, font: 'special-elite', px: 0.9 },
@@ -58,4 +58,23 @@ const VOCES = {
   horror:     { f: 56, size: 0.72, rough: 0.9, breath: 0.4, cps: 34, sway: 0.05, font: 'new-rocker', px: 0.98, double: 1.06 },
   custodio:   { f: 64, size: 0.76, rough: 0.1, breath: 0.2, cps: 32, sway: 0.02, font: 'grenze-gotisch', px: 1.14, double: 1.5 },
   ventura:    { f: 112, size: 0.9, rough: 0.12, cps: 54, sway: 0.16, font: 'playfair-display', px: 0.96 },
+  // Los cinco del pacto
+  p_cuervo:   { f: 92, size: 0.88, rough: 0.2, cps: 50, sway: 0.08, font: 'new-rocker', px: 0.94 },
+  p_ruelas:   { f: 152, size: 1.04, rough: 0.12, cps: 70, sway: 0.3, font: 'permanent-marker', px: 0.8 }, ruelas: { f: 138, size: 0.98, rough: 0.45, cps: 74, sway: 0.34, font: 'permanent-marker', px: 0.8 },
+  p_luna:     { f: 82, size: 0.8, rough: 0.2, cps: 38, sway: 0.05, font: 'sedgwick-ave', px: 1 }, luna: { f: 68, size: 0.74, rough: 0.55, cps: 32, sway: 0.03, font: 'sedgwick-ave', px: 1 },
+  p_prieto:   { f: 136, size: 1.04, rough: 0.08, breath: 0.2, cps: 62, sway: 0.08, font: 'special-elite', px: 0.9 }, prieto: { f: 124, size: 1, rough: 0.4, breath: 0.35, cps: 78, sway: 0.05, font: 'special-elite', px: 0.9 },
+  p_grillo:   { f: 188, size: 1.12, rough: 0.05, cps: 66, sway: 0.2, font: 'patrick-hand', px: 1.08 }, grillo: { f: 176, size: 1.1, rough: 0.25, breath: 0.4, cps: 46, sway: 0.14, font: 'patrick-hand', px: 1.08 },
+  // Testigos, vía y despachos
+  lujan:      { f: 100, size: 0.96, rough: 0.5, breath: 0.35, cps: 38, sway: 0.06, font: 'uncial-antiqua', px: 0.86 },
+  coyote:     { f: 150, size: 0.96, rough: 0.4, breath: 0.2, cps: 42, sway: 0.07, font: 'macondo', px: 1.06 }, coyote2: { f: 150, size: 0.96, rough: 0.4, breath: 0.2, cps: 42, sway: 0.07, font: 'macondo', px: 1.06 },
+  guardagujas:{ f: 182, size: 1.06, rough: 0.25, cps: 60, sway: 0.14, font: 'zilla-slab', px: 0.94 }, tornero: { f: 86, size: 0.82, rough: 0.45, cps: 50, sway: 0.12, font: 'permanent-marker', px: 0.8 },
+  perdidos:   { f: 144, size: 1.06, breath: 0.2, cps: 60, sway: 0.03, font: 'special-elite', px: 0.9 }, maquinas: { f: 98, size: 0.92, rough: 0.7, breath: 0.4, cps: 38, sway: 0.1, font: 'kalam', px: 0.98 },
+  portero:    { f: 94, size: 0.82, rough: 0.12, cps: 48, sway: 0.1, font: 'playfair-display', px: 0.94 }, gestorjefe: { f: 128, size: 1, rough: 0.02, breath: 0.15, cps: 60, sway: 0.03, font: 'special-elite', px: 0.92 },
+  esperador:  { f: 132, size: 1.02, rough: 0.45, breath: 0.3, cps: 42, sway: 0.16, font: 'courgette', px: 0.92 }, campanero: { f: 110, size: 0.86, rough: 0.3, cps: 56, sway: 0.26, font: 'metamorphous', px: 0.82 },
+  cain:       { f: 142, size: 1.04, rough: 0.1, cps: 58, sway: 0.16, font: 'zilla-slab', px: 0.94 }, postera: { f: 188, size: 1.02, rough: 0.2, cps: 62, sway: 0.2, font: 'merienda', px: 0.86 },
+  micaela:    { f: 174, size: 1.04, rough: 0.2, breath: 0.2, cps: 46, sway: 0.05, font: 'zilla-slab', px: 0.94 }, viejopike: { f: 88, size: 0.94, rough: 0.75, breath: 0.45, cps: 34, sway: 0.08, font: 'kalam', px: 0.98 },
+  // Jefes de la segunda mitad
+  rosaura:    { f: 160, size: 0.98, rough: 0.4, breath: 0.3, cps: 42, sway: 0.08, font: 'uncial-antiqua', px: 0.86 }, jonas: { f: 78, size: 0.78, rough: 0.3, cps: 40, sway: 0.02, font: 'zilla-slab', px: 0.94 },
+  maquinista: { f: 58, size: 0.72, rough: 0.6, breath: 0.5, cps: 36, sway: 0.02, font: 'smokum', px: 1.26, double: 1.5 }, sujeto: { f: 196, size: 1.08, rough: 0.35, breath: 0.45, cps: 36, sway: 0.12, font: 'jim-nightshade', px: 1.26, double: 1.02 },
+  falsario:   { f: 134, size: 1.06, rough: 0.02, breath: 0.1, cps: 62, sway: 0.07, font: 'fondamento', px: 1 }, traidor: { f: 78, size: 0.88, rough: 0.05, breath: 0.1, cps: 50, sway: 0.02, font: 'almendra', px: 1.04 },
 };

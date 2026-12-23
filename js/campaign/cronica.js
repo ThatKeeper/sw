@@ -20,10 +20,10 @@ const Chron = {
   // Estado de una ficha: 0 desconocida, 1 descubierta, 2 investigada en parte, 3 completa
   state(id) { if (Camp.S.log['f:' + id] === undefined) return 0; const n = this.notes(id), k = n.filter(q => q[2]).length; return k === n.length ? 3 : k > 1 ? 2 : 1; },
   STATES: ['Desconocido', 'Descubierto', 'Investigado en parte', 'Completo'],
-  // Cuándo: el calendario está parado, así que se cuenta desde la tumba
-  when(k) { const t = Camp.S.log[k] || 0, h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return t < 60 ? '7 de agosto, mediodía. Recién salido de la tumba' : `7 de agosto, mediodía. A ${h ? h + ' h ' : ''}${m} min de la tumba`; },
+  // Cuándo: sin sol ni relojes, se cuenta desde la tumba
+  when(k) { const t = Camp.S.log[k] || 0, h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return t < 60 ? 'Recién salido de la tumba' : `A ${h ? h + ' h ' : ''}${m} min de la tumba`; },
   mission(id) { return MISSIONS.find(m => m.id === id); }, get track() { return this.mission(Camp.S.track) || MISSIONS[0]; },
   status(m) { const i = Missions.step(m); return i < 0 ? 'oculto' : Missions.done(m) ? 'cumplido' : 'abierto'; },
-  // Una relación lleva a otra página: 'lucia' es una ficha, 'm:pozo' un encargo
+  // Una relación lleva a otra página: 'nela' es una ficha, 'm:pozo' un encargo
   link(id) { const m = id.startsWith('m:') && this.mission(id.slice(2)); if (m) return Missions.step(m) < 0 ? null : ['misiones', m.id, m.title, 'encargo']; return FICHAS[id] && this.state(id) ? ['papeles', id, FICHAS[id][1], CLASES[FICHAS[id][0]][1]] : null; },
 };
