@@ -4,6 +4,7 @@
 // Necesita: npm i -g playwright (con Chromium) y ffmpeg en el PATH.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), zlib = require('zlib'), root = path.join(__dirname, '..'), A = path.join(root, 'assets');
 const { chromium } = require('playwright'), pack = require('./empaquetar-assets.js'), args = process.argv.slice(2), all = args.includes('--todo'), only = args.filter(a => a[0] !== '-'), want = k => !only.length || only.includes(k);
+{ const odd = args.filter(a => !['sprites', 'musica', 'sonidos', 'fondos', '--todo', '--firma'].includes(a)); if (odd.length) { console.error(`No conozco ${odd.join(', ')}. Vale: sprites musica sonidos fondos --todo --firma. Sin nada, exporta todo lo que no hayas sustituido.`); process.exit(1); } }
 const md5 = b => crypto.createHash('md5').update(b).digest('hex').slice(0, 12), genF = path.join(A, 'generado.json'), gen = fs.existsSync(genF) ? JSON.parse(fs.readFileSync(genF)) : {}, kept = [];
 const mine = rel => { const f = path.join(A, rel); return !all && gen[rel] && fs.existsSync(f) && md5(fs.readFileSync(f)) !== gen[rel]; };
 const put = (rel, buf) => { if (mine(rel)) { kept.push(rel); return; } const f = path.join(A, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); gen[rel] = md5(buf); };

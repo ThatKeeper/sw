@@ -38,7 +38,7 @@ class Enemy {
       else if (front && !o.blast) { clean = !!o.fine; n = o.fine ? n * 0.5 : o.melee ? 0 : n * 0.15; }
     } else if (K.guard) { const g = K.guard(this, n, o); n = g.n; clean = g.clean; head = !!g.head; if (head) n *= o.head || CFG.dmg.head; }
     else if (!o.melee && !o.blast && o.y < this.y - this.h + 9) { head = true; n *= o.head || CFG.dmg.head; }
-    this.hp -= n; this.flash = clean ? 0.08 : 0; this.lastHead = head;
+    n = Asist.bite(n); this.hp -= n; this.flash = clean ? 0.08 : 0; this.lastHead = head;
     if (this.kind === 'dummy') this.wob = 0.4;
     else if (!K.heavy) {
       this.stun = Math.max(this.stun, o.melee ? 0.45 : o.blast ? 0.7 : 0.13);
@@ -85,7 +85,7 @@ class Enemy {
     if (this.asleep) return; const p = Game.player;
     this.flash = Math.max(0, this.flash - dt); this.drop = Math.max(0, this.drop - dt); this.cd -= dt; this.t += dt; this.hop -= dt;
     if (this.broken > 0 && (this.broken -= dt) <= 0) this.hp = Math.max(this.hp, this.maxHp * 0.4);
-    if (this.burn > 0) { this.burn -= dt; this.hp -= 9 * dt; if (Math.random() < dt * 14) FX.add(this.x + rnd(-6, 6), this.y - rnd(4, this.h), rnd(-10, 10), -40, 0.4, pick([PAL.ember[2], PAL.ember[3]]), 2, -60); if (this.hp <= 0) return this.die({ dir: 1 }); }
+    if (this.burn > 0) { this.burn -= dt; this.hp -= Asist.bite(9 * dt); if (Math.random() < dt * 14) FX.add(this.x + rnd(-6, 6), this.y - rnd(4, this.h), rnd(-10, 10), -40, 0.4, pick([PAL.ember[2], PAL.ember[3]]), 2, -60); if (this.hp <= 0) return this.die({ dir: 1 }); }
     if (this.wob) this.wob = Math.max(0, this.wob - dt);
     if (this.kind === 'dummy') return;
     if (this.rising > 0) {

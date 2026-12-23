@@ -15,6 +15,7 @@ Las pantallas son HTML con texturas dibujadas por el juego; el indicador de la p
 | `js/ui/sonidos.js` | Sonidos propios de la interfaz, volúmenes por canal y rótulos de sonido |
 | `js/ui/controles.js` | `ACTIONS`, `Keys`, `Pad`, `Aid` (ayuda al apuntar) |
 | `js/ui/ajustes.js` | `Opts`: tabla de opciones, guardado y reasignación |
+| `js/asistido.js` | `Asist`: filas de la pestaña Asistido y lo que cada una cambia en el juego |
 | `js/ui/cuadernos.js` | `Books`: cuaderno, encargos, expedientes, alforja |
 | `js/ui/mapa.js` | `Chart`: mapa en papel y tinta. Se arrastra, se acerca con la rueda y Sexto anota al margen |
 | `js/ui/bandolera.js` | `Bando`: las armas colgadas de la bandolera, con sus cartuchos y su truco |

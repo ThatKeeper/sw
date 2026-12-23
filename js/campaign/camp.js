@@ -22,7 +22,7 @@ const Camp = {
   get pieces() { return Math.max(0, this.count('pieza:') - this.S.mods.length); },
 
   start(slot, S) {
-    this.slot = slot; this.S = S || this.blank(); Game.camp = true; Game.styleV = 0; Game.kills = 0; Game.recent = []; Game.slow = Game.frozen = Game.acc = 0; Game.wave = 0; this.dead = {}; this.amb = this.boss = this.timer = this.focus = this.trans = null; this.room = null; this.onBell = false; this.queue = []; Special.reset(); UI.gunEvent('');
+    this.slot = slot; this.S = S || this.blank(); Asist.fresh(); Asist.adopt(this.S); Game.camp = true; Game.styleV = 0; Game.kills = 0; Game.recent = []; Game.slow = Game.frozen = Game.acc = 0; Game.wave = 0; this.dead = {}; this.amb = this.boss = this.timer = this.focus = this.trans = null; this.room = null; this.onBell = false; this.queue = []; Special.reset(); UI.gunEvent('');
     Game.player = new Player(0, 0); Eye.v = this.S.eye; this.gear(true); Game.player.hp = clamp(this.S.hp, 1, this.maxHp); Missions.sync(); Game.setMode('play');
     const at = this.S.at || (S ? { obj: this.S.rest.id } : { x: 31 * T, y: 22 * T }); this.load(ROOMS[this.S.room] ? this.S.room : 'seis', at); this.trans = { out: false, t: 0.5 };
     if (!S) Prologo.begin(); else if (S.moved) { UI.news('Partida puesta al día', 'Ya no hay calderilla por el suelo', `Lo que llevabas de más se te ha pagado: ${S.moved} de plata`); delete S.moved; }
@@ -85,14 +85,14 @@ const Camp = {
     if (this.timer) { this.timer.t -= real; if (this.timer.t <= 0) { const f = this.timer; this.timer = null; f.fail && f.fail(); } }
     if (this.dirty) { this.dirty = false; this.save(); }
   },
-  unsafe(n) { const p = Game.player, s = this.safe; p.x = s.x; p.y = s.y; p.vx = p.vy = 0; p.hook = null; p.still = 0.25; if (n) { p.inv = 0; p.hurt(n, s.x); p.vx = p.vy = 0; } p.inv = Math.max(p.inv, 1); this.trans = this.trans || { out: false, t: 0.25 }; VFX.puff(s.x, s.y, 5); },
+  unsafe(n) { const p = Game.player, s = this.safe; p.x = s.x; p.y = s.y; p.vx = p.vy = 0; p.hook = null; p.still = 0.25; if (n) { p.inv = 0; p.hurt(n, s.x, true); p.vx = p.vy = 0; } p.inv = Math.max(p.inv, 1); this.trans = this.trans || { out: false, t: 0.25 }; VFX.puff(s.x, s.y, 5); },
   hazards(dt, p) {
-    const w = World; if (Game.god) return;
+    const w = World; if (Game.god || Asist.god) return;
     for (const dx of [-4, 0, 4]) { const t = w.at(Math.floor((p.x + dx) / T), Math.floor((p.y - 2) / T)); if (t === SPIKE) { Sfx.play('pua'); VFX.ink(p.x, p.y, 0, 10, PAL.crimson[2]); return this.unsafe(CFG.spikes); } if (t === OOZE) { Sfx.play('escupe'); return this.unsafe(CFG.ooze); } }
-    this.gasIn = false; if (!this.one('h_mascara')) for (const g of w.gas) if (p.x > g.x0 && p.x < g.x1 && p.y - 10 > g.y0 && p.y - 10 < g.y1) { this.gasIn = true; this.gasT = (this.gasT || 0) + dt; p.hp -= CFG.gas * dt; if (this.gasT > 0.5) { this.gasT = 0; Sfx.play('tos'); p.flash = 0.05; } if (p.hp <= 0) { p.hp = 1; p.inv = 0; p.hurt(5, p.x + 1); } }
-    for (const q of this.pools) { q.t -= dt; if (Math.abs(p.x - q.x) < 12 && Math.abs(p.y - q.y) < 6) p.hurt(8, p.x + (p.vx || 1)); } if (this.pools.length) this.pools = this.pools.filter(q => q.t > 0);
+    this.gasIn = false; if (!this.one('h_mascara')) for (const g of w.gas) if (p.x > g.x0 && p.x < g.x1 && p.y - 10 > g.y0 && p.y - 10 < g.y1) { this.gasIn = true; this.gasT = (this.gasT || 0) + dt; p.hp -= CFG.gas * dt * (Asist.on ? Asist.v.xp : 1); if (this.gasT > 0.5) { this.gasT = 0; Sfx.play('tos'); p.flash = 0.05; } if (p.hp <= 0) { p.hp = 1; p.inv = 0; p.hurt(5, p.x + 1, true); } }
+    for (const q of this.pools) { q.t -= dt; if (Math.abs(p.x - q.x) < 12 && Math.abs(p.y - q.y) < 6) p.hurt(8, p.x + (p.vx || 1), true); } if (this.pools.length) this.pools = this.pools.filter(q => q.t > 0);
     for (const v of w.presses) { const was = v.y, u = ((Game.time + v.ph) % v.per) / v.per, len = v.bot - v.top; v.warn = u > 0.42 && u < 0.6; v.y = u < 0.6 ? 0 : u < 0.68 ? (u - 0.6) / 0.08 * len : u < 0.78 ? len : (1 - (u - 0.78) / 0.22) * len; if (was < len && v.y >= len) { Sfx.play('slam'); if (Math.abs(p.x - v.x) < 260) Game.shake(3); VFX.puff(v.x + v.w / 2, v.bot, 6); } if (u > 0.6 && u < 0.78) { if (p.x > v.x - 3 && p.x < v.x + v.w + 3 && p.y - p.h < v.top + v.y && p.y > v.top) return this.unsafe(24); for (const e of Game.enemies) if (!KINDS[e.kind].heavy && !e.dead && e.x > v.x && e.x < v.x + v.w && e.y - e.h < v.top + v.y && e.y > v.top) e.damage(80, { dir: 1, blast: true }); } }
-    if (w.flood > 0) { w.flood = Math.min(1, w.flood + dt / 1.5); if (p.y > 15 * T - 3 && p.ground && w.flood >= 1) { this.floodT = (this.floodT || 0) + dt; if (this.floodT > 0.45) { this.floodT = 0; p.hurt(9, p.x + 1); p.vy = -180; } } else this.floodT = 0; }
+    if (w.flood > 0) { w.flood = Math.min(1, w.flood + dt / 1.5); if (p.y > 15 * T - 3 && p.ground && w.flood >= 1) { this.floodT = (this.floodT || 0) + dt; if (this.floodT > 0.45) { this.floodT = 0; p.hurt(9, p.x + 1, true); p.vy = -180; } } else this.floodT = 0; }
   },
 
   // --- Emboscadas y jefes ---
@@ -164,7 +164,7 @@ const Camp = {
   },
   take(id) { const it = ITEMS[id]; this.set(id); Sfx.play('learn'); Game.slow = 0.6; VFX.concentrate(Game.player.x, Game.player.y - 14, 0.4, PAL.ember[1]); Menus.found(it); if (it.gun) Game.player.draw(it.gun); },
   rest(o) { const p = Game.player, S = this.S; Sfx.play('descanso'); S.rest = { room: this.room.id, id: o.id }; S.at = { obj: o.id }; this.set('desc:' + this.room.id + ':' + o.id); this.refresh(); this.save(); Menus.open('rest'); },
-  refresh() { const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
+  refresh() { Asist.fresh(); const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
   // Dejarlo estar: de vuelta a la última vela y, si ya estás en su sala, a Seis Tumbas. Así ningún atajo deja a nadie encerrado
   get exitTo() { const R = this.S.rest; return this.room.id !== R.room || R.room === 'seis' ? R : { room: 'seis', id: 'r_seis' }; },
   retreat() { const S = this.S; if (this.one('prologo')) return; const R = this.exitTo; S.rest = { ...R }; S.deaths--; this.respawn(); this.save(); },

@@ -29,6 +29,7 @@ const CFG = {
     // Ritmo de carga. Antes de seatMin la bala se cae; dentro de la ventana entra "fina".
     seatMin: [0.17, 0.115],     // [novato, manos de pistolero]
     seatWindow: [0.13, 0.16],
+    slack: 0, sure: false,      // modo asistido: margen extra y "siempre fina" (js/asistido.js)
     fumble: 0.24,
     buffer: 0.18,
   },

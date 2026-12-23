@@ -54,7 +54,7 @@ const Pad = {
 };
 // ASISTENCIA DE PUNTERÍA: corrige el ángulo hacia el enemigo más centrado. Con mando, siempre ayuda un poco.
 const Aid = {
-  level: 0, get k() { return Math.max(this.level, Pad.on || Touch.on ? 1 : 0); },
-  aim(p, a) { const k = this.k; if (!k || Eye.on) return a; const cone = [0, 0.11, 0.2][k]; let best = null; for (const e of Game.enemies) { if (e.dead || e.under || e.asleep || e.rising > 0) continue; const x = e.x - p.sx, y = e.y - e.h * 0.55 - p.sy, d = Math.hypot(x, y); if (d > 340) continue; const q = Math.atan2(y, x), u = Math.atan2(Math.sin(q - a), Math.cos(q - a)); if (Math.abs(u) < cone + 6 / d && (!best || Math.abs(u) < Math.abs(best.u)) && World.sees(p.sx, p.sy, e.x, e.y - e.h * 0.55)) best = { u }; } return best ? a + best.u * [0, 0.6, 0.9][k] : a; },
+  level: 0, get k() { return Asist.seek ? 3 : Math.max(this.level, Pad.on || Touch.on ? 1 : 0); },
+  aim(p, a) { const k = this.k; if (!k || Eye.on) return a; const cone = [0, 0.11, 0.2, 0.7][k]; let best = null; for (const e of Game.enemies) { if (e.dead || e.under || e.asleep || e.rising > 0) continue; const x = e.x - p.sx, y = e.y - e.h * 0.55 - p.sy, d = Math.hypot(x, y); if (d > (k > 2 ? 460 : 340)) continue; const q = Math.atan2(y, x), u = Math.atan2(Math.sin(q - a), Math.cos(q - a)); if (Math.abs(u) < cone + 6 / d && (!best || Math.abs(u) < Math.abs(best.u)) && World.sees(p.sx, p.sy, e.x, e.y - e.h * 0.55)) best = { u }; } return best ? a + best.u * [0, 0.6, 0.9, 1][k] : a; },
 };
 addEventListener('gamepadconnected', () => { UI.say('Mando conectado'); }); addEventListener('gamepaddisconnected', () => { Pad.use(false); if (Game.mode === 'play') Game.togglePause(); });

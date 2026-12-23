@@ -100,7 +100,7 @@ const Render = {
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if ((mode === 'play' || mode === 'debug') && !document.body.dataset.bare) Hud.show(w, h);
     }
-    if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Cues.draw(G, cam, w, h, this.dt || 0.016); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
+    if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Cues.draw(G, cam, w, h, this.dt || 0.016); Asist.draw(G, cam); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
     if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
     if (Secret.boxes || Secret.solids || Secret.info) Secret.draw(G, cam, w, h, this.dt || 0.016);
     screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height); if (Hud.over) screenG.drawImage(Hud.over, 0, 0, View.cv.width, View.cv.height);

@@ -2,7 +2,7 @@
 // Las claves v, z, m, s, t y p vienen de versiones anteriores y conservan su significado.
 const Opts = {
   KEY: 'seis-tumbas-opciones', tab: 'video', now: {}, wait: null,
-  TABS: { video: ['Vídeo', 'pantalla'], audio: ['Sonido', 'sonido'], tactil: ['Táctil', 'mano'], controles: ['Controles', 'tecla'], juego: ['Juego', 'tambor'], acceso: ['Accesibilidad', 'ojo'] },
+  TABS: { video: ['Vídeo', 'pantalla'], audio: ['Sonido', 'sonido'], tactil: ['Táctil', 'mano'], controles: ['Controles', 'tecla'], juego: ['Juego', 'tambor'], asist: ['Asistido', 'herradura'], acceso: ['Accesibilidad', 'ojo'] },
   LIST: [ // [clave, pestaña, nombre, tipo, valor inicial, opciones o id, explicación]
     ['fs', 'video', 'Pantalla completa', 'on', false, 'full', 'El navegador la activa con la primera tecla o clic de cada visita.'],
     ['rs', 'video', 'Resolución', 'sel', 1, [[1, 'La de la pantalla'], [0.75, 'Tres cuartos'], [0.5, 'La mitad']], 'Bajarla alivia al equipo. El dibujo se ve menos nítido.'],
@@ -21,12 +21,13 @@ const Opts = {
     ['p', 'acceso', 'Letra sencilla en todas partes', 'on', false, 'plain', 'Todos los personajes y cuadernos usan la misma letra.'], ['t', 'acceso', 'Velocidad de los diálogos', 'sel', 1, [[0.6, 'Pausada'], [1, 'Normal'], [1.8, 'Rápida'], [99, 'Al instante']], '', 'txtSpeed'],
     ['cc', 'acceso', 'Rótulos de los sonidos', 'on', false, 'captions', 'Escribe los sonidos importantes: campanas, rejas, golpes, avisos.'], ['ar', 'acceso', 'Señalar de dónde viene el ruido', 'on', false, 'arrows', 'Marca en el borde los enemigos que suenan fuera de la pantalla.'],
     ['s', 'acceso', 'Sacudidas y líneas de acción', 'on', true, 'shake'], ['rm', 'acceso', 'Reducir el movimiento', 'on', false, 'calm', 'Los menús cambian sin deslizarse y el fuego no suelta chispas.'],
+    ...Asist.LIST,
   ],
   row(k) { return this.LIST.find(r => r[0] === k); }, id(r) { return r[7] || (typeof r[5] === 'string' ? r[5] : 'opt-' + r[0]); }, get(k) { return this.now[k]; },
   // Los controles son la fuente: apply() lee cada uno y lo pone en marcha
   read() { for (const r of this.LIST) { const q = $(this.id(r)); this.now[r[0]] = r[3] === 'on' ? q.checked : +q.value; } },
   apply() {
-    this.read(); const o = this.now, g = o.g / 100, b = document.body, S = document.documentElement.style; Sfx.setVol(o.v / 100 * g, o.m / 100 * g); Sfx.buses(o.u / 100 * g, o.a / 100 * g, o.z / 114 * g);
+    this.read(); const o = this.now; Asist.apply(o); const g = o.g / 100, b = document.body, S = document.documentElement.style; Sfx.setVol(o.v / 100 * g, o.m / 100 * g); Sfx.buses(o.u / 100 * g, o.a / 100 * g, o.z / 114 * g);
     Talk.speed = o.t; Talk.plain = o.p; Game.shakeOn = o.s; VFX.calm = !o.s || o.rm; b.classList.toggle('calm', o.rm); b.classList.toggle('contrast', o.co); b.classList.toggle('plainfont', o.p); S.setProperty('--ui', o.us); b.dataset.guide = o.gu; Hud.guide = o.gu; UI.goalMode = o.ob; Hud.marks = o.wm; Hud.numbers = o.hn; Aid.level = o.ai; Cues.captions = o.cc; Cues.arrows = o.ar; Pad.sens = 0.4 + o.ps / 50; Touch.buzz = o.tb; Touch.full = o.tf; S.setProperty('--to', 0.25 + o.to / 133); if (Touch.size !== o.tz || Touch.flip !== o.tl) { Touch.size = o.tz; Touch.flip = o.tl; b.classList.toggle('zurdo', o.tl); if (Touch.on) Touch.measure(); } Pad.rumble = o.rb;
     ART.halos = o.q > 0; ART.fog = [0, 0.3, 0.5][o.q]; ART.stains = o.q > 1; FX.keep = o.fx; Game.fpsMax = o.fp; const dust = Math.round(46 * o.fx); if (View.res !== o.rs || View.hud !== o.hs || ART.dust !== dust) { View.res = o.rs; View.hud = o.hs; ART.dust = dust; if (document.body.classList.contains('ready')) { Render.resize(); if (Game.mode !== 'title') Game.snapCam(); } }
   },
@@ -38,7 +39,7 @@ const Opts = {
   reset() { for (const r of this.LIST) { const q = $(this.id(r)); if (r[3] === 'on') q.checked = r[4]; else q.value = r[4]; } Keys.reset(); this.keys(); this.full(false); this.apply(); this.save(); UI.say('Opciones de fábrica'); },
   build() {
     const box = $('optBody'); box.replaceChildren(...Object.keys(this.TABS).map(t => { const f = el('fieldset', '', ...this.LIST.filter(r => r[1] === t).map(r => this.control(r))); f.dataset.tab = t; f.setAttribute('aria-label', this.TABS[t][0]); return f; }));
-    const game = box.querySelector('[data-tab=juego]'), easy = this.line('Recibir menos daño', el('input'), 'Solo para esta partida. Se puede cambiar cuando quieras.'); easy.classList.add('camp-only'); const q = easy.querySelector('input'); q.type = 'checkbox'; q.id = 'easy'; q.onchange = () => { if (Game.camp) { Camp.S.easy = q.checked; Camp.save(); } }; game.prepend(easy);
+    Asist.lay(box.querySelector('[data-tab=asist]'));
     box.querySelector('[data-tab=controles]').append(el('div', 'keyhead', el('span', '', 'Acción'), el('span', '', 'Teclado y ratón'), el('span', '', 'Mando')), Object.assign(el('div', 'keylist'), { id: 'keylist' }), Kit.btn('side', 'Restablecer los controles', () => { Keys.reset(); this.keys(); this.save(); }, { icon: 'atras' })); this.keys(); this.show(this.tab);
   },
   line(name, ctl, help) { return el('label', 'opt', el('span', '', name, help && el('small', '', help)), ctl); },

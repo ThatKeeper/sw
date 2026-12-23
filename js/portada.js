@@ -19,7 +19,7 @@ const Title = {
       const x = Kit.btn('danger', 'Borrar', () => sure(x, '¿Seguro?', () => { Camp.wipe(n); Sfx.play('uiCarpeta'); this.slots(); $('slot' + n).focus(); }), { snd: '' }); x.classList.add('del'); x.setAttribute('aria-label', 'Borrar la partida de la ranura ' + n); return el('div', 'slotrow', big, x);
     }; $('slots').replaceChildren(...[1, 2, 3].map(n => row(n, Camp.read(n))), ...(Secret.on ? [row('pruebas', Camp.read('pruebas'), 'Partida de pruebas')] : []));
   },
-  opts(on) { if (on) { this.from = document.activeElement; document.body.dataset.opts = 1; $('easy').checked = !!(Game.camp && Camp.S.easy); Opts.show(Opts.tab); const b = $('optTabs').querySelector('.on'); b.focus({ preventScroll: true }); Sfx.play('uiEngrane'); } else { Opts.stop(); delete document.body.dataset.opts; Opts.save(); Sfx.play('uiAtras'); if (this.from) this.from.focus({ preventScroll: true }); } },
+  opts(on) { if (on) { this.from = document.activeElement; document.body.dataset.opts = 1; Opts.show(Opts.tab); const b = $('optTabs').querySelector('.on'); b.focus({ preventScroll: true }); Sfx.play('uiEngrane'); } else { Opts.stop(); delete document.body.dataset.opts; Opts.save(); Sfx.play('uiAtras'); if (this.from) this.from.focus({ preventScroll: true }); } },
   leave() { // cerrar de verdad solo es posible en una ventana propia; si no, se despide y lo dice
     window.close(); setTimeout(() => { if (window.closed) return; $('bye').textContent = 'El navegador no deja que una página se cierre sola. Tus partidas ya están guardadas: puedes cerrar esta pestaña.'; Sfx.quiet = true; Assets.hush?.(); }, 150);
   },

@@ -51,6 +51,9 @@ Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se al
 ## Rendimiento
 Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.
 
+## Modo asistido
+`js/asistido.js` (`Asist`) guarda los valores y el resto del juego le pregunta: `wound` (daño que recibes, con las trampas aparte), `bite` (tus golpes), `slow` (enemigos y sus balas), `speed` (el bucle entero), `dash`, `lives`, `rise`, `hold` (el tiempo parado del dash). Apagado, todo devuelve el valor neutro. La recarga solo conoce `CFG.gun.slack` y `CFG.gun.sure`, para que las armas sigan probándose sin navegador. Una ayuda nueva es una fila en `Asist.LIST` y una pregunta donde haga falta.
+
 ## Movimiento y móvil
 `js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola.
 

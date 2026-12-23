@@ -1,0 +1,39 @@
+/* EN EL MÓVIL. Los botones los dibuja y coloca js/ui/tactil.js; aquí, su capa y lo que cambia de sitio o de tamaño para que quepan los pulgares. */
+#touch { position: fixed; inset: 0; display: none; z-index: 3; touch-action: none; -webkit-tap-highlight-color: transparent; opacity: var(--to, .85); }
+body.touch[data-mode=play] #touch { display: block; } body[data-bare] #touch { display: none !important; }
+#touch .probe { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.tb, .ts { position: absolute; image-rendering: pixelated; pointer-events: none; } .tb.off { display: none; } .ts { left: 0; top: 0; will-change: transform; } #touch:not(.go) .ts { opacity: .45; }
+body[data-wheel] #touch { opacity: .25; }
+
+/* Una web no debe moverse, ampliarse ni seleccionarse bajo los dedos */
+body.touch { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation; cursor: auto; position: fixed; inset: 0; }
+body.touch kbd, body.touch #steps, body.touch #esc { display: none; }
+body.touch .installs { display: block; position: fixed; right: max(.9rem, env(safe-area-inset-right)); bottom: max(.5rem, env(safe-area-inset-bottom)); width: 19rem; text-align: right; font-size: 1rem; line-height: 1.2; } body.touch #title[data-view]:not([data-view=inicio]) .installs { display: none; } body.touch #last { max-width: 26em; } body.touch .installs:empty { display: none; }
+
+html:has(body.touch) { font-size: calc(clamp(11.5px, 3.3vh, 22px) * var(--ui)); }
+
+/* Durante la partida */
+body.touch #prompt { left: var(--pc, 50%); top: auto; bottom: calc(.7rem + var(--in-b, 0px) * .6); transform: translateX(-50%); min-height: 3.4rem; font-size: 1.25rem; padding: .4em 1.1em .45em .8em; z-index: 4; }
+body.touch #goal { top: calc(.7rem + var(--in-t, 0px)); left: 50%; max-width: 27rem; transform: translate(-50%, -1rem); } body.touch #goal.on { transform: translate(-50%, 0); }
+body.touch #purse { top: calc(.9rem + var(--in-t, 0px)); right: calc(var(--in-r, 0px) + var(--tu, 60px) * 2); } body.touch.zurdo #purse { right: auto; left: calc(var(--in-l, 0px) + var(--tu, 60px) * 2); }
+body.touch #news { top: calc(3.6rem + var(--in-t, 0px)); right: calc(var(--in-r, 0px) + var(--tu, 60px) * 1.7); width: 23rem; padding: .5rem .8rem; font-size: 1.05rem; line-height: 1.15; } body.touch:has(#news.on) #goal { opacity: 0; } body.touch.zurdo #news { right: auto; left: calc(var(--in-l, 0px) + var(--tu, 60px) * 1.7); }
+body.touch #jot { right: auto; left: 50%; bottom: 5.2rem; transform: translateX(-50%); } body.touch #hint { bottom: 34%; font-size: 1.35rem; padding: 0 22%; }
+body.touch #wave { left: 50%; transform: translateX(-50%); } body.touch #rank { top: 2.4rem; right: 50%; transform: translateX(50%); }
+
+/* Pantallas: márgenes para la muesca, letra que llena y botones que se aciertan con el pulgar */
+body.touch :is(#title, #pause, #dead, #fin, #opts, #menu) { padding: max(.5rem, env(safe-area-inset-top)) max(.7rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.7rem, env(safe-area-inset-left)); }
+body.touch :is(.screen, .side, .page, #optBody, #menuBody, .mapbox, .mapside, #talk) { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+body.touch #title { padding-left: max(2.4rem, calc(env(safe-area-inset-left) + 1rem)); }
+body.touch .menu { grid-template-columns: auto auto; column-gap: 2.4rem; justify-content: start; margin: .5rem 0 .3rem; } body.touch .menu button { font-size: 1.45rem; padding-top: .42em; padding-bottom: .42em; } body.touch .menu .big { grid-column: 1 / -1; font-size: 2.1rem; }
+body.touch .sheet { width: 100%; height: 100%; } body.touch .cabinet { width: 100%; height: 100%; padding: .7rem 1.1rem; } body.touch .board { width: min(66rem, 100%); padding: 1.1rem 1.5rem; }
+body.touch .k-tab { padding: .6em .85em .65em .65em; } body.touch #optTabs .k-tab { padding-left: .5em; padding-right: .5em; } body.touch .k-tab .badge { margin-left: .2em; } body.touch .rowbtn { min-height: 3.1rem; } body.touch .k-link { min-height: 2.6rem; } body.touch .k-pick { min-height: 2.7rem; padding-right: .8em; } body.touch #talkAsk .k-link { min-height: 3rem; }
+body.touch :is(select, input[type=checkbox]) { min-height: 2.9rem; } body.touch input[type=checkbox] { width: 4.6rem; height: 2.4rem; min-height: 0; } body.touch input[type=checkbox]::after { width: 1.9rem; } body.touch input[type=checkbox]:checked::after { left: auto; right: 2px; } body.touch input[type=range] { height: 2.6rem; width: 15rem; } body.touch input[type=range]::-webkit-slider-thumb { width: 1.9rem; height: 2.4rem; }
+body.touch .split { grid-template-columns: minmax(13rem, 21rem) 1fr; } body.touch .split.bag { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); } body.touch .page { padding: .9rem 1.2rem 1.4rem; } body.touch .mapside { width: 17rem; padding: .7rem; } body.touch .page .stamp { right: 1rem; top: .9rem; }
+body.touch .keys { columns: 3 14rem; } body.touch #pause .tip { display: none; } body.touch #pause .keygroup li { display: block; padding: .2em 0; line-height: 1.2; } body.touch #pause .keygroup li::before { content: "· "; color: var(--brass); }
+body.touch #talk { bottom: calc(.6rem + env(safe-area-inset-bottom) * .5); font-size: 1.62rem; max-height: 86vh; } body.touch .mapbox { touch-action: pan-x pan-y; }
+body.touch #cineArt { width: min(94vw, 118vh); } body.touch #cineText { min-height: 3.2em; } body.touch #cineKeys { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: max(.7rem, env(safe-area-inset-top)); display: flex; align-items: center; gap: 1rem; text-shadow: 1px 1px 0 #000; }
+
+/* De pie no se juega: el teléfono se tumba */
+#gira { display: none; } @media (orientation: portrait) { body.touch #gira { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 2rem; text-align: center; background: #0b0608f5; font-size: 1.35rem; color: var(--dim); } #gira b { font: 2rem/1.1 var(--f-title); color: var(--bone); } .girar { width: 5.5rem; height: 9.5rem; border: .4rem solid #8a6748; box-shadow: inset 0 0 0 .3rem var(--ink), inset 0 0 0 .6rem #4d1418; animation: tumba 2.6s ease-in-out infinite; } html:has(body.touch) { font-size: 16px; } }
+@keyframes tumba { 0%, 25% { transform: none; } 60%, 90% { transform: rotate(-90deg); } 100% { transform: none; } }
+body.touch .tagline { top: 3.9rem; left: 1rem; right: 38%; text-align: left; } body.touch .tagline b { font-size: 1.45rem; } body.touch .tagline span { font-size: 1.1rem; } body.touch .slot .photo { width: 4.6rem; } body.touch .slot { padding: .35rem .8rem; }

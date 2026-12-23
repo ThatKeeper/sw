@@ -36,6 +36,14 @@ Hace falta servir la carpeta por **https** (cualquier alojamiento de archivos es
 - **Recarga** hace siempre el paso que toca, con su franja dorada. **Arma**: un toque, la anterior; mantener, la rueda.
 - En Opciones, Táctil: tamaño, opacidad, zurdos y vibración. El modo de pruebas se abre tocando seis veces el título.
 
+## Modo asistido
+En Opciones, Asistido. Viene apagado; se enciende y se retoca cuando quieras, también desde la pausa. No cambia la historia ni los finales.
+
+- **El ritmo**: velocidad del juego (100 a 50 %) y de los enemigos (100 a 55 %), un dash más o sin límite, parar el tiempo para apuntar el dash, saltos sin límite.
+- **Los golpes**: daño que recibes (100 a 20 %), daño de las trampas, salud de los enemigos (100 a 25 %), levantarse al caer (una, tres o todas las veces) e invencible.
+- **Las armas**: bala fina con más margen o siempre, devolver balas con más margen, el arma busca al enemigo.
+- **El viaje**: petaca sin fondo y mapa completo.
+
 ## Mañas del cuerpo
 
 El dash y las armas se combinan. No hay que desbloquear nada, salvo tener el arma; la alforja apunta las que ya has hecho.
@@ -50,7 +58,7 @@ El dash y las armas se combinan. No hay que desbloquear nada, salvo tener el arm
 
 Todas las teclas y botones del mando se cambian en Opciones, Controles.
 
-La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay vídeo, sonido, controles, juego y accesibilidad; se guardan al momento.
+La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay vídeo, sonido, táctil, controles, juego, modo asistido y accesibilidad; se guardan al momento.
 
 ## Assets
 
@@ -99,6 +107,9 @@ node tests/navegador/movimiento.js
 ```
 ```bash
 node tests/navegador/movil.js
+```
+```bash
+node tests/navegador/asistido.js
 ```
 ```bash
 node tests/navegador/instalado.js

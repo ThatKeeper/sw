@@ -13,6 +13,7 @@
 | Misión principal, prólogo y 27 encargos; ocho expedientes, 40 papeles y 41 relicarios | |
 | Mapa de papel, bandolera de armas y libreta de encargos | |
 | Quince mañas de movimiento y armas, con sus poses, y sin que ninguna deje a nadie encerrado: la pausa devuelve a la última vela | Si se sienten bien en las manos |
+| Modo asistido: quince ayudas por separado, medidas una a una; apagado, el juego no cambia | Si las cantidades son las que cada persona necesita |
 | Versión para móvil: controles táctiles, menús, instalación y juego sin conexión, en cinco teléfonos y tabletas emulados | Teléfonos de verdad: tacto, fluidez, sonido en iPhone |
 | Guardado, tres ranuras, partidas de versiones anteriores, capítulos, Modo Oleadas | |
 
@@ -27,6 +28,7 @@
 | `navegador/trucos` | Petaca, los cuatro clics derechos, la moneda y la tienda |
 | `navegador/movimiento` | Las quince mañas: velocidades, distancias, daño y que el salto normal no ha cambiado |
 | `navegador/movil` | Cada control con toques reales de varios dedos, las cuatro recargas y que todo cabe en cinco pantallas |
+| `navegador/asistido` | Cada ayuda, encendida y apagada: daño, trampas, salud, velocidades, dash, saltos, levantarse, recarga, puntería, petaca, mapa y partidas con el antiguo «Recibir menos daño» |
 | `navegador/instalado`, `offline` | Se instala, abre sin red ni servidor, y la lista de archivos guardados está al día |
 | `navegador/bot` | Entradas al azar en las 163 salas; combate con los controles reales contra cada jefe |
 | `navegador/confines` | Partidas anteriores, compuertas de tres palancas, cerraduras, embargo de armas, Temple |

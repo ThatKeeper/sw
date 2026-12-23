@@ -29,7 +29,7 @@ class Revolver {
   count(kind) { return this.ch.filter(c => c === kind).length; }
   get loaded() { return this.count(LIVE) + this.count(FINE); }
   get seatMin() { return CFG.gun.seatMin[this.skill]; }
-  get seatEnd() { return this.seatMin + CFG.gun.seatWindow[this.skill]; }
+  get seatEnd() { return this.seatMin + CFG.gun.seatWindow[this.skill] + (CFG.gun.slack || 0); }
   get inRhythm() { return this.state === 'open' && this.since >= this.seatMin && this.since <= this.seatEnd; }
 
   // Guarda una acción pulsada un instante antes de tiempo.
@@ -73,11 +73,11 @@ class Revolver {
     let slot = -1;
     for (let i = 0; i < this.cap; i++) { const k = (this.idx + i) % this.cap; if (this.ch[k] === EMPTY) { slot = k; break; } }
     if (slot < 0) return this.emit(this.count(SPENT) ? 'blocked' : 'full');
-    if (this.since < this.seatMin) {
+    if (this.since < this.seatMin && !CFG.gun.sure) {
       this.fumbleT = CFG.gun.fumble; this.chain = 0; this.since = 9;
       return this.emit('fumble');
     }
-    const fine = this.inRhythm || !!this.blessed; // blessed: habilidad que afina la carga
+    const fine = this.inRhythm || !!this.blessed || !!CFG.gun.sure; // blessed: habilidad que afina la carga
     this.chain = fine ? this.chain + 1 : 0;
     this.ch[slot] = fine ? FINE : LIVE;
     this.idx = slot;

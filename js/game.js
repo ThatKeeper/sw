@@ -29,7 +29,7 @@ const Game = {
     this.player.gun.skill = this.skills.hands ? 1 : 0;
     this.wave = 0; this.fighting = false;
     this.snapCam(); this.setMode('play'); UI.hint('');
-    if (wave > 0) { this.wave = wave - 1; this.nextWave(); return; }
+    Asist.fresh(); if (wave > 0) { this.wave = wave - 1; this.nextWave(); return; }
     for (const [c, r] of [[20, 22], [41, 18], [53, 22]]) this.enemies.push(new Enemy('dummy', c * T, r * T));
     this.toast('Practica con los muñecos', 'Dispara a la campana cuando estés listo');
   },
@@ -134,6 +134,7 @@ const Game = {
   },
 
   nextWave() {
+    Asist.fresh();
     this.wave++; this.fighting = true; this.enemies = []; this.dummyBack = [];
     let list = WAVES[this.wave - 1];
     if (!list) { list = []; for (let i = 0; i < this.wave * 2 + 5; i++) list.push(i % 5 === 2 ? 'brute' : i % 2 ? 'gunner' : 'raider'); }
@@ -171,6 +172,7 @@ const Game = {
   step(dt) {
     if (this.camp && Camp.busy(dt)) return;
     if (this.frozen > 0) { this.frozen -= dt; return; }
+    if (Asist.hold(dt)) return;
     if (this.slow > 0) { this.slow -= dt; dt *= 0.35; }
     Wheel.update(dt); if (Wheel.on) dt *= CFG.radial; Eye.update(dt); const real = dt, slow = Eye.on || Eye.firing > 0; let pd = dt; if (slow) { dt *= CFG.eye.world; pd *= CFG.eye.hero; }
     this.time += dt;
@@ -182,7 +184,7 @@ const Game = {
     }
     if (this.mode !== 'play') return; // una interacción puede haber abierto un menú
     p.muzzle = Math.max(0, (p.muzzle || 0) - dt);
-    for (const e of this.enemies) if (!e.dead && !Secret.still) { Sfx.from = e; e.update(dt); Sfx.from = null; }
+    for (const e of this.enemies) if (!e.dead && !Secret.still) { Sfx.from = e; e.update(dt * Asist.slow); Sfx.from = null; }
     this.enemies = this.enemies.filter(e => !e.dead);
     if (this.delayed.length) { for (const d of this.delayed) d.t -= dt; const due = this.delayed.filter(d => d.t <= 0); if (due.length) { this.delayed = this.delayed.filter(d => d.t > 0); for (const d of due) d.fn(); } }
     World.update(dt); this.updateShots(dt); this.updateSouls(dt); FX.update(dt); this.runWaves(dt);
@@ -190,10 +192,10 @@ const Game = {
     this.styleV = Math.max(0, this.styleV - dt * (5 + this.rank * 3.2));
     this.moveCam(real);
   },
-  updateShots(dt) {
+  updateShots(real) {
     const p = this.player;
     for (const b of this.shots) {
-      b.life -= dt; if (b.kind === 'barreno') { Special.tick(b, dt); continue; } if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.grav) b.vy += CFG.gravity * b.grav * dt; if (b.ax) { b.vx += b.ax * dt; b.vy += b.ay * dt; } b.x += b.vx * dt; b.y += b.vy * dt;
+      const dt = b.mine ? real : real * Asist.slow; b.life -= dt; if (b.kind === 'barreno') { Special.tick(b, dt); continue; } if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.grav) b.vy += CFG.gravity * b.grav * dt; if (b.ax) { b.vx += b.ax * dt; b.vy += b.ay * dt; } b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.kind === 'pillar' || b.kind === 'spike') { // peligros anunciados que brotan en un punto fijo
         if (b.wait > 0) { if ((b.wait -= dt) <= 0) { Sfx.play(b.kind === 'pillar' ? 'rayo' : 'pua'); if (b.kind === 'pillar') this.shake(1.5); } continue; }
         if (b.kind === 'pillar' ? Math.abs(p.x - b.x) < 14 && p.y > b.y - 150 && p.y - p.h < b.y : Math.abs(p.x - b.x) < 12 && p.y > b.y - 30 && p.y - p.h < b.y) p.hurt(b.dmg, b.x + (p.x > b.x ? -1 : 1)); continue;
@@ -263,7 +265,7 @@ const Game = {
     const dt = Math.min(0.05, Math.max(0, now - (this.last ?? now)) / 1000); this.last = now;
     Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode);
     if (this.mode === 'play') {
-      this.acc += dt * Secret.speed;
+      this.acc += dt * Secret.speed * Asist.speed;
       while (this.acc >= STEP && this.mode === 'play') { Secret.step(STEP); this.step(STEP); Secret.after(); this.acc -= STEP; }
     } else if (this.mode === 'title') {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
