@@ -34,7 +34,7 @@ const Game = {
     this.toast('Practica con los muñecos', 'Dispara a la campana cuando estés listo');
   },
   toTitle() { // vuelve a la portada con la arena de fondo
-    this.camp = false; this.fighting = false; Eye.reset(); Hud.boss = null; this.enemies = []; this.shots = []; this.souls = []; this.delayed = []; FX.clear(); VFX.clear(); this.shakeV = 0; Covers.set(); Sfx.scene(null); this.setMode('title');
+    this.camp = false; this.fighting = false; Eye.reset(); Hud.boss = null; this.enemies = []; this.shots = []; this.souls = []; this.delayed = []; FX.clear(); VFX.clear(); this.shakeV = 0; Covers.set(); Sfx.scene(null); this.setMode('title'); Cloud.back();
   },
   setMode(m) { this.mode = m; Wheel.on = false; delete document.body.dataset.wheel; Input.clear(); UI.mode(m); },
   togglePause() {
@@ -263,7 +263,7 @@ const Game = {
     requestAnimationFrame(t => Game.loop(t));
     if (this.fpsMax && now - (this.shown || 0) < 1000 / this.fpsMax - 2) return; this.shown = now;
     const dt = Math.min(0.05, Math.max(0, now - (this.last ?? now)) / 1000); this.last = now;
-    Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode);
+    Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode); Cloud.tick();
     if (this.mode === 'play') {
       this.acc += dt * Secret.speed * Asist.speed;
       while (this.acc >= STEP && this.mode === 'play') { Secret.step(STEP); this.step(STEP); Secret.after(); this.acc -= STEP; }

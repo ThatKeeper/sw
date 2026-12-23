@@ -22,7 +22,8 @@ function onKey(e) {
   if (Game.mode !== 'play' || !GAME_KEYS.has(q.code)) return false;
   if (!e.repeat) Input.press(q.code); return true;
 }
-addEventListener('keydown', e => { if (!document.body.classList.contains('ready') || e.ctrlKey || e.metaKey || e.altKey) return; Pad.use(false); Touch.use(false); if (onKey(e)) e.preventDefault(); });
+const typing = q => !!q && q.matches && q.matches('input:not([type=checkbox]):not([type=range]), textarea') && !q.closest('#debug'); // escribiendo en una casilla: las teclas son letras
+addEventListener('keydown', e => { if (!document.body.classList.contains('ready') || e.ctrlKey || e.metaKey || e.altKey) return; if (typing(e.target) && !['Escape', 'ArrowUp', 'ArrowDown'].includes(e.code)) return; Pad.use(false); Touch.use(false); if (onKey(e)) e.preventDefault(); });
 addEventListener('keyup', e => Input.release(Keys.of(e.code)));
 addEventListener('mousemove', e => { if (!document.body.classList.contains('ready') || Touch.on) return; if (Pad.on && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; Pad.use(false); Input.mx = e.clientX; Input.my = e.clientY; });
 addEventListener('mousedown', e => {

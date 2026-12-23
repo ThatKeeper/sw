@@ -1,0 +1,14 @@
+{
+  "name": "deadwood-gospel",
+  "version": "0.11.0",
+  "private": true,
+  "description": "El juego no necesita nada de esto: se abre con index.html. Las dependencias son solo para /api (cuentas y partidas en la nube).",
+  "scripts": {
+    "servidor": "node herramientas/servidor.js",
+    "test:api": "node tests/api.test.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8",
+    "pg": "^8.23.1"
+  }
+}

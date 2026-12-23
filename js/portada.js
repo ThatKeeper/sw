@@ -4,9 +4,9 @@ const Title = {
   // La partida que ofrece «Continuar» es la última que se guardó
   last() { let best = null; for (const n of [1, 2, 3]) { const S = Camp.read(n); if (S && (!best || (S.when || 0) > (best.S.when || 0))) best = { n, S }; } return best; },
   show(v = 'inicio') {
-    const from = this.view; this.view = v; $('title').dataset.view = v; Poster.forget(); Sfx.quiet = false; const L = this.last(); if (v === 'partidas') this.slots(); if (v === 'capitulos') Acts.render(); if (v === 'inicio') this.over = false;
+    const from = this.view; this.view = v; $('title').dataset.view = v; Poster.forget(); Sfx.quiet = false; const L = this.last(); if (v === 'partidas') this.slots(); if (v === 'capitulos') Acts.render(); if (v === 'inicio') this.over = false; if (v === 'registro') Cloud.open();
     $('go').querySelector('.lbl').textContent = L ? 'Continuar' : 'Nueva partida'; $('new').hidden = !L; $('last').textContent = L ? `${ROOMS[L.S.room].name}. ${Math.floor(L.S.time / 3600)} h ${Math.floor(L.S.time / 60) % 60} min, ${Camp.percent(L.S)} %` : Covers.LIST[0].line;
-    const back = v === 'inicio' && from !== 'inicio' && document.querySelector(`#title .home [data-go=${from}]`), b = back || document.querySelector(v === 'inicio' ? '#go' : `#title [data-name=${v}] button:not(.del)`); Kit.mute = true; if (b) b.focus({ preventScroll: true }); Kit.mute = false; if (v !== 'inicio') Poster.set(v);
+    const back = v === 'inicio' && from !== 'inicio' && document.querySelector(`#title .home [data-go=${from}]`), b = back || document.querySelector(v === 'inicio' ? '#go' : `#title [data-name=${v}] button:not(.del)`); Kit.mute = true; if (v === 'registro') Cloud.focus(); else if (b) b.focus({ preventScroll: true }); Kit.mute = false; if (v !== 'inicio') Poster.set(v);
   },
   go() { const L = this.last(); Sfx.init(); Sfx.play('learn'); if (L) Camp.start(L.n, L.S); else Camp.start(1, null); },
   // Partida nueva en la primera ranura libre; si no queda ninguna, se elige cuál sustituir
@@ -28,7 +28,7 @@ const Title = {
     const c = e.raw, o = !!document.body.dataset.opts, D = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[c]; if (Opts.wait) return Opts.grab(c); if (Secret.key({ code: c, repeat: e.repeat })) return true;
     if (o) { if (c === 'Escape') { this.opts(false); return true; } if (c === 'PageDown' || c === 'PageUp') { Opts.turn(c === 'PageDown' ? 1 : -1); return true; } if (D) { Nav.go(...D); return true; } return !['Tab', 'Enter', 'Space', 'F5', 'F11', 'F12'].includes(c); }
     if ((Game.mode === 'pause' || Game.mode === 'dead' || Game.mode === 'fin') && D) { Nav.go(...D); return true; }
-    if (Game.mode !== 'title') return false; Sfx.init(); if (c === 'Escape' && this.view !== 'inicio') { Sfx.play('uiAtras'); this.show(); return true; } if (D) { Nav.go(...D); return true; } return false;
+    if (Game.mode !== 'title') return false; Sfx.init(); if (c === 'Escape' && this.view === 'registro' && Cloud.view === 'palabras') return true; if (c === 'Escape' && this.view !== 'inicio') { Sfx.play('uiAtras'); this.show(); return true; } if (D) { Nav.go(...D); return true; } return false;
   },
   // Lo que se mueve en la portada: rayos, polvo a ras de suelo, el poste, su trapo y el cartel
   fx(g, w, h, dt) {

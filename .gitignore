@@ -7,3 +7,6 @@ project.local.yaml
 production/session-logs/
 production/session-state/
 .scratch/
+
+# Dependencias de /api
+node_modules/

@@ -173,8 +173,8 @@ const Camp = {
   say(script, then) { Talk.open(script, then); },
 
   // --- Guardado ---
-  key(n) { return 'seis-tumbas-partida-' + n; },
-  save() { if (!Game.camp || !this.S) return; Chron.sync(); const p = Game.player, S = this.S; if (!p.dead) { S.hp = Math.max(1, Math.round(p.hp)); S.gun = p.gun.kind; S.eye = Math.round(Eye.v); } S.when = Date.now(); try { localStorage.setItem(this.key(this.slot), JSON.stringify(S)); this.saveFail = false; } catch { if (!this.saveFail) { this.saveFail = true; Game.toast('No se ha podido guardar', 'El navegador no deja guardar datos'); } } },
+  key(n) { return 'seis-tumbas-partida-' + n + (n === 'pruebas' ? '' : Cloud.tail); },
+  save() { if (!Game.camp || !this.S) return; Chron.sync(); const p = Game.player, S = this.S; if (!p.dead) { S.hp = Math.max(1, Math.round(p.hp)); S.gun = p.gun.kind; S.eye = Math.round(Eye.v); } S.uid = S.uid || Cloud.uid(); S.when = Date.now(); try { localStorage.setItem(this.key(this.slot), JSON.stringify(S)); this.saveFail = false; Cloud.touch(this.slot); } catch { if (!this.saveFail) { this.saveFail = true; Game.toast('No se ha podido guardar', 'El navegador no deja guardar datos'); } } },
   read(n) { try { return this.check(JSON.parse(localStorage.getItem(this.key(n)))); } catch { return null; } },
   // Una partida dañada o ajena no debe romper el juego: se rellena lo que falte y se descarta lo que no encaje
   check(d) {
@@ -187,7 +187,7 @@ const Camp = {
     if (S.relics) return; S.relics = 1; let pay = 0; const keep = id => RELICS[id] || !id.startsWith('c_'); for (const k of Object.keys(S.flags)) { const [w, id] = k.split(':'); if (id && ['vida', 'petaca', 'ojo', 'pieza'].includes(w) && (!keep(id) || (RELICS[id] && !Rooms.parse(ROOMS[RELICS[id]].obj).some(o => o[1] === id && o[4] === w)))) { delete S.flags[k]; pay += 60; if (RELICS[id]) S.flags[w === 'pieza' ? 'ojo:' + id : k] = true; } else if (k.startsWith('c_') && !RELICS[k]) delete S.flags[k]; }
     for (const b of ['cuervo', 'horror', 'ventura']) if (S.flags['jefe_' + b]) S.flags['pieza:jefe_' + b] = true; if (Object.values(S.seen).length > 1 && pay) { S.silver += pay; S.moved = pay; }
   },
-  wipe(n) { try { localStorage.removeItem(this.key(n)); } catch {} },
+  wipe(n) { try { localStorage.removeItem(this.key(n)); } catch {} Cloud.gone(n); },
   clock(dt, mode) { if (mode === 'play') this.S.time += dt; },
   // Porcentaje: salas, relicarios, papeles, encargos, jefes y objetos
   percent(S = this.S) {

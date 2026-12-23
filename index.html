@@ -47,11 +47,13 @@
       <button data-go="oleadas" data-snd="">Modo Oleadas</button>
       <button id="openOpts" data-snd="">Opciones</button>
       <button data-go="creditos" data-snd="">Créditos</button>
+      <button data-go="registro" id="account" data-snd="" hidden>Entrar en el registro</button>
       <button data-go="salir" data-snd="">Salir</button>
     </nav>
     <p id="last"></p>
     <p class="installs"></p>
   </div>
+  <div class="view" data-name="registro"><h2><canvas class="word" data-word="Libro de registro"></canvas></h2><div id="ledger" aria-live="polite"></div></div>
   <div class="view" data-name="partidas"><h2><canvas class="word" data-word="Cargar partida"></canvas></h2><p id="slotNote"></p><div id="slots"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
   <div class="view" data-name="capitulos"><h2><canvas class="word" data-word="Capítulos"></canvas></h2><p id="actNote"></p><div id="acts"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
   <div class="view" data-name="oleadas"><h2><canvas class="word" data-word="Modo Oleadas"></canvas></h2>
@@ -150,6 +152,7 @@
 <script src="js/asistido.js"></script>
 <script src="js/player.js"></script>
 <script src="js/game.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/campaign/ojo.js"></script>
 <script src="js/campaign/camp.js"></script>
 <script src="js/campaign/dialogo.js"></script>
