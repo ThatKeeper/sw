@@ -10,10 +10,12 @@ const Rooms = {
   cells: null,
   index() { this.cells = {}; for (const r of Object.values(ROOMS)) if (!r.inside) for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) this.cells[(r.x + i) + ',' + (r.y + j)] = r; },
   exits(r) { return r.exits || (r.exits = (r.ex || '').split(' ').filter(Boolean).map(s => ({ side: s[0], n: +s.slice(1) }))); },
+  // Algunas salas tienen variante viva durante el prólogo (r.pro)
+  live(r) { return r && r.pro && Game.camp && Camp.S && Camp.one('prologo') ? r.alive || (r.alive = Object.assign({}, r, { boss: null, amb: null }, r.pro, { exits: null })) : r; },
   sky(r) { return BIOME[r.biome].sky; },
   // Sala y salida al otro lado
   across(r, e) {
-    if (!this.cells) this.index(); const S = { L: [-1, e.n], R: [r.w, e.n], U: [e.n, -1], D: [e.n, r.h] }[e.side], x = r.x + S[0], y = r.y + S[1], to = this.cells[x + ',' + y]; if (!to) return null;
+    if (!this.cells) this.index(); const S = { L: [-1, e.n], R: [r.w, e.n], U: [e.n, -1], D: [e.n, r.h] }[e.side], x = r.x + S[0], y = r.y + S[1], to = this.live(this.cells[x + ',' + y]); if (!to) return null;
     const side = { L: 'R', R: 'L', U: 'D', D: 'U' }[e.side], n = side === 'L' || side === 'R' ? y - to.y : x - to.x; return { room: to, exit: this.exits(to).find(q => q.side === side && q.n === n) };
   },
   // Hueco de una salida en casillas: rango [a, b] (filas o columnas) y fila del suelo

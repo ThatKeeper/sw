@@ -27,12 +27,12 @@ class Player {
 
   update(dt) {
     const P = CFG.player, I = Input;
-    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'flaskT', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still', 'drawT', 'fanT', 'fanHold']) this[k] = Math.max(0, (this[k] || 0) - dt);
+    for (const k of ['coyote', 'jumpBuf', 'drop', 'inv', 'whipT', 'whipCd', 'hurtT', 'flash', 'handT', 'swap', 'lassoCd', 'comboT', 'fresh', 'roped', 'duel', 'blessT', 'still', 'drawT', 'fanT', 'fanHold']) this[k] = Math.max(0, (this[k] || 0) - dt);
     this.kick *= Math.pow(0.0008, dt);
     const m = Game.mouse(); if (!Wheel.on) this.aim = Aid.aim(this, Math.atan2(m.y - this.sy, m.x - this.sx));
     if (!Wheel.on && Math.abs(m.x - this.x) > 2) this.face = m.x > this.x ? 1 : -1;
 
-    const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
+    this.sip(dt); const bound = this.roped > 0 || this.duel > 0 || this.still > 0, dir = bound ? 0 : I.held('KeyD', 'ArrowRight') - I.held('KeyA', 'ArrowLeft');
     if (this.duel > 0) { I.take('Space', 'KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'); }
     if (I.take('Space', 'KeyW', 'ArrowUp')) this.jumpBuf = P.jumpBuffer;
     if (I.take('KeyS', 'ArrowDown') && this.onPlat) { this.drop = 0.16; this.y += 1; }
@@ -40,7 +40,7 @@ class Player {
     // Dash en ocho direcciones
     if (this.embargo && (this.embargo.t -= dt) <= 0) this.embargo = null;
     this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * (Game.camp && Camp.up('galope') ? 1.5 : 1));
-    if (I.take('ShiftLeft', 'ShiftRight') && this.dashes >= 1 && this.dashT <= 0) {
+    if (I.take('ShiftLeft', 'ShiftRight') && this.dashes >= 1 && this.dashT <= 0) { this.stopSip();
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;
       const n = Math.hypot(dx, dy);
@@ -57,14 +57,14 @@ class Player {
       this.dashT -= dt;
       if (this.dashT <= 0) { this.vx *= P.dashKeep; this.vy *= 0.4; }
     } else {
-      const over = Math.abs(this.vx) > P.run && Math.sign(this.vx) === dir;
+      const top = P.run * (this.drinking ? CFG.flask.slow : 1), over = Math.abs(this.vx) > top && Math.sign(this.vx) === dir && !this.drinking;
       if (over) this.vx = approach(this.vx, dir * P.run, P.overspeedDecay * dt);
-      else this.vx = approach(this.vx, dir * P.run, (dir ? (this.ground ? P.accel : P.airAccel) : (this.ground ? P.friction : P.airAccel * 0.5)) * dt);
+      else this.vx = approach(this.vx, dir * top, (dir ? (this.ground ? P.accel : P.airAccel) : (this.ground ? P.friction : P.airAccel * 0.5)) * dt);
       this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * dt);
     }
 
     // Salto: con margen al dejar el borde y al pulsar antes de aterrizar
-    if (this.jumpBuf > 0 && !this.hook) {
+    if (this.jumpBuf > 0 && !this.hook && !this.drinking) {
       const base = this.ground || this.coyote > 0;
       if (base || this.airJumps > 0) {
         if (!base) { this.airJumps--; this.spin = 1; }
@@ -94,7 +94,8 @@ class Player {
     if (I.takeUp('KeyR') || !I.held('KeyR')) g.latchRelease();
     if (Game.camp) this.campKeys(I, m);
     if (I.take('KeyE')) g.eject();
-    if (I.take('Mouse2')) g.insert();
+    if (this.drinking) I.take('Mouse2', 'KeyF', 'Mouse1', 'Mouse0');
+    if (I.take('Mouse2') && !(Game.camp && Special.press(this))) g.insert(); if (Game.camp) Special.update(dt, this);
     if (I.take('KeyF', 'Mouse1')) this.whip();
     if (Eye.on || this.swap > 0) { if (I.take('Mouse0')) Eye.on && !Eye.firing && Eye.mark(m); }
     else if (this.embargo && this.embargo.k === g.kind) { if (I.take('Mouse0')) { Sfx.play('nope'); UI.say('Arma embargada: cambia a otra'); } }
@@ -116,7 +117,7 @@ class Player {
       W.bottle.on = false; this.heal(50); Sfx.play('learn'); Game.toast('Whisky del minero', '+50 de salud');
     }
     if (W.relic.on && Math.hypot(this.x - W.relic.x, this.y - W.relic.y) < 16) {
-      W.relic.on = false; if (Game.camp) Camp.set('seis_reliquia'); this.maxHp += 30; this.heal(130); Sfx.play('learn'); Game.toast('Herradura del ahorcado', '+30 de salud máxima');
+      W.relic.on = false; if (Game.camp) Camp.set('seis_reliquia'); this.maxHp += 30; this.heal(130); Sfx.play('learn'); Game.toast('Herradura de Seis Tumbas', '+30 de salud máxima');
     }
   }
   // Teclas que solo existen en la campaña
@@ -129,10 +130,20 @@ class Player {
     this.gun.blessed = this.blessT > 0;
     if (Camp.near && I.take('KeyE')) Camp.interact(Camp.near);
   }
+  // LA PETACA. Beber frena y ocupa las dos manos; el trago cuenta a mitad del gesto, y hasta entonces un golpe lo estropea sin gastarlo.
+  get sipTime() { return CFG.flask.time * (Camp.up('licor') ? 0.67 : 1); }
+  get sipHeal() { return CFG.flask.heal + (Camp.up('licor') ? 15 : 0) + Camp.count('solera:') * 10 + (Exped.done('eclipse') ? 25 : 0); }
   drink() {
-    if (this.flaskT > 0 || this.hp >= this.maxHp) return; if (Camp.S.flasks <= 0) { Sfx.play('nope'); return UI.say('No queda nada en la petaca'); }
-    const k = Camp.up('licor'); Camp.S.flasks--; this.flaskT = k ? 0.25 : CFG.flask.time; this.heal(CFG.flask.heal + (k ? 20 : 0) + (Exped.done('eclipse') ? 25 : 0)); Sfx.play('petaca'); VFX.streaks(this.x, this.y - 14, -Math.PI / 2, 0.9, 7, 40, PAL.ember[3], 0.24, false);
+    if (this.drinking || this.hp >= this.maxHp || this.hook || this.dashT > 0 || Eye.on) return; if (Camp.S.flasks <= 0) { Sfx.play('nope'); return UI.say('No queda nada en la petaca. Descansa o compra un trago'); }
+    if (this.gun.state !== 'closed') this.gun.kind === 'fusil' ? this.gun.latchRelease() : this.gun.slam(); this.drinking = true; this.gulped = false; this.flaskT = this.flaskMax = this.sipTime; this.holster = false; Sfx.play('petaca');
   }
+  sip(dt) {
+    if (this.pour > 0) { const n = Math.min(this.pour, this.pourV * dt); this.pour -= n; this.heal(n); if (Math.random() < dt * 26) FX.add(this.x + rnd(-7, 7), this.y - rnd(2, 22), 0, rnd(-60, -25), 0.6, pick([PAL.ember[3], PAL.ember[4], PAL.crimson[4]]), 2, -30); }
+    if (!this.drinking) return; this.flaskT -= dt;
+    if (!this.gulped && this.flaskT < this.flaskMax * (1 - CFG.flask.gulp)) { this.gulped = true; Camp.S.flasks--; this.pour = this.sipHeal; this.pourV = this.pour / CFG.flask.pour; if (Exped.done('apuntar')) this.inv = Math.max(this.inv, 1); Sfx.play('learn'); VFX.streaks(this.x, this.y - 14, -Math.PI / 2, 1.1, 9, 44, PAL.ember[3], 0.3, false); VFX.ringOut(this.x, this.y - 14, 26, PAL.ember[3]); }
+    if (this.flaskT <= 0) this.stopSip();
+  }
+  stopSip() { if (!this.drinking) return; if (!this.gulped) UI.say('Se derrama el trago'); this.drinking = false; this.flaskT = 0; }
   // Lazo: se engancha a los ganchos, atrae a los ligeros y te lleva hasta los pesados
   lasso(m) {
     if (!Camp.has('h_lazo') || this.lassoCd > 0) return; const L = CFG.lasso; let best = null;
@@ -156,7 +167,7 @@ class Player {
     Sfx.play('ejecuta'); Game.freeze(0.16); Game.shake(7); Game.slow = 0.35; Eye.gain('exec'); Game.style('exec', 45); this.heal(CFG.exec.heal); if (Camp.up('bendita')) this.blessT = 6; if (Camp.up('verdugo')) this.gun.refill();
     VFX.word('¡BANG!', e.x, e.y - e.h, true); VFX.concentrate(e.x, e.y - e.h / 2, 0.25, PAL.crimson[2]); e.lastHead = true; e.damage(9999, { dir: this.face, melee: true, exec: true, fine: true, x: e.x, y: e.y - e.h + 4 });
   }
-  heal(n) { this.hp = Math.min(this.maxHp, this.hp + n); }
+  heal(n) { this.hp = Math.max(this.hp, Math.min(this.maxHp, this.hp + n)); }
 
   onGun(ev, d) {
     const hx = this.x + this.face * 8, hy = this.y - 19;
@@ -191,7 +202,7 @@ class Player {
     for (const b of Game.shots) if (!b.mine && !b.wave && inside(b.x, b.y, 4, 4)) { // devolver la bala con el arma
       if (b.kind === 'pillar') continue;
       b.mine = true; b.vx = Math.cos(this.aim) * 620; b.vy = Math.sin(this.aim) * 620; b.life = 1.2; b.grav = 0; Eye.gain('parry'); if (Game.camp && Camp.up('reflejos')) for (let i = 0; i < 2; i++) { const g = this.gun, k = g.ch.findIndex(c => c === SPENT || c === EMPTY); if (g.kind === 'revolver' && k >= 0) g.ch[k] = FINE; }
-      Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); VFX.parry(this, b); Game.style('parry', 30); this.heal(6); this.inv = Math.max(this.inv, 0.25);
+      Sfx.play('parry'); Game.freeze(0.09); Game.shake(4); VFX.parry(this, b); Game.style('parry', 30); this.heal(CFG.parryHeal); this.inv = Math.max(this.inv, 0.25);
     }
     for (const e of Game.enemies) {
       if (e.rising > 0 || e.dead || this.whipDone.has(e) || !inside(e.x, e.y - e.h / 2, e.w / 2, e.h / 2)) continue;
@@ -206,10 +217,11 @@ class Player {
   hurt(n, fromX) {
     if (this.inv > 0 || this.dead || Game.god) return false;
     if (Game.camp) { if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (Camp.S.easy) n = Math.ceil(n * 0.6); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
-    this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
+    this.stopSip(); this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
     VFX.playerHurt(this, this.x < fromX ? -1 : 1);
+    if (this.hp <= 0 && Game.camp && Camp.one('prologo')) { this.hp = 1; this.inv = 2; if (Camp.amb) { Camp.amb = null; Game.fighting = false; Game.enemies = Game.enemies.filter(e => !e.amb); Game.slow = 0.8; Camp.seal(false); Game.later(0.5, () => Prologo.taken()); } return true; } // aquella noche no se muere: se cae preso
     if (this.hp <= 0) { this.hp = 0; this.dead = true; Game.lose(); }
     return true;
   }

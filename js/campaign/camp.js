@@ -1,7 +1,7 @@
 // LA CAMPAÑA: estado persistente, paso de una sala a otra, interacciones, emboscadas, jefes y peligros.
 // Todo lo que el mundo recuerda son banderas (S.flags): las condiciones de salas, misiones y diálogos son expresiones sobre ellas.
 //   'a&!b|c'  y, o, no        '#q_nombre>=6'  cuenta banderas con ese prefijo
-const ZONES = { polvo: 'Polvo de Sangre', entranas: 'Las Entrañas', consagrada: 'Tierra Consagrada' };
+const ZONES = { polvo: 'Polvo de Sangre', entranas: 'Las Entrañas', consagrada: 'Tierra Consagrada', linea: 'La Línea Muerta', direccion: 'Dirección General', linde: 'La Linde Roja', desague: 'El Desagüe' };
 const PROMPTS = { npc: 'Hablar', door: 'Entrar', rest: 'Descansar', chest: 'Abrir', item: 'Tomar', doc: 'Leer', lever: 'Accionar', lock: 'Abrir', sign: 'Leer', tombs: 'Mirar', eyewall: 'Mirar' };
 const Camp = {
   S: null, slot: 0, near: null, trans: null, amb: null, boss: null, timer: null, focus: null, pools: [], seals: null, safe: null, floor: 0,
@@ -10,9 +10,9 @@ const Camp = {
   blank() { return { v: 1, flags: {}, silver: 0, souls: 0, gun: 'revolver', up: [], mods: [], hp: 100, flasks: CFG.flask.base, room: 'seis', at: null, rest: { room: 'seis', id: 'r_seis' }, seen: {}, heard: {}, docs: [], time: 0, kills: 0, deaths: 0, relics: 1, eye: 40, lastStand: false, easy: false, log: {}, read: {}, track: 'historia' }; },
   one(f) {
     const F = this.S.flags; if (f[0] === '#') { const [k, n] = f.slice(1).split('>='); return this.count(k) >= +n; }
-    if (f === 'nave') return !!(F.f_campana && F.f_nombre && F.f_hora); return !!F[f];
+    if (f[0] === '%') return this.S.docs.includes(f.slice(1)); if (f === 'verdad_entera') return !!(F.expedientes_todos && F.f_libros); if (f === 'nave') return !!(F.f_campana && F.f_nombre && F.f_hora); return !!F[f];
   },
-  has(q) { if (!q) return true; if (!/[|&!#]/.test(q)) return this.one(q); return q.split('|').some(a => a.split('&').every(b => b[0] === '!' ? !this.one(b.slice(1)) : this.one(b))); },
+  has(q) { if (!q) return true; if (!q || !/[|&!]/.test(q)) return this.one(q); return q.split('|').some(a => a.split('&').every(b => b[0] === '!' ? !this.one(b.slice(1)) : this.one(b))); },
   count(prefix) { const F = this.S.flags; let n = 0; for (const k in F) if (k.startsWith(prefix) && F[k]) n++; return n; },
   up(id) { return this.S.up.includes(id); },
   set(f, v = true) { if (this.S.flags[f] === v) return; this.S.flags[f] = v; if (v && ITEMS[f]) this.gear(); Missions.check(); this.dirty = true; },
@@ -22,10 +22,10 @@ const Camp = {
   get pieces() { return Math.max(0, this.count('pieza:') - this.S.mods.length); },
 
   start(slot, S) {
-    this.slot = slot; this.S = S || this.blank(); Game.camp = true; Game.styleV = 0; Game.kills = 0; Game.recent = []; Game.slow = Game.frozen = Game.acc = 0; Game.wave = 0; this.dead = {}; this.amb = this.boss = this.timer = this.focus = this.trans = null; this.room = null; this.onBell = false; this.queue = []; UI.gunEvent('');
+    this.slot = slot; this.S = S || this.blank(); Game.camp = true; Game.styleV = 0; Game.kills = 0; Game.recent = []; Game.slow = Game.frozen = Game.acc = 0; Game.wave = 0; this.dead = {}; this.amb = this.boss = this.timer = this.focus = this.trans = null; this.room = null; this.onBell = false; this.queue = []; Special.reset(); UI.gunEvent('');
     Game.player = new Player(0, 0); Eye.v = this.S.eye; this.gear(true); Game.player.hp = clamp(this.S.hp, 1, this.maxHp); Missions.sync(); Game.setMode('play');
     const at = this.S.at || (S ? { obj: this.S.rest.id } : { x: 31 * T, y: 22 * T }); this.load(ROOMS[this.S.room] ? this.S.room : 'seis', at); this.trans = { out: false, t: 0.5 };
-    if (!S) { this.say('prologo'); } else if (S.moved) { UI.news('Partida puesta al día', 'Ya no hay calderilla por el suelo', `Lo que llevabas de más se te ha pagado: ${S.moved} de plata`); delete S.moved; }
+    if (!S) Prologo.begin(); else if (S.moved) { UI.news('Partida puesta al día', 'Ya no hay calderilla por el suelo', `Lo que llevabas de más se te ha pagado: ${S.moved} de plata`); delete S.moved; }
   },
   // Armas, mejoras y límites que se deducen del estado
   gear(fresh) {
@@ -37,26 +37,27 @@ const Camp = {
     const [k, v] = what.split(':'), S = this.S;
     if (k === 'plata') { S.silver += +v; Sfx.play('moneda'); return ['+' + v + ' de plata', '']; } if (k === 'almas') { S.souls += +v; Sfx.play('soul', 3); return ['+' + v + ' almas', '']; }
     if (k === 'flag') { this.set(v); return ['', '']; }
-    this.set(k + ':' + where); this.gear(); if (k === 'petaca') S.flasks++; if (k === 'ojo') Eye.v = Eye.max; if (k === 'vida') Game.player.heal(200); Sfx.play('learn');
+    if (k === 'trago') { S.flasks = Math.min(this.maxFlasks, S.flasks + 1); Sfx.play('petaca'); return ['Un trago', 'La petaca pesa un poco más']; }
+    this.set(k + ':' + where); this.gear(); if (k === 'solera') { Sfx.play('learn'); return ['Aguardiente de solera', 'Cada trago cura 10 más']; } if (k === 'petaca') S.flasks++; if (k === 'ojo') Eye.v = Eye.max; if (k === 'vida') Game.player.heal(200); Sfx.play('learn');
     return { vida: ['Herradura', '+25 de salud máxima'], petaca: ['Petaca de cobre', 'Un trago más entre descansos'], ojo: ['Moneda de párpado', 'El Ojo Muerto guarda más almas'], pieza: ['Pieza de armero', 'Quiroga y Chispa pueden montarla en un arma'] }[k];
   },
 
   // --- Salas ---
   load(id, at) {
-    const r = ROOMS[id], p = Game.player, S = this.S; if (this.room) this.leave(); const from = this.room; this.room = r; S.room = id; const first = !S.seen[id]; S.seen[id] = 1;
+    const r = Rooms.live(ROOMS[id]), p = Game.player, S = this.S; if (this.room) this.leave(); p.coins = 0; p.drinking = false; p.pour = 0; Special.seq = null; const from = this.room; this.room = r; S.room = id; const first = !S.seen[id]; S.seen[id] = 1;
     Hud.boss = null; Game.enemies = []; Game.shots = []; Game.souls = []; Game.dummyBack = []; Game.queue = []; Game.delayed = []; Game.fighting = false; Game.wave = 0; FX.clear(); this.pools = []; this.seals = null; this.amb = this.boss = this.focus = null; this.near = null; World.flood = 0; Eye.reset(); World.hooks = [];
     Rooms.build(r, f => this.has(f)); for (const x of EXTRAS[id] || []) if (this.has(x.cond)) World.objs.push(...Rooms.parse(x.obj).map(o => ({ k: o[0], id: o[1], x: o[2] * T + 8, y: o[3] * T, arg: o.slice(4) })));
     for (const o of World.objs) if (o.k === 'npc') { const at = NPC[o.id].at; o.off = !!(at && at[id] && !this.has(at[id])); }
     VFX.clear(); Decor.room(r); this.floor = { sillar: 2, azulejo: 2, hierro: 3, tablas: 1 }[BIOME[r.biome].style] || 0;
     const list = Rooms.parse(r.foes); for (const x of EXTRAS[id] || []) if (x.foe && this.has(x.cond)) list.push(...Rooms.parse(x.foe)); const dead = this.dead[id] || {};
     list.forEach((f, i) => { if (!dead[i] && !(f[0] === 'dummy' && S.flags.w_recortada)) this.spawn(f, { idx: i, rising: 0 }); });
-    const b = r.boss; if (b && !this.one('jefe_' + b.id)) { const e = new Enemy(b.id, b.c * T + 8, b.r * T, { asleep: true, rising: 0, alert: true, dir: -1 }); e.phase = 1; Game.enemies.push(e); this.boss = { ...b, e, on: false }; }
+    const b = r.boss; if (b && !this.one('jefe_' + b.id) && this.has(b.cond)) { const e = new Enemy(b.id, b.c * T + 8, b.r * T, { asleep: true, rising: 0, alert: true, dir: -1 }); e.phase = 1; Game.enemies.push(e); this.boss = { ...b, e, on: false }; }
     // Colocar al jugador
     p.hook = null; p.vx = p.vy = 0; p.dashT = 0; p.dead = false; p.roped = p.duel = 0; p.embargo = null; let x = 3 * T, y = 15 * T;
     if (at.side) { const g = Rooms.gap(r, at); if (at.side === 'L') { x = 10; y = g.floor * T; } else if (at.side === 'R') { x = WORLD_W - 10; y = (r.arena ? 17 : g.floor) * T; } else if (at.side === 'U') { x = (g.a + 2) * T; y = 28; } else { x = (g.a + 2) * T; y = (r.h * CH - 3) * T; p.vy = -330; } if (at.keep) p.vx = at.keep; }
     else if (at.obj) { const o = World.objs.find(o => o.id === at.obj); if (o) { x = o.x; y = o.y; } } else if (at.door) { const o = World.objs.find(o => o.k === 'door' && o.id === at.door); if (o) { x = o.x; y = o.y; } } else { x = at.x; y = at.y; }
     p.x = x; p.y = y; this.safe = { x, y }; S.at = at.side ? { side: at.side, n: at.n } : at; Actors.scarf = []; Game.snapCam(); Input.wheel = 0;
-    Sfx.scene(r); if (first || !from || from.zone !== r.zone || r.town) UI.place(r.name, r.zone ? ZONES[r.zone] : ''); this.save(); Missions.check(); UI.goalAt = Game.time;
+    Sfx.scene(r); if (first || !from || from.zone !== r.zone || r.town) UI.place(r.name, r.zone ? ZONES[r.zone] : ''); this.save(); Missions.check(); UI.goalAt = Game.time; const rc = ROOM_CINE[id]; if (rc && !this.one('cine_' + rc)) { this.set('cine_' + rc); Cine.play(rc); }
   },
   leave() { const p = Game.player; for (const s of Game.souls) { this.S.souls++; } this.S.hp = Math.max(1, Math.round(p.hp)); this.S.gun = p.gun.kind; this.S.eye = Math.round(Eye.v); },
   spawn(f, o = {}) { const el = ELITES[f[3]], e = new Enemy(f[0], f[1] * T + 8, f[2] * T, { tag: f[3], elite: el ? el.hp : 0, ...o }); if (el && this.has('elite_' + f[3])) return null; if (KINDS[f[0]].ghost) e.y -= 10; Game.enemies.push(e); return e; },
@@ -121,7 +122,7 @@ const Camp = {
     if (K.boss) this.bossDown(e);
   },
   bossDown(e) {
-    const B = BOSSES[e.kind]; Game.enemies.forEach(q => { if (q !== e && !q.dead) { q.minion = true; q.hp = 0; q.up = true; q.lastHead = true; q.die({ dir: 1, blast: true }); } }); Game.shots = []; Game.slow = 1.4; Game.freeze(0.25); Sfx.play('boom'); Sfx.play('bell'); World.flood = 0; UI.boss(null); this.boss = null; const p = Game.player; p.inv = 4; p.heal(200); Eye.v = Eye.max;
+    const B = BOSSES[e.kind]; Game.enemies.forEach(q => { if (q !== e && !q.dead) { q.minion = true; q.hp = 0; q.up = true; q.lastHead = true; q.die({ dir: 1, blast: true }); } }); Game.shots = []; Game.slow = 1.4; Game.freeze(0.25); Sfx.play('boom'); Sfx.play('bell'); World.flood = 0; UI.boss(null); this.boss = null; const p = Game.player; p.inv = 4; p.heal(CFG.bossHeal); Eye.v = Eye.max;
     this.set(B.flag); if (e.kind !== 'custodio') this.set('pieza:jefe_' + e.kind); if (e.kind === 'cuervo') this.set('k_mina'); Game.later(1.6, () => { Game.fighting = false; this.seal(false); Sfx.scene(this.room); this.say(B.out); this.save(); });
   },
   // Campana de Seis Tumbas: solo despierta a los muertos con el encargo activo
@@ -137,11 +138,11 @@ const Camp = {
   blastTiles(x, y, rad) { const w = World; if (w.arena) return; for (let r = Math.floor((y - rad) / T); r <= (y + rad) / T; r++) for (let c = Math.floor((x - rad) / T); c <= (x + rad) / T; c++) if (w.at(c, r) === CRACK && Math.hypot(c * T + 8 - x, r * T + 8 - y) < rad) return this.breakTile(c, r); },
 
   // --- Interacciones ---
-  cond(o) { const a = o.arg[0]; return !a || this.has(a) || this.one('jefe_' + a); },
+  cond(o, i = 0) { const a = o.arg[i]; return !a || this.has(a) || this.one('jefe_' + a); },
   active(o) {
     switch (o.k) {
-      case 'chest': case 'lever': return !this.one(o.id); case 'item': return !this.one(o.id) && this.cond(o); case 'lock': return !this.one(o.id); case 'npc': return !o.off;
-      case 'spot': { const s = SPOTS[o.id]; return s && !this.one(o.id) && this.cond(o) && this.has(s.when); } default: return true;
+      case 'chest': return !this.one(o.id) && this.cond(o, 1); case 'lever': case 'item': return !this.one(o.id) && this.cond(o); case 'lock': return !this.one(o.id); case 'npc': return !o.off && this.cond(o);
+      case 'spot': { const s = SPOTS[o.id]; return s && !this.one(o.id) && this.cond(o) && this.has(s.when); } case 'doc': case 'door': case 'sign': case 'rest': return this.cond(o); default: return true;
     }
   },
   label(o) { return o.k === 'spot' ? SPOTS[o.id].label : PROMPTS[o.k]; },
@@ -163,7 +164,7 @@ const Camp = {
   },
   take(id) { const it = ITEMS[id]; this.set(id); Sfx.play('learn'); Game.slow = 0.6; VFX.concentrate(Game.player.x, Game.player.y - 14, 0.4, PAL.ember[1]); Menus.found(it); if (it.gun) Game.player.draw(it.gun); },
   rest(o) { const p = Game.player, S = this.S; Sfx.play('descanso'); S.rest = { room: this.room.id, id: o.id }; S.at = { obj: o.id }; this.set('desc:' + this.room.id + ':' + o.id); this.refresh(); this.save(); Menus.open('rest'); },
-  refresh() { const p = Game.player, S = this.S; p.hp = p.maxHp; S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
+  refresh() { const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
   respawn() { const S = this.S; S.deaths++; Game.player.dead = false; this.room = null; this.timer = null; this.refresh(); Game.styleV = 0; Game.setMode('play'); this.load(S.rest.room, { obj: S.rest.id }); this.trans = { out: false, t: 0.4 }; },
   travel(room, id) { this.refresh(); this.S.rest = { room, id }; Game.setMode('play'); this.go(room, { obj: id }); },
   say(script, then) { Talk.open(script, then); },
@@ -174,7 +175,7 @@ const Camp = {
   read(n) { try { return this.check(JSON.parse(localStorage.getItem(this.key(n)))); } catch { return null; } },
   // Una partida dañada o ajena no debe romper el juego: se rellena lo que falte y se descarta lo que no encaje
   check(d) {
-    if (!d || d.v !== 1 || typeof d.flags !== 'object' || !d.flags) return null; const F = d.flags; if (F.f_boca) F.f_presa = true; if (F.f_veta && d.seen && d.seen.estomago) F.f_ficha = true; if (F.f_nave) F.f_hora = true; /* partidas anteriores a los Confines */ const S = { ...this.blank(), relics: 0, log: null, ...d }, num = (k, lo, hi) => { S[k] = Number.isFinite(S[k]) ? clamp(S[k], lo, hi) : this.blank()[k]; };
+    if (!d || d.v !== 1 || typeof d.flags !== 'object' || !d.flags) return null; const F = d.flags; if (F.f_boca) F.f_presa = true; if (F.f_veta && d.seen && d.seen.estomago) F.f_ficha = true; if (F.f_nave) F.f_hora = true; if (!F.prologo) F.m_prologo = true; for (const k of ['sabe_lucia', 'lucia_verdad']) if (F[k]) { F[k.replace('lucia', 'nela')] = F[k]; } /* partidas anteriores a los Confines */ const S = { ...this.blank(), relics: 0, log: null, ...d }, num = (k, lo, hi) => { S[k] = Number.isFinite(S[k]) ? clamp(S[k], lo, hi) : this.blank()[k]; };
     num('silver', 0, 1e6); num('souls', 0, 1e6); num('hp', 1, 999); num('flasks', 0, 20); num('time', 0, 1e8); num('eye', 0, 999); num('temple', 0, TEMPLE.max); num('kills', 0, 1e7); num('deaths', 0, 1e6); S.up = (Array.isArray(S.up) ? S.up : []).filter(u => UPGRADES[u]); S.mods = (Array.isArray(S.mods) ? S.mods : []).filter(m => MODS[m]); S.docs = (Array.isArray(S.docs) ? S.docs : []).filter(k => DOCS[k]);
     this.modernize(S); if (!ROOMS[S.room]) { S.room = 'seis'; S.at = null; } if (!S.rest || !ROOMS[S.rest.room]) S.rest = { room: 'seis', id: 'r_seis' }; if (!S.at || !(S.at.side || S.at.obj || S.at.door)) { S.room = S.rest.room; S.at = { obj: S.rest.id }; } if (!WEAPON[S.gun]) S.gun = 'revolver'; if (typeof S.seen !== 'object' || !S.seen) S.seen = {}; if (typeof S.heard !== 'object' || !S.heard) S.heard = {}; if (typeof S.log !== 'object' || Array.isArray(S.log)) S.log = null; /* sin registro: se apunta todo en silencio */ if (typeof S.read !== 'object' || !S.read) S.read = {}; if (typeof S.track !== 'string') S.track = 'historia'; return S;
   },

@@ -12,7 +12,7 @@ const Talk = {
     while (this.q.length) {
       const s = this.q.shift(); if (typeof s === 'string') return this.show(s);
       if (s.who) this.who = s.who; else if (s.do) typeof s.do === 'function' ? s.do() : Camp.set(s.do); else if (s.give) { const g = Camp.give(s.give, 'dialogo_' + this.who); UI.say(g[0]); }
-      else if (s.if !== undefined) this.q.unshift(...(Camp.has(s.if) ? s.then : s.else || [])); else if (s.shop) { this.close(false); return Menus.shop(s.shop); } else if (s.ask) return this.ask(s.ask);
+      else if (s.cine) { Cine.play(s.cine, () => { Game.setMode('talk'); this.next(); }); return; } else if (s.if !== undefined) this.q.unshift(...(Camp.has(s.if) ? s.then : s.else || [])); else if (s.shop) { this.close(false); return Menus.shop(s.shop); } else if (s.ask) return this.ask(s.ask);
       if (!this.live) return;
     }
     this.close(true);
@@ -50,7 +50,7 @@ const Talk = {
 const Folk = {
   // ¿Tiene algo nuevo que decir? La línea que diría ahora no es la última que se le oyó
   news(id) { const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])); return i >= 0 && Camp.S.heard[id] !== i && !NPC[id].mute; },
-  talk(id) { const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])), e = n.say[i]; Camp.S.heard[id] = i; if (id === 'lucia' || id === 'nino') Sfx.play('soul', 2); Talk.open(e ? e[1] : ['...'], null, id); },
+  talk(id) { const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])), e = n.say[i]; Camp.S.heard[id] = i; if (id === 'nela' || id === 'nino') Sfx.play('soul', 2); Talk.open(e ? e[1] : ['...'], null, id); },
   bet() { // cartas con el tahúr
     if (Camp.S.silver < 20) return Talk.push('Con eso no se juega. Con eso se come.'); const a = 1 + Math.random() * 12 | 0, b = 1 + Math.random() * 12 | 0, name = n => ['as', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'jota', 'reina', 'rey'][n];
     Camp.S.silver += a > b ? 20 : a < b ? -20 : 0; Sfx.play(a > b ? 'moneda' : 'papel'); Talk.push(`*Tú sacas un ${name(a)}. Silvestre saca un ${name(b)}. ` + (a > b ? 'Ganas 20 de plata.' : a < b ? 'Pierdes 20 de plata.' : 'Empate. Nadie se fía de nadie.'));

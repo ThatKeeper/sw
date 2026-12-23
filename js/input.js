@@ -16,6 +16,7 @@ const GAME_KEYS = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'ShiftLeft',
 function onKey(e) {
   if (Game.mode === 'debug' && e.code !== 'F2' && e.code !== 'Escape') return false;
   const q = { code: Keys.of(e.code), raw: e.code, repeat: !!e.repeat, target: e.target || document.activeElement };
+  if (Cine.key(e.code === 'Escape' ? 'Escape' : q.code)) return true;
   if (Title.key(q) || Menus.key(q)) return true;
   if (e.code === 'Escape' || (e.code === 'KeyP' && !Keys.back.KeyP)) { if (!e.repeat) Game.togglePause(); return true; }
   if (Game.mode !== 'play' || !GAME_KEYS.has(q.code)) return false;
@@ -25,6 +26,7 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) retur
 addEventListener('keyup', e => Input.release(Keys.of(e.code)));
 addEventListener('mousemove', e => { if (Pad.on && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; Pad.use(false); Input.mx = e.clientX; Input.my = e.clientY; });
 addEventListener('mousedown', e => {
+  if (Game.mode === 'cine') { e.preventDefault(); return Cine.next(); }
   if (Game.mode !== 'play') return;
   e.preventDefault(); window.focus();
   Input.mx = e.clientX; Input.my = e.clientY;

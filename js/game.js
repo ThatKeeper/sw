@@ -58,9 +58,10 @@ const Game = {
   gunSound(kind, fine) { return { revolver: fine ? 'fine' : 'shot', carabina: 'carabina', recortada: 'escopeta', fusil: 'fusil' }[kind]; },
   later(t, fn) { this.delayed.push({ t, fn }); },
   // Un disparo de cualquier arma. Los números salen de WEAPON; las mejoras de la campaña los modifican aquí.
-  shoot(p, { fine, fanning, both }) {
+  shoot(p, { fine, fanning, both, burst }) {
     const g = p.gun, W = WEAPON[g.kind], M = g.mods, C = this.camp, up = id => C && Camp.up(id); let dmg = fine ? W.fine : W.live;
     if (C) dmg *= 1 + (Camp.S.temple || 0) * TEMPLE.dmg; if (M.estriado) dmg *= 1.2; if (up('pulso') && p.hp < p.maxHp * 0.4) dmg *= 1.35; if (up('desenfunde') && p.fresh > 0) { dmg *= 1.6; p.fresh = 0; } if (up('ultima') && g.loaded === 0) dmg *= 1.7; if (up('septima') && (this.seven = ((this.seven || 0) + 1) % 7) === 0) { dmg *= 2; Sfx.play('soul', 5); }
+    if (burst) dmg *= 0.9; if (C && g.kind === 'revolver' && g.loaded === 0 && Exped.done('pacto')) dmg *= 1.6;
     const n = W.pellets * (both ? 2 : 1) + (M.postas ? 3 : 0), spread = W.spread * (both ? 1.25 : 1), base = p.aim + (fanning ? rnd(-0.075, 0.075) : 0), hits = new Map(); let end;
     for (let i = 0; i < n; i++) {
       const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 2 * spread + rnd(-0.03, 0.03) : W.spread ? rnd(-W.spread, W.spread) : 0); end = this.trace(p, a, W, { fine, dmg, pierce: W.pierce, hits, mira: M.mira });
@@ -73,7 +74,7 @@ const Game = {
     if (!p.ground) { // el retroceso en el aire también sirve para moverse
       const dx = Math.cos(base), dy = Math.sin(base), r = W.air * (both ? 1.5 : 1) * (up('retroceso') ? 1.5 : 1); p.vx -= dx * r * 0.6;
       if (dy > 0.3) p.vy = Math.min(p.vy, 40) - dy * r;
-    } else if (W.push > 1.5) p.vx -= Math.cos(base) * 60;
+    } else if (W.push > 1.5 && !burst) p.vx -= Math.cos(base) * 60;
   },
   trace(p, a, W, { fine, dmg, pierce, hits, mira }) {
     const dx = Math.cos(a), dy = Math.sin(a), side = dx > 0 ? 1 : -1, seen = new Set();
@@ -86,7 +87,7 @@ const Game = {
         if (!(fine || pierce) || KINDS[e.kind].heavy) return true;
       }
       for (const b of World.barrels) if (b.on && Math.abs(x - b.x) < 8 && y < b.y && y > b.y - 17) { b.fuse = 0.001; return true; }
-      for (const b of this.shots) if (b.kind === 'dyn' && Math.hypot(x - b.x, y - b.y) < 9) { b.fuse = 0.001; return true; }
+      for (const b of this.shots) { if (b.kind === 'dyn' && Math.hypot(x - b.x, y - b.y) < 9) { b.fuse = 0.001; return true; } if (b.kind === 'barreno' && Math.hypot(x - b.x, y - b.y) < 13) { b.shot = true; b.fuse = 0.001; return true; } if (b.kind === 'thrown' && b.life > 0 && Math.hypot(x - b.x, y - b.y) < 12) { Coin.hit(b); return true; } }
       if (!World.arena) return false; const bell = World.bell, tg = World.target;
       if (Math.hypot(x - bell.x, y - bell.y) < bell.r + 1) { this.ringBell(side); return true; }
       if (!tg.hit && Math.hypot(x - tg.x, y - tg.y) < tg.r + 1) { World.openGate(); VFX.burst(tg.x, tg.y, 34, [PAL.crimson[4], PAL.ember[4]], 0.16, 10); VFX.word('¡CLING!', tg.x, tg.y - 10); return true; }
@@ -195,7 +196,7 @@ const Game = {
   updateShots(dt) {
     const p = this.player;
     for (const b of this.shots) {
-      b.life -= dt; if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.grav) b.vy += CFG.gravity * b.grav * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      b.life -= dt; if (b.kind === 'barreno') { Special.tick(b, dt); continue; } if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.grav) b.vy += CFG.gravity * b.grav * dt; if (b.ax) { b.vx += b.ax * dt; b.vy += b.ay * dt; } b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.kind === 'pillar' || b.kind === 'spike') { // peligros anunciados que brotan en un punto fijo
         if (b.wait > 0) { if ((b.wait -= dt) <= 0) { Sfx.play(b.kind === 'pillar' ? 'rayo' : 'pua'); if (b.kind === 'pillar') this.shake(1.5); } continue; }
         if (b.kind === 'pillar' ? Math.abs(p.x - b.x) < 14 && p.y > b.y - 150 && p.y - p.h < b.y : Math.abs(p.x - b.x) < 12 && p.y > b.y - 30 && p.y - p.h < b.y) p.hurt(b.dmg, b.x + (p.x > b.x ? -1 : 1)); continue;
@@ -205,6 +206,7 @@ const Game = {
         if (b.fuse <= 0) { b.life = 0; this.blast(b.x, b.y, 58, 60, b.mine); continue; }
         if (World.solidPx(b.x, b.y + 3) || (b.vy > 0 && World.isPlat(Math.floor(b.x / T), Math.floor((b.y + 3) / T)))) { b.y -= b.vy * dt; b.vy = Math.abs(b.vy) < 50 ? 0 : -b.vy * b.bounce; b.vx *= 0.6; } if (World.solidPx(b.x + Math.sign(b.vx) * 3, b.y)) { b.x -= b.vx * dt; b.vx *= -0.5; } if (!b.mine) continue;
       }
+      if (b.kind === 'thrown') { if (World.solidPx(b.x, b.y)) { b.life = 0; Sfx.play('moneda'); } continue; }
       if (b.wave) { // onda de choque: corre por el suelo, se salta
         if (World.solidPx(b.x, b.y) || (!World.solidPx(b.x, b.y + 8) && !World.isPlat(Math.floor(b.x / T), Math.floor((b.y + 8) / T)))) b.life = 0;
         if (Math.random() < dt * 60) FX.add(b.x, b.y + 4, rnd(-20, 20), rnd(-130, -50), 0.35, pick(['#bd9355', '#4d3120']), 3, 400);
@@ -236,7 +238,7 @@ const Game = {
       else { s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + Math.sin(this.time * 4 + s.x) * 40 * dt; }
       const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
       if (!World.solidPx(nx, s.y)) s.x = nx; if (!World.solidPx(s.x, ny)) s.y = ny;
-      if (d < 12 && !p.dead) { s.t = 0; p.heal(this.camp ? (Camp.up('iman') ? 4 : 2) : 4); if (this.camp) { Camp.S.souls++; if (Camp.up('luto') && !Eye.on) Eye.v = Math.min(Eye.max, Eye.v + 2); } this.soulN = ((this.soulN || 0) + 1) % 6; Sfx.play('soul', this.soulN); VFX.streaks(p.x, p.y - 14, -Math.PI / 2, 0.8, 3, 24, PAL.ember[3], 0.14, false); }
+      if (d < 12 && !p.dead) { s.t = 0; p.heal(this.camp ? (Camp.up('iman') ? CFG.soul.iman : CFG.soul.camp) : CFG.soul.arena); if (this.camp) { Camp.S.souls++; if (Camp.up('luto') && !Eye.on) Eye.v = Math.min(Eye.max, Eye.v + 2); } this.soulN = ((this.soulN || 0) + 1) % 6; Sfx.play('soul', this.soulN); VFX.streaks(p.x, p.y - 14, -Math.PI / 2, 0.8, 3, 24, PAL.ember[3], 0.14, false); }
     }
     this.souls = this.souls.filter(s => s.t > 0);
   },
@@ -269,7 +271,7 @@ const Game = {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
       this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = WORLD_H - View.h - 8;
     }
-    if (this.mode === 'talk') { this.time += dt; Talk.update(dt); }
+    if (this.mode === 'talk') { this.time += dt; Talk.update(dt); } if (this.mode === 'cine') { this.time += dt; Cine.update(dt); }
     Pad.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt);
     Render.tick(dt); Render.frame(); UI.update();
   },

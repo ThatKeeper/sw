@@ -91,3 +91,8 @@ body[data-mode=talk] #talk { display: block; animation: habla .16s both; } @keyf
 @media (max-width: 760px) { #menuBody { overflow: auto; } #menuBody.b-mapa { flex-direction: column; } .mapside { width: auto; border-left: 0; border-top: 4px solid var(--ink); } .mapbox, .split { flex: none; } .split { display: block; } .side { max-height: 34vh; } .counter { grid-template-columns: 1fr; } .page .stamp { position: static; margin-bottom: .5rem; } #menuTabs .lbl { display: none; } #talk { padding: 1rem; } #talkFace { position: static; width: 5rem; height: 5rem; } .keyhead, .keyrow { grid-template-columns: 1fr 7rem 7rem; } #title { background: #0b0608a0; } }
 /* Junto al fuego, en ventanas poco anchas solo lleva nombre lo que se está mirando: el resto lo dice el objeto */
 @media (max-aspect-ratio: 3/2) { .tagline { top: 30%; } .spot .lbl { display: none; } .spot:hover .lbl, .spot:focus .lbl { display: block; } }
+
+/* --- Cinemáticas: una lámina con su pie --- */
+#cine { position: fixed; inset: 0; display: none; z-index: 6; background: #060407; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; } body[data-mode=cine] #cine { display: flex; }
+.lamina { border: .4vh solid #2d1b14; box-shadow: 0 0 0 .5vh #0b0608, 0 0 6vh #000; line-height: 0; } #cineArt { width: min(94vw, 134vh); image-rendering: pixelated; }
+#cineText { width: min(60rem, 90vw); min-height: 4.4em; text-align: center; font-size: clamp(1.15rem, 2.9vh, 1.9rem); line-height: 1.4; color: #efe0b6; text-wrap: balance; } #cineKeys { color: var(--dim); font-size: 1.05rem; }

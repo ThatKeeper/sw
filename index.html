@@ -89,6 +89,8 @@
   <p id="talkText"></p><div id="talkAsk"></div><span id="talkMore"><kbd data-key="KeyE">E</kbd>Seguir</span>
 </section>
 
+<section id="cine" role="dialog" aria-live="polite"><div class="lamina"><canvas id="cineArt"></canvas></div><p id="cineText"></p><span id="cineKeys"></span></section>
+
 <section class="screen" id="menu"><div class="sheet">
   <header class="menuhead"><h2><canvas class="word" id="menuT" role="img"></canvas></h2><nav id="menuTabs"></nav></header>
   <div id="menuBody"></div>
@@ -98,7 +100,7 @@
 <section class="screen" id="fin"><div class="panel">
   <h2><canvas class="word" id="finT" role="img"></canvas></h2>
   <div id="finText"></div><p id="finStats" class="dim"></p>
-  <p class="dim">Deadwood Gospel. Fin de la primera parte: Polvo de Sangre, Las Entrañas y Tierra Consagrada.</p>
+  <p class="dim">Deadwood Gospel. «La tierra recuerda lo que los hombres intentan enterrar.»</p>
   <button class="k-main" id="finGo" data-icon="viaje" data-tone="hueso"><span class="lbl">Seguir explorando</span></button>
 </div></section>
 
@@ -125,6 +127,7 @@
 <script src="js/data/misiones.js"></script>
 <script src="js/data/confines.js"></script>
 <script src="js/data/bovedas.js"></script>
+<script src="js/data/acto2.js"></script>
 <script src="js/data/expedientes.js"></script>
 <script src="js/data/archivo.js"></script>
 <script src="js/input.js"></script>
@@ -137,6 +140,9 @@
 <script src="js/foes-confines.js"></script>
 <script src="js/bosses.js"></script>
 <script src="js/boss-ventura.js"></script>
+<script src="js/foes-linea.js"></script>
+<script src="js/boss-seis.js"></script>
+<script src="js/especiales.js"></script>
 <script src="js/player.js"></script>
 <script src="js/game.js"></script>
 <script src="js/campaign/ojo.js"></script>
@@ -144,6 +150,8 @@
 <script src="js/campaign/dialogo.js"></script>
 <script src="js/campaign/cronica.js"></script>
 <script src="js/campaign/menus.js"></script>
+<script src="js/campaign/cine.js"></script>
+<script src="js/campaign/prologo.js"></script>
 <script src="js/art/pixel.js"></script>
 <script src="js/art/view.js"></script>
 <script src="js/art/characters.js"></script>
@@ -151,6 +159,8 @@
 <script src="js/art/bestiario-confines.js"></script>
 <script src="js/art/jefes.js"></script>
 <script src="js/art/jefe-ventura.js"></script>
+<script src="js/art/bestiario-linea.js"></script>
+<script src="js/art/jefes-seis.js"></script>
 <script src="js/art/gente.js"></script>
 <script src="js/art/armas.js"></script>
 <script src="js/art/radial.js"></script>
@@ -162,6 +172,7 @@
 <script src="js/art/comic.js"></script>
 <script src="js/art/hud.js"></script>
 <script src="js/art/actors.js"></script>
+<script src="js/art/portadas.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui/iconos.js"></script>
 <script src="js/ui/materiales.js"></script>

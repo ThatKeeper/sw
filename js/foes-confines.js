@@ -34,7 +34,7 @@ Object.assign(Enemy.prototype, {
     if (this.st === 'castUp') {
       if (this.t > 0.95) {
         Sfx.play('bell'); VFX.ringOut(this.x, this.y - 18, 150, PAL.ember[3]); if (Math.hypot(dx, dy) < 150) { Eye.v = Math.max(0, Eye.v - 18); p.hurt(6, this.x); }
-        for (const e of Game.enemies) if (e !== this && !e.dead && !e.asleep && Math.hypot(e.x - this.x, e.y - this.y) < 190) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.3); VFX.puff(e.x, e.y - 10, 4, 0, [PAL.ember[3], PAL.ember[4]]); }
+        for (const e of Game.enemies) if (e !== this && !e.dead && !e.asleep && Math.hypot(e.x - this.x, e.y - this.y) < 190) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.12); VFX.puff(e.x, e.y - 10, 4, 0, [PAL.ember[3], PAL.ember[4]]); }
         this.go('open'); this.bellCd = rnd(5, 7);
       } return 0;
     }

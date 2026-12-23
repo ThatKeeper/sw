@@ -18,6 +18,7 @@ const Hero = {
     const vx = p.vx * p.face, sway = clamp(Math.round(vx / 85), -2, 3);
     if (p.dead) return { a: 'dead', f: p.ground ? 1 : 0, sway: 0 };
     if (p.hurtT > 0) return { a: 'hurt', f: 0, sway: -2 };
+    if (p.drinking) { const u = 1 - p.flaskT / p.flaskMax; return { a: 'heal', f: u < 0.18 ? 0 : u < 0.3 ? 1 : u < 0.8 ? 2 + Math.floor(v.t * 9) % 2 : 1, sway: 0 }; }
     if (p.spin > 0) return { a: 'spin', f: Math.floor((1 - p.spin) * 8) % 8, sway: 0 };
     if (p.dashT > 0) return { a: 'dash', f: Math.floor(v.t * 24) % 2, sway: 3 };
     if (!p.ground) return { a: 'air', f: p.vy < -130 ? 0 : p.vy < 90 ? 1 : 2, sway };
@@ -26,8 +27,8 @@ const Hero = {
     return { a: 'idle', f: Math.floor(v.t * 5) % 6, sway: 0 };
   },
   // Altura del hombro respecto a los pies según la pose (el brazo se dibuja aparte)
-  lift({ a, f }) { return a === 'run' ? [0, -2, -3, -2, 0, 0, -2, -3, -2, 0][f] : a === 'land' ? 6 : a === 'idle' ? [0, 0, 1, 1, 1, 0][f] : a === 'dash' ? 5 : 0; },
-  lean({ a, sway }) { return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : sway; },
+  lift({ a, f }) { return a === 'run' ? [0, -2, -3, -2, 0, 0, -2, -3, -2, 0][f] : a === 'land' ? 6 : a === 'idle' ? [0, 0, 1, 1, 1, 0][f] : a === 'dash' ? 5 : a === 'heal' ? [2, 1, 0, 1][f] : 0; },
+  lean({ a, sway }) { return a === 'dash' ? 9 : a === 'run' ? 2 + sway : a === 'hurt' ? -6 : a === 'heal' ? [1, -1, -4, -4][f] : sway; },
   draw(g, q) {
     const { a, f, sway } = q, C = PAL.crimson, S = PAL.sand, W = PAL.wood, U = PAL.earth, dy = this.lift(q), ln = this.lean(q), hy = -21 + dy * 0.7, t = f * 1.05;
     if (a === 'dead') return this.corpse(g, f);
@@ -52,11 +53,27 @@ const Hero = {
     P(g, S[3], [bl + 2, hem - 6, fr, hem - 9, fr, hem - 7, bl + 2, hem - 4]); for (let i = 0; i < 6; i++) R(g, bl + 5 + i * (fr - bl) / 6, hem - 6 - i * 0.6, 2, 2, C[0]);
     R(g, -7 + ln, T + 9, 4, 4, U[2]); R(g, -7 + ln, T + 9, 1, 1, S[3]); // remiendo
     // Cabeza: cara en sombra, barba y un solo ojo encendido
-    const hx = 3 + ln * 1.15, H = T - 3 + (a === 'hurt' ? -2 : 0);
+    const hx = 3 + ln * 1.15, tip = a === 'heal' && f > 1, H = T - 3 + (a === 'hurt' ? -2 : 0); if (tip) return this.tilted(g, hx, H);
     P(g, PAL.skin[1], [hx - 5, H - 9, hx + 5, H - 9, hx + 8, H - 4, hx + 5, H - 3, hx + 5, H + 1, hx + 1, H + 4, hx - 4, H + 2]); P(g, PAL.skin[2], [hx + 3, H - 6, hx + 7, H - 4, hx + 4, H - 3]);
     P(g, U[1], [hx - 5, H - 9, hx + 6, H - 9, hx + 5, H - 6, hx - 2, H - 5, hx - 3, H + 2, hx - 6, H]); P(g, U[2], [hx - 1, H - 1, hx + 6, H - 2, hx + 3, H + 4, hx - 1, H + 4]); R(g, hx + 3, H - 6, 2, 1, PAL.bone[4]);
     P(g, C[4], [hx - 7, H + 1, hx + 4, H + 2, hx + 6, H + 5, hx - 1, H + 8, hx - 8, H + 5]); L(g, hx - 5, H + 4, hx + 3, H + 5, 1, C[2]);
     this.hat(g, hx, H - 9, a === 'air' && f === 2 ? -3 : a === 'land' ? 1 : 0);
+  },
+  tilted(g, x, H) { // la cabeza echada atrás para el trago, con el ala del sombrero apuntando al cielo
+    const q = (...p) => spin(p, -0.62, x, H), C = PAL.crimson, B = PAL.bone, U = PAL.earth;
+    P(g, PAL.skin[1], q(-5, -9, 5, -9, 8, -4, 5, -3, 5, 1, 1, 4, -4, 2)); P(g, PAL.skin[2], q(3, -6, 7, -4, 4, -3)); P(g, U[1], q(-5, -9, 6, -9, 5, -6, -2, -5, -3, 2, -6, 0)); P(g, U[2], q(-1, -1, 6, -2, 3, 4, -1, 4));
+    P(g, C[4], [x - 7, H + 1, x + 4, H + 2, x + 6, H + 5, x - 1, H + 8, x - 8, H + 5]); L(g, x - 5, H + 4, x + 3, H + 5, 1, C[2]);
+    P(g, B[3], q(-10, -10, -8, -20, -3, -22, 1, -19, 5, -22, 9, -19, 9, -10)); P(g, B[2], q(-10, -10, -8, -20, -4, -21, -5, -10)); P(g, C[1], q(-10, -13, 9, -13, 9, -10, -10, -10)); P(g, B[3], q(-20, -13, -14, -10, 12, -10, 21, -14, 18, -8, 8, -6, -9, -6, -17, -8)); P(g, B[1], q(-17, -8, 18, -8, 8, -6, -9, -6));
+  },
+  // El trago: la izquierda guarda el arma pegada a la cadera y la derecha levanta la petaca
+  drink(g, p, v, q) {
+    const u = 1 - p.flaskT / p.flaskMax, dy = this.lift(q), ln = this.lean(q), sx = 4 + ln, sy = -35 + dy, C = PAL.crimson, sk = PAL.skin, E = PAL.ember, ease = x => x * x * (3 - 2 * x);
+    const up = u < 0.3 ? ease(u / 0.3) : u > 0.8 ? 1 - ease((u - 0.8) / 0.2) : 1, gx = 8 + ln * up + up * 7, gy = -20 - up * 31 + dy, turn = -0.1 - up * 2.25 + (up >= 1 ? Math.sin(v.t * 18) * 0.05 : 0), z = (...a) => spin(a, turn, gx, gy);
+    this.revolver(g, p.gun, ln * 0.5 - 7, -19 + dy * 0.7, 2.2, 0, 0, v); const [bx, by] = joint(-4 + ln, sy + 1, -6 + ln * 0.5, -20 + dy, 11, -1); limb(g, C[1], -4 + ln, sy + 1, 7, bx, by, 5); limb(g, C[2], bx, by, 5, -6 + ln * 0.5, -20 + dy, 4); D(g, -6 + ln * 0.5, -20 + dy, 2.5, sk[1]);
+    P(g, PAL.ink, z(-6, -9, 6, -9, 7, 7, -7, 7)); P(g, PAL.sand[2], z(-5, -8, 5, -8, 6, 6, -6, 6)); P(g, PAL.sand[3], z(-4, -7, -1, -7, -1, 5, -5, 5)); P(g, E[2], z(-2, -13, 2, -13, 2, -8, -2, -8)); P(g, PAL.ink, z(-3, -3, 3, -3, 3, -2, -3, -2)); R(g, ...z(2, 2), 2, 2, E[4]);
+    const [ex, ey] = joint(sx, sy, gx, gy + 2, 13, up > 0.5 ? 1 : -1); limb(g, C[1], sx, sy, 8, ex, ey, 6); limb(g, C[2], ex, ey, 6, gx, gy + 2, 5); L(g, sx + 1, sy - 2, ex, ey - 1, 1, C[3]); D(g, gx, gy + 1, 3, sk[1]); R(g, gx - 1, gy - 1, 3, 2, sk[2]);
+    if (up >= 1) for (let i = 0; i < 3; i++) { const k = (v.t * 2.2 + i / 3) % 1; R(g, 9 + ln + Math.sin(i * 4) * 3, -44 + dy + k * 22, 2, 3 - k * 2, E[3]); } // lo que se escapa por la barba
+    return { gx, gy, ang: turn, open: false };
   },
   hat(g, x, y, up = 0) {
     const B = PAL.bone; y += up;
@@ -76,6 +93,7 @@ const Hero = {
 
   // Brazos y revólver: se dibujan en vivo porque siguen la mira y cada paso de la recarga
   arms(g, p, v, q) {
+    if (p.drinking) return this.drink(g, p, v, q);
     const gun = p.gun, st = gun.state, dy = this.lift(q), ln = this.lean(q), sx = 4 + ln, sy = -35 + dy, C = PAL.crimson, sk = PAL.skin, k = 1 - p.whipT / 0.13, whip = p.whipT > 0;
     const swing = st === 'opening' ? gun.t / CFG.gun.swing : st === 'open' ? 1 : st === 'closing' ? 1 - gun.t / CFG.gun.swing : st === 'latched' ? 0.12 : 0, open = swing > 0.12;
     const ang = whip ? -2 + k * 2.7 : p.gunAng - p.kick * (p.fanHold > 0 ? 0.3 : 0.75) + (st === 'closing' ? -0.5 * (1 - Math.abs(swing * 2 - 1)) : 0), dist = (whip ? 26 : p.gunDist * 2) - p.kick * 7;
@@ -114,7 +132,8 @@ const Hero = {
     const S = PAL.steel, q = (...p) => spin(p, a, x, y);
     P(g, PAL.wood[3], q(-3, -3, 3, 0, 1, 5, -2, 12, -8, 11, -6, 4)); P(g, PAL.wood[4], q(-3, -1, 0, 1, -3, 10, -5, 10));
     P(g, S[2], q(-2, -8, 10, -8, 10, 2, 2, 3, -2, 0)); P(g, S[3], q(8, -8, 33, -8, 33, -4, 8, -4)); P(g, S[4], q(8, -8, 33, -8, 33, -7, 8, -7)); P(g, S[2], q(10, -4, 25, -4, 25, -2, 10, -2)); P(g, S[4], q(30, -10, 33, -10, 32, -8, 30, -8)); R(g, ...q(33, -6), 1, 1, PAL.ink);
-    P(g, S[2], q(2, 2, 8, 2, 7, 6, 3, 6)); const hm = fan ? (fan > 0.6 ? 1 : -8 + 9 * Math.max(0, 0.3 - fan)) : kick > 0.4 ? 0 : -3; // martillo: caído al disparar, atrás del todo al martillarlo P(g, S[3], q(-3, -8, 0, -8, hm - 1, -13, hm - 4, -12));
+    P(g, S[2], q(2, 2, 8, 2, 7, 6, 3, 6)); const hm = fan ? (fan > 0.6 ? 1 : -8 + 9 * Math.max(0, 0.3 - fan)) : kick > 0.4 ? 0 : -3; // martillo: caído al disparar, atrás del todo al martillarlo
+    P(g, S[3], q(-3, -8, 0, -8, hm - 1, -13, hm - 4, -12));
     if (swing <= 0.12) { P(g, S[1], q(1, -9, 11, -9, 11, 2, 1, 2)); P(g, S[3], q(2, -9 + swing * 20, 10, -9 + swing * 20, 10, 2 + swing * 20, 2, 2 + swing * 20)); for (const u of [-6, -2]) P(g, S[1], q(4, u, 10, u, 10, u + 1, 4, u + 1)); if (swing) R(g, ...q(1, -5), 3, 3, PAL.ember[3]); return; }
     P(g, PAL.ink, q(2, -8, 10, -8, 10, 1, 2, 1)); // hueco del tambor
     const [cx, cy] = q(7, 1 + 11 * swing); L(g, ...q(9, 0), cx, cy, 2, S[2]);

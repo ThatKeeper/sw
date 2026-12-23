@@ -28,8 +28,9 @@ const CFG = {
   eye: { max: 100, min: 20, drain: 17, world: 0.22, hero: 0.5, step: 0.08, bonus: 1.35,
     gain: { kill: 8, head: 7, parry: 15, fine: 1, exec: 16, dodge: 4 } },
   lasso: { range: 210, pull: 430, cd: 0.35 },
-  flask: { heal: 55, time: 0.45, base: 3 },
-  exec: { at: 0.3, time: 2.4, heal: 12 },      // fracción de vida para quedar rendido, y cuánto dura
+  flask: { heal: 45, time: 0.95, gulp: 0.55, pour: 0.6, base: 2, slow: 0.2 }, // time: gesto completo; gulp: fracción en la que se traga; pour: lo que tarda en subir la salud
+  soul: { arena: 2, camp: 0, iman: 1 }, parryHeal: 2, bossHeal: 50,
+  exec: { at: 0.3, time: 2.4, heal: 4 },      // fracción de vida para quedar rendido, y cuánto dura
   gas: 13, ooze: 14, spikes: 12,                // daño por segundo / por contacto
   radial: 0.1, silver: 1.75, souls: 1.5, // plata y almas que sueltan los enemigos en la campaña
                                    // velocidad del mundo con el menú de armas abierto

@@ -22,7 +22,7 @@ const Chron = {
   STATES: ['Desconocido', 'Descubierto', 'Investigado en parte', 'Completo'],
   // Cuándo: sin sol ni relojes, se cuenta desde la tumba
   when(k) { const t = Camp.S.log[k] || 0, h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return t < 60 ? 'Recién salido de la tumba' : `A ${h ? h + ' h ' : ''}${m} min de la tumba`; },
-  mission(id) { return MISSIONS.find(m => m.id === id); }, get track() { return this.mission(Camp.S.track) || MISSIONS[0]; },
+  mission(id) { return MISSIONS.find(m => m.id === id); }, get track() { if (Camp.one('prologo')) return this.mission('prologo'); return this.mission(Camp.S.track) || MISSIONS[0]; },
   status(m) { const i = Missions.step(m); return i < 0 ? 'oculto' : Missions.done(m) ? 'cumplido' : 'abierto'; },
   // Una relación lleva a otra página: 'nela' es una ficha, 'm:pozo' un encargo
   link(id) { const m = id.startsWith('m:') && this.mission(id.slice(2)); if (m) return Missions.step(m) < 0 ? null : ['misiones', m.id, m.title, 'encargo']; return FICHAS[id] && this.state(id) ? ['papeles', id, FICHAS[id][1], CLASES[FICHAS[id][0]][1]] : null; },

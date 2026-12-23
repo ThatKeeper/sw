@@ -4,7 +4,7 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SW = 2048; // ancho de las capas, que se repiten en horizontal
 
 const Scenery = {
-  // Eclipse con rayos de buril; el mismo dibujo sirve para los dos registros con distinta tinta
+  // Un sol tapado por la humareda de los hornos, con rayos de buril; el mismo dibujo sirve para los dos registros con distinta tinta
   sky(w, h, pal, heat, sun = false) {
     const [c, g] = mkCanvas(w, h), im = g.createImageData(w, h), d = im.data, cols = pal.map(rgb), sx = w * 0.66, sy = h * 0.27, H = h * 0.66;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -18,8 +18,9 @@ const Scenery = {
     g.putImageData(im, 0, 0);
     if (sun) { star(g, pal[6], sx, sy, 54, 84, 26, 3); D(g, sx, sy, 52, pal[7]); D(g, sx, sy, 47, '#ffffff'); return c; }
     const hot = heat ? PAL.ember : [0, 0, PAL.sand[3], PAL.sand[4], PAL.sand[5]];
-    star(g, hot[3], sx, sy, 50, 70, 26, 3); D(g, sx, sy, 53, hot[4]); D(g, sx, sy, 49, PAL.ink); D(g, sx + 3, sy - 3, 44, '#060304');
-    if (heat) { O(g, sx, sy, 46, PAL.crimson[2], 2, 3.4, 2); } return c;
+    const hr = seeded(9); D(g, sx, sy, 40, heat ? hot[2] : pal[6]); D(g, sx, sy, 36, heat ? hot[3] : pal[7]); D(g, sx + 4, sy - 5, 26, hot[heat ? 3 : 4]);
+    for (let i = 0; i < 46; i++) { const y = sy - 46 + i * 2, n = 40 + hr() * 90, x = sx - n * (0.3 + hr() * 0.5); if (i % 5 < 3 || i > 24) { g.globalAlpha = 0.35 + hr() * 0.5; R(g, x, y, n, 1 + (hr() < 0.4 ? 1 : 0), pal[i > 24 ? 4 : 5]); } } g.globalAlpha = 1; // el humo pasa por delante
+    return c;
   },
 
   layers() {
