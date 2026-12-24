@@ -14,7 +14,7 @@ Escrito por `herramientas/generar-contenido.js` a partir de los datos del juego.
 | Jefes | 14 |
 | Encargos | 29 |
 | Papeles | 40 |
-| Relicarios | 41 |
+| Relicarios | 42 |
 | Descansos | 38 |
 | Personajes | 78 |
 | Habilidades | 28 |
@@ -27,7 +27,7 @@ El truco se aprende encontrando una pieza. Con el arma cerrada y cargada, clic d
 
 | Arma | Truco | Qué hace | Espera | Dónde |
 |---|---|---|---|---|
-| Revólver | Bala rebotada | Gira y dispara: rebota de enemigo en enemigo, hasta cinco veces | 4.5 s | Bodega del Escondite |
+| Revólver | Bala rebotada | Gira y dispara: rebota de enemigo en enemigo, hasta cinco veces | 4.5 s | El Patíbulo |
 | Escopeta recortada | Tres ráfagas | Tres descargas seguidas avanzando. Gasta los dos cartuchos | 6 s | La Noria Seca |
 | Carabina de repetición | Abanico de palanca | Mantén el botón: cuatro tiros en abanico al ritmo de la palanca | 6 s | El Respiradero |
 | Fusil de cerrojo | Barreno | Clava una estaca que revienta. Si le disparas, revienta más | 7 s | La Cristalera |
@@ -71,7 +71,7 @@ El truco se aprende encontrando una pieza. Con el arma cerrada y cargada, clic d
 | Pellejo | Licor de enterrador | Cada trago cura 15 más y se bebe un tercio más deprisa. | 70 |
 | Pellejo | Todavía no | Una vez por descanso, un golpe mortal te deja en pie. | 160 |
 | Pellejo | Costra | Tras un golpe, tardas el doble en volver a ser herido. | 325 |
-| Espuelas | Tercera espuela | Una carga más de dash. | 35 |
+| Espuelas | Segunda espuela | Dos dashes seguidos en vez de uno. | 60 |
 | Espuelas | Paso de sombra | Atravesar a un enemigo con el dash lo hiere y lo aturde. | 95 |
 | Espuelas | Patada de mula | El retroceso en el aire te lanza un 50 % más. | 90 |
 | Espuelas | Galope | El dash se recupera un 50 % más deprisa. | 340 |

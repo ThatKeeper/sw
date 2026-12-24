@@ -15,3 +15,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [009-manas-y-movil](009-manas-y-movil/CAMBIOS.md) | 2026-12-23 20:07 | Mañas de movimiento y versión para móvil |
 | [010-modo-asistido](010-modo-asistido/CAMBIOS.md) | 2026-12-23 20:41 | Modo asistido: ayudas por separado, mezcla de Dead Cells y Celeste |
 | [011-otra-vuelta](011-otra-vuelta/CAMBIOS.md) | 2026-12-24 00:47 | Otra vuelta, revancha de jefes, salas de maña, cielo, pueblo, cantina, muescas, guiños y cuentas |
+| [012-un-dash](012-un-dash/CAMBIOS.md) | 2026-12-24 01:15 | Un solo dash, entradas con suelo y el rebote detrás de Cuervo |

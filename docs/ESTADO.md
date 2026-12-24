@@ -4,13 +4,13 @@
 
 | Implementado y probado | Falta por comprobar con personas |
 |---|---|
-| Campaña cerrada: prólogo, cinco actos, jefe final y dos finales. Las 163 salas y 342 objetos son alcanzables y con camino de vuelta | Duración real |
+| Campaña cerrada: prólogo, cinco actos, jefe final y dos finales. Las 163 salas y 343 objetos son alcanzables y con camino de vuelta | Duración real |
 | Siete regiones con paleta y música propias, y áreas que piden volver con habilidades nuevas | Dificultad: ajustada con un bot, no con jugadores |
 | 14 jefes: 8 de historia, 3 opcionales, 2 secretos y el final | Ritmo de compra: calculado, no jugado |
 | 14 cinemáticas dibujadas por el juego y 11 portadas según el avance | Mezcla de sonido, voces y música: suena sin errores, nadie la ha juzgado de oído |
 | Petaca que frena, se corta con un golpe y se rellena descansando o comprando | Mando: probado con uno simulado |
 | Clic derecho propio para cada arma y una moneda secreta | Firefox y Safari |
-| Misión principal, prólogo y 27 encargos; ocho expedientes, 40 papeles y 41 relicarios | |
+| Misión principal, prólogo y 27 encargos; ocho expedientes, 40 papeles y 42 relicarios | |
 | Mapa de papel, bandolera de armas y libreta de encargos | |
 | Quince mañas de movimiento y armas, con sus poses, y sin que ninguna deje a nadie encerrado: la pausa devuelve a la última vela | Si se sienten bien en las manos |
 | Modo asistido: quince ayudas por separado, medidas una a una; apagado, el juego no cambia | Si las cantidades son las que cada persona necesita |
@@ -21,12 +21,13 @@
 | Horas, cinco tiempos y doce señales; el pueblo que crece en doce pasos | |
 | Once juegos de cantina: jugados a ciegas todos acaban y ninguno regala plata | Si son divertidos |
 | 50 muescas, cronómetro con parciales, 18 guiños, ocho pañuelos | No se ha ganado cada muesca jugando: se han probado las reglas y unas cuantas |
-| Cuentas: registro, entrada, recuperación con seis palabras y partidas en la nube, contra un Postgres local | La base Neon de verdad: todavía no está conectada |
+| Cuentas: registro, entrada, recuperación con seis palabras y partidas en la nube, contra un Postgres local | La base Neon de verdad: conectada, sin comprobar aún que se guarde una cuenta |
 | Guardado, tres ranuras, partidas de versiones anteriores, capítulos, Modo Oleadas | |
 
 ## Qué comprueba cada prueba
 | Prueba | Alcance |
 |---|---|
+| `entradas` | Por cada puerta lateral se entra corriendo y hay suelo; el rebote del revólver, detrás de Cuervo; a la vereda no se sube sin el lazo |
 | `alcance` | Simula los saltos con la física real y recorre la progresión en orden. No incluye enemigos |
 | `globales`, `revolver`, `assets` | Nombres sin repetir; recarga del revólver; archivos presentes y al día con el código |
 | `navegador/recorrido` | Completa la campaña por sus reglas con dos políticas de respuesta, una por cada final. Salta entre salas y no recibe daño: **no equivale a jugarla** |

@@ -18,7 +18,7 @@ const UPGRADES = {
   licor:      { b: 3, cost: 70, name: 'Licor de enterrador', txt: 'Cada trago cura 15 más y se bebe un tercio más deprisa.' },
   aguante:    { b: 3, cost: 160, name: 'Todavía no', txt: 'Una vez por descanso, un golpe mortal te deja en pie.' },
   costra:     { b: 3, cost: 325, name: 'Costra', txt: 'Tras un golpe, tardas el doble en volver a ser herido.' },
-  espuela:    { b: 4, cost: 35, name: 'Tercera espuela', txt: 'Una carga más de dash.' },
+  espuela:    { b: 4, cost: 60, name: 'Segunda espuela', txt: 'Dos dashes seguidos en vez de uno.' },
   sombra:     { b: 4, cost: 95, name: 'Paso de sombra', txt: 'Atravesar a un enemigo con el dash lo hiere y lo aturde.' },
   retroceso:  { b: 4, cost: 90, name: 'Patada de mula', txt: 'El retroceso en el aire te lanza un 50 % más.' },
   galope:     { b: 4, cost: 340, name: 'Galope', txt: 'El dash se recupera un 50 % más deprisa.' },

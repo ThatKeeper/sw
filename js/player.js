@@ -8,7 +8,7 @@ class Player {
     this.gun = new Revolver((ev, d) => this.onGun(ev, d)); this.guns = { revolver: this.gun };
     this.swap = 0; this.flaskT = 0; this.lassoCd = 0; this.combo = 0; this.comboT = 0; this.fresh = 0; this.stepD = 0; Feats.reset(this);
   }
-  get maxDash() { return CFG.player.dashCharges + (Game.camp && Camp.up('espuela') ? 1 : 0) + (Asist.dash === 1 ? 1 : 0); }
+  get maxDash() { const P = CFG.player; return (Game.camp && Camp.up('espuela')) || Asist.dash === 1 ? P.dashMax : P.dashCharges; }
   // Cambiar de arma es inmediato, pero la que sale tarda un suspiro en apuntar
   draw(kind) {
     const g = this.guns[kind]; if (!g || g === this.gun || Eye.on) return; if (this.gun.state !== 'closed' && this.gun.latchRelease) { this.gun.slam(); }
@@ -39,7 +39,7 @@ class Player {
 
     // Dash en ocho direcciones
     if (this.embargo && (this.embargo.t -= dt) <= 0) this.embargo = null;
-    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * Otra.regen * (Game.camp && Camp.up('galope') ? 1.5 : 1) * (this.ground && this.dashT <= 0 ? 1.4 : 1)); if (I.take('ShiftLeft', 'ShiftRight')) this.dashBuf = P.dashBuffer;
+    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * Otra.regen * (Game.camp && Camp.up('galope') ? 1.5 : 1) * (this.dashT > 0 ? 1 : this.ground ? P.dashGround : P.dashAir)); if (I.take('ShiftLeft', 'ShiftRight')) this.dashBuf = P.dashBuffer;
     if (this.dashBuf > 0 && !bound && this.dashes >= 1 && this.dashT <= 0) { this.stopSip(); this.dashBuf = 0;
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;

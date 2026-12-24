@@ -30,6 +30,7 @@ const Materials = {
   model(r) {
     const W = r.w * CW, H = r.h * CH, m = new Uint8Array(W * H), f = (a, b, c, d, v) => { for (let y = Math.max(0, b); y <= Math.min(H - 1, d); y++) for (let x = Math.max(0, a); x <= Math.min(W - 1, c); x++) m[y * W + x] = v; }; f(0, H - 3, W, H, 1); f(0, 0, 1, H, 1); f(W - 2, 0, W, H, 1); if (!Rooms.sky(r)) f(0, 0, W, 1, 1);
     for (const e of Rooms.exits(r)) if ((e.side === 'L' || e.side === 'R') && e.n < r.h - 1) { const y = e.n * CH + FLOOR; e.side === 'L' ? f(0, y, 4, y + 2, 1) : f(W - 5, y, W, y + 2, 1); } for (const o of Rooms.parse(r.ops)) { const n = o.slice(1).map(Number), v = { R: 1, A: 0, X: 1, K: 1, O: 2, W: 2, Z: 1, P: 2, E: 2, S: 3 }[o[0]]; if (v !== undefined) f(n[0], n[1], n[2] ?? n[0], (o[0] === 'P' || o[0] === 'E' || o[0] === 'S' ? n[1] : n[3]) ?? n[1], v); }
+    for (const e of Rooms.exits(r)) { const g = Rooms.ledge(r, e, (x, y) => m[y * W + x] ? ROCK : AIR); if (g) for (let x = g[0]; x <= g[1]; x++) m[g[2] * W + x] ||= 2; }
     for (const e of Rooms.exits(r)) { const g = Rooms.gap(r, e); if (e.side === 'L') f(0, g.a, 1, g.b, 0); else if (e.side === 'R') f(W - 2, g.a, W, g.b, 0); else if (e.side === 'U') f(g.a, 0, g.b, 4, 0); else { f(g.a, H - 3, g.b, H, 0); f(g.a, H - 3, g.b, H - 3, 2); } } return { m, W, H };
   },
   // Vista del lugar: el fondo de la región y, delante, la silueta de la sala tal como es

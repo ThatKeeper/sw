@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Deadwood Gospel</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icono/icono-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icono/icono-192.png">
+<link rel="apple-touch-icon" href="assets/icono/icono-192.png">
+<meta name="claude:search" content="Deadwood Gospel es un metroidvania 2D: un western gótico sobrenatural en pixel art entintado. Un ahorcado sin nombre explora tres regiones, recarga cada arma a mano, usa el Ojo Muerto y decide qué hacer con un sol que lleva seis años parado. Se juega con teclado y ratón, con mando o en el móvil con los pulgares.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0608"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deadwood">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/fuentes/fuentes.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pantallas.css">
+<link rel="stylesheet" href="css/fogata.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/tactil.css">
+</head>
+<body data-mode="title">
+<canvas id="game"></canvas>
+
+<!-- Durante la partida. Arma, salud y Ojo Muerto se dibujan en el lienzo (js/art/hud.js) -->
+<div class="play-only" id="wave"></div>
+<canvas class="play-only word" id="rank" role="img"></canvas>
+<div class="play-only" id="gunbox" role="img"></div>
+<ol class="play-only" id="steps" aria-label="Guía de recarga"><li id="s1"></li><li id="s2"></li><li id="s3"></li><li id="s4"></li></ol>
+<div class="play-only" id="hint" role="status"></div>
+<div class="play-only" id="toast" role="status"><canvas class="word" id="toastA" role="img"></canvas><div id="toastB"></div></div>
+<div class="play-only" id="goal" role="status"></div>
+<div class="play-only" id="purse"><span data-icon="moneda"><b id="silver"></b><i id="gain"></i></span><span data-icon="alma" data-tone="violeta"><b id="souls"></b></span></div>
+<div class="play-only" id="timer" role="timer"></div>
+<div class="play-only" id="chrono"><span id="crono"></span><span id="split"></span></div>
+<div class="play-only" id="prompt"></div>
+<div class="play-only" id="place" role="status"><canvas class="word" id="placeA" role="img"></canvas><div id="placeB"></div></div>
+<div class="play-only" id="news" role="status"></div>
+<div class="play-only" id="jot" role="status"></div>
+<div class="play-only" id="esc"><kbd data-key="Escape">Esc</kbd>Pausa y controles</div>
+<div id="caption" role="status"></div>
+
+<section class="screen" id="title" data-view="inicio">
+  <div class="home">
+    <h1 aria-label="Deadwood Gospel"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
+    <nav class="menu" aria-label="Menú principal">
+      <button id="go" class="big" data-snd=""><span class="lbl">Nueva partida</span></button>
+      <button id="new" data-snd="" hidden>Nueva partida</button>
+      <button data-go="partidas" data-snd="">Cargar partida</button>
+      <button data-go="capitulos" data-snd="">Capítulos</button>
+      <button data-go="oleadas" data-snd="">Modo Oleadas</button>
+      <button data-go="muescas" data-snd="">Las muescas</button>
+      <button id="openOpts" data-snd="">Opciones</button>
+      <button data-go="creditos" data-snd="">Créditos</button>
+      <button data-go="registro" id="account" data-snd="" hidden>Entrar en el registro</button>
+      <button data-go="salir" data-snd="">Salir</button>
+    </nav>
+    <p id="last"></p>
+    <p class="installs"></p>
+  </div>
+  <div class="view" data-name="registro"><h2><canvas class="word" data-word="Libro de registro"></canvas></h2><div id="ledger" aria-live="polite"></div></div>
+  <div class="view" data-name="partidas"><h2><canvas class="word" data-word="Cargar partida"></canvas></h2><p id="slotNote"></p><div id="slots"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="capitulos"><h2><canvas class="word" data-word="Capítulos"></canvas></h2><p id="actNote"></p><div id="acts"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="oleadas"><h2><canvas class="word" data-word="Modo Oleadas"></canvas></h2>
+    <p>Sin historia: el pueblo, una campana y los muertos que acudan. Aprendes una habilidad nueva entre oleada y oleada.</p><p id="best"></p>
+    <div class="acts"><button class="k-main" id="play" data-icon="campana" data-tone="hueso" data-snd="uiOk"><span class="lbl">Empezar</span></button><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div></div>
+  <div class="view" data-name="muescas"><h2><canvas class="word" data-word="Las muescas"></canvas></h2><div id="notches"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="creditos"><h2><canvas class="word" data-word="Créditos"></canvas></h2>
+    <p>Dibujo, música, voces y código hechos para este juego. Nada grabado en un estudio: los personajes hablan con una garganta sintetizada.</p>
+    <p>Las tipografías son de sus autores y se usan con licencia libre. La lista completa está en la carpeta <i>assets/fuentes</i>.</p>
+    <p class="dim">Seis hombres hicieron un pacto. Dicen que si escribes ese número en esta pantalla, alguien contesta.</p>
+    <button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="salir"><h2><canvas class="word" data-word="Salir"></canvas></h2><p id="bye">Tus partidas se guardan solas.</p>
+    <div class="acts"><button class="back k-main" data-icon="atras" data-tone="hueso" data-snd=""><span class="lbl">Quedarme</span></button><button class="k-danger" id="leave" data-icon="puerta" data-tone="rojo" data-snd="uiAtras"><span class="lbl">Cerrar el juego</span></button></div></div>
+</section>
+
+<section class="screen" id="pause"><div class="board">
+  <h2><canvas class="word" id="pauseT" role="img"></canvas></h2><p id="pauseWhere" class="dim"></p>
+  <div class="acts"><button class="k-main" id="resume" data-icon="tambor" data-tone="hueso" data-snd="uiAtras"><span class="lbl">Seguir</span></button><button class="k-side" id="pauseOpts" data-icon="engranaje" data-snd=""><span class="lbl">Opciones</span></button><button class="k-side" id="retreat" data-icon="vela"><span class="lbl"></span></button><button class="k-side" id="restart" data-icon="campana"><span class="lbl">Empezar de cero</span></button><button class="k-danger" id="quit" data-icon="puerta" data-tone="rojo"><span class="lbl">Volver a la portada</span></button></div>
+  <div class="keys" id="pauseHelp"></div>
+  <p class="tip">Si cargas cuando la aguja cruza la franja dorada, la bala entra fina: hace más daño y atraviesa.</p>
+</div></section>
+
+<section class="screen" id="opts" role="dialog" aria-label="Opciones"><div class="cabinet">
+  <header><h2><canvas class="word" data-word="Opciones"></canvas></h2><nav id="optTabs"></nav></header>
+  <div id="optBody"></div>
+  <footer><button class="k-main" id="optsBack" data-icon="atras" data-tone="hueso" data-snd=""><span class="lbl">Volver</span></button><button class="k-danger" id="optsReset" data-icon="aviso" data-tone="rojo" data-snd="uiEngrane"><span class="lbl">Opciones de fábrica</span></button><span id="optNote" role="status"></span></footer>
+</div></section>
+
+<aside id="debug" aria-label="Modo de pruebas"><div id="dbgTabs"></div><p id="dbgNote"></p><div id="dbgBody"></div><button class="main" id="dbgClose">Seguir jugando (F2)</button></aside>
+
+<section class="screen" id="dead"><div class="board">
+  <h2><canvas class="word" id="deadT" role="img"></canvas></h2>
+  <p id="deadInfo"></p>
+  <div class="acts"><button class="k-main" id="retry" data-icon="calavera" data-tone="hueso"><span class="lbl">Repetir la oleada</span></button><button class="k-side" id="again" data-icon="tambor"><span class="lbl">Volver a la práctica</span></button></div>
+</div></section>
+
+<section id="talk" role="dialog" aria-live="polite">
+  <canvas id="talkFace"></canvas><canvas class="word" id="talkWho" role="img"></canvas>
+  <p id="talkText"></p><div id="talkAsk"></div><span id="talkMore"><kbd data-key="KeyE">E</kbd>Seguir</span>
+</section>
+
+<section id="cine" role="dialog" aria-live="polite"><div class="lamina"><canvas id="cineArt"></canvas></div><p id="cineText"></p><span id="cineKeys"></span></section>
+
+<section class="screen" id="menu"><div class="sheet">
+  <header class="menuhead"><h2><canvas class="word" id="menuT" role="img"></canvas></h2><nav id="menuTabs"></nav></header>
+  <div id="menuBody"></div>
+  <footer><button class="k-side" id="menuBack" data-icon="atras" data-snd=""><span class="lbl">Cerrar</span></button><div id="menuPurse"></div></footer>
+</div></section>
+
+<section class="screen" id="fin"><div class="panel">
+  <h2><canvas class="word" id="finT" role="img"></canvas></h2>
+  <div id="finText"></div><p id="finStats" class="dim"></p>
+  <p class="dim">Deadwood Gospel. «La tierra recuerda lo que los hombres intentan enterrar.»</p>
+  <button class="k-main" id="finGo" data-icon="viaje" data-tone="hueso"><span class="lbl">Seguir explorando</span></button>
+</div></section>
+
+<script src="js/config.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/art/palette.js"></script>
+<script src="js/revolver.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/world.js"></script>
+<script src="js/data/biomas.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/data/salas-polvo.js"></script>
+<script src="js/data/salas-entranas.js"></script>
+<script src="js/data/salas-consagrada.js"></script>
+<script src="js/data/salas-confines.js"></script>
+<script src="js/data/salas-escondite.js"></script>
+<script src="js/data/salas-umbrales.js"></script>
+<script src="js/data/salas-linea.js"></script>
+<script src="js/data/salas-linde.js"></script>
+<script src="js/data/mejoras.js"></script>
+<script src="js/data/textos.js"></script>
+<script src="js/data/historia.js"></script>
+<script src="js/data/gente.js"></script>
+<script src="js/data/misiones.js"></script>
+<script src="js/data/confines.js"></script>
+<script src="js/data/bovedas.js"></script>
+<script src="js/data/acto2.js"></script>
+<script src="js/data/expedientes.js"></script>
+<script src="js/data/archivo.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/audio-campana.js"></script>
+<script src="js/data/voces.js"></script>
+<script src="js/voces.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/foes-confines.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/boss-ventura.js"></script>
+<script src="js/foes-linea.js"></script>
+<script src="js/boss-seis.js"></script>
+<script src="js/bravos.js"></script>
+<script src="js/especiales.js"></script>
+<script src="js/manas.js"></script>
+<script src="js/asistido.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+<script src="js/cuenta.js"></script>
+<script src="js/campaign/ojo.js"></script>
+<script src="js/campaign/camp.js"></script>
+<script src="js/campaign/dialogo.js"></script>
+<script src="js/campaign/cronica.js"></script>
+<script src="js/campaign/menus.js"></script>
+<script src="js/campaign/prueba.js"></script>
+<script src="js/campaign/revancha.js"></script>
+<script src="js/campaign/otravida.js"></script>
+<script src="js/campaign/cielo.js"></script>
+<script src="js/campaign/caras.js"></script>
+<script src="js/campaign/pueblo.js"></script>
+<script src="js/campaign/cantina.js"></script>
+<script src="js/campaign/guinos.js"></script>
+<script src="js/campaign/logros.js"></script>
+<script src="js/campaign/cine.js"></script>
+<script src="js/campaign/prologo.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/view.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/bestiario.js"></script>
+<script src="js/art/bestiario-confines.js"></script>
+<script src="js/art/jefes.js"></script>
+<script src="js/art/jefe-ventura.js"></script>
+<script src="js/art/bestiario-linea.js"></script>
+<script src="js/art/jefes-seis.js"></script>
+<script src="js/art/gente.js"></script>
+<script src="js/art/armas.js"></script>
+<script src="js/art/radial.js"></script>
+<script src="js/art/scenery.js"></script>
+<script src="js/art/piezas.js"></script>
+<script src="js/art/decorado.js"></script>
+<script src="js/art/objetos.js"></script>
+<script src="js/art/light.js"></script>
+<script src="js/art/comic.js"></script>
+<script src="js/art/hud.js"></script>
+<script src="js/art/actors.js"></script>
+<script src="js/art/portadas.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui/iconos.js"></script>
+<script src="js/ui/materiales.js"></script>
+<script src="js/ui/kit.js"></script>
+<script src="js/ui/sonidos.js"></script>
+<script src="js/ui/controles.js"></script>
+<script src="js/ui/tactil.js"></script>
+<script src="js/ui/ajustes.js"></script>
+<script src="js/ui/bandolera.js"></script>
+<script src="js/ui/cuadernos.js"></script>
+<script src="js/ui/mapa.js"></script>
+<script src="js/ui/fogata.js"></script>
+<script src="js/ui/cartel.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/portada.js"></script>
+<script src="js/secreto.js"></script>
+<script>boot();</script>
+</body>
+</html>

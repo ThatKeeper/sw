@@ -46,7 +46,7 @@ El Escondite, La Cuadra y la Vereda existen dos veces: la sala normal, en ruinas
 
 `docs/CONTENIDO.md` lo escribe `herramientas/generar-contenido.js`: vuelve a ejecutarlo si cambian los datos.
 
-Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se alcanza en algún orden y que siempre hay vuelta.
+Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se alcanza en algún orden y que siempre hay vuelta. `tests/entradas.test.js` mira que nadie se caiga al entrar: las puertas por encima del suelo de la sala llevan repisa y tablones (`Rooms.ledge`), y en un pozo con dos puertas a la misma altura, una pasarela entera.
 
 ## Rendimiento
 Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.
@@ -70,7 +70,7 @@ Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de ef
 `api/cuenta.js` y `api/partidas.js` son funciones de Vercel; lo común está en `api/_lib`. Contraseña y palabras se guardan con scrypt; la sesión, como huella en una cookie que el código de la página no puede leer. Sin `DATABASE_URL` contestan 503 y el juego oculta el registro.
 
 ## Movimiento y móvil
-`js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola.
+`js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola. Hay un dash (`dashCharges`), dos con la segunda espuela o con el modo asistido (`dashMax`); en el aire se recupera más despacio que en el suelo.
 
 El móvil es el mismo juego con `js/ui/tactil.js` delante. `manifest.webmanifest` y `sw.js` lo hacen instalable: `sw.js` lleva la lista de archivos y su huella, así que **tras tocar `index.html`, `css`, `js` o `assets` hay que pasar `node herramientas/generar-offline.js`**; si no, los teléfonos seguirían con la versión anterior y `tests/offline.test.js` falla. Solo se registra en https (o con `?sw` en local).
 

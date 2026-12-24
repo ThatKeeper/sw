@@ -7,13 +7,14 @@ const CFG = {
     w: 10, h: 25, hp: 100,
     run: 168, accel: 1700, airAccel: 1150, friction: 1500, overspeedDecay: 330,
     jump: 372, jumpCut: 0.45, coyote: 0.1, jumpBuffer: 0.13,
-    dashSpeed: 440, dashTime: 0.15, dashKeep: 0.62, dashInv: 0.2, dashCharges: 2, dashRegen: 0.85,
+    dashSpeed: 400, dashTime: 0.15, dashKeep: 0.55, dashInv: 0.2, dashCharges: 1, dashMax: 2, // dashMax: con la segunda espuela o con el modo asistido
+    dashRegen: 0.85, dashGround: 1.4, dashAir: 0.6, // segundos por carga, y cuánto corre ese reloj en el suelo y en el aire
     hurtInv: 0.75, airRecoil: 78, dashBuffer: 0.12,
   },
   // MAÑAS (js/manas.js). flow y wave: lo que suma cada salto de dash y cada rasante; cap: tope de velocidad; grace: margen en el suelo sin perderla
   moves: {
-    flow: 82, wave: 105, waveJump: 0.68, refund: 0.6, cap: 780, show: 300, grace: 0.12, late: 0.07, window: 0.13,
-    airDrag: 48, landDrag: 460,                  // cuánto se gasta la inercia empujando en su dirección
+    flow: 34, wave: 62, waveJump: 0.68, refund: 0.35, cap: 540, show: 300, grace: 0.12, late: 0.07, window: 0.13,
+    airDrag: 130, landDrag: 640,                 // cuánto se gasta la inercia empujando en su dirección
     slide: 235, slideDrag: 230,
     wall: 13, kick: 235, kickUp: 312, fade: [1, 0.7, 0.4, 0], // la misma pared, sin tocar suelo ni otra pared, cede cada vez menos
     diveAt: 45, diveV: 660, diveMax: 900,

@@ -8,7 +8,7 @@ defRooms([
   { id: 'anden', zone: 'entranas', biome: 'entranas', x: 21, y: 2, w: 1, h: 1, ex: 'L0', name: 'Andén Cero',
     ops: 'G f_registro 24 2 25 14', foes: '', obj: 'sign s_linea 21 15;door apeadero 29 15', d: 'rail 8 15;rail 20 15;train 15 15;lamp 6 8;lamp 18 7;clock 11 7;skeleton 9 15' },
   { id: 'pozo', zone: 'entranas', biome: 'entranas', x: 16, y: 3, w: 1, h: 4, ex: 'U0 L0 L1 L2 L3 R0 R1 R2 R3', name: 'Pozo Maestro',
-    ops: 'P 13 5 18;P 7 9 11;P 20 9 24;P 7 13 9;P 22 13 24;P 8 30 12;P 19 26 23;P 8 22 12;P 19 19 23;P 12 16 19;P 8 48 12;P 19 44 23;P 8 40 12;P 19 37 23;P 12 34 19;G h_lazo 5 54 26 54;H 15 63;H 10 57;H 21 51;H 15 46',
+    ops: 'P 13 5 18;P 7 9 11;P 20 9 24;P 7 13 9;P 22 13 24;P 8 30 12;P 19 26 23;P 8 22 12;P 19 19 23;P 8 48 12;P 19 44 23;P 8 40 12;P 19 37 23;G h_lazo 5 54 26 54;H 15 63;H 10 57;H 21 51;H 15 46',
     foes: 'stalker 21 26;digger 14 69', obj: 'sign s_pozo_maestro 3 51;sign s_lazo 7 69', d: 'cable 15 2;cable 17 2;lamp 3 11;lamp 28 11;lamp 3 29;lamp 28 29;lamp 3 47;lamp 28 47;lamp 15 66;wheel 15 3;crystal 26 69' },
   { id: 'galeria', zone: 'entranas', biome: 'entranas', x: 13, y: 3, w: 3, h: 1, ex: 'L0 R0', name: 'Galería Primera',
     ops: 'R 20 13 27 14;P 30 10 38;R 44 12 52 14;P 56 9 62;X 70 14 71 14;X 71 13;B 66 15;P 78 11 84', foes: 'miner 24 13;miner 60 15;digger 74 15;miner 82 11', amb: { id: 'amb_galeria', from: 28, to: 56, waves: ['miner 34 15;miner 54 15', 'digger 40 15;miner 48 12'], say: 'El turno no ha terminado', prize: 'w_carabina' }, obj: 'item w_carabina 48 12 amb_galeria', d: 'beam 14 15;beam 29 15;beam 42 15;beam 55 15;beam 76 15;cart 36 15;rail 32 15;rail 60 15;crystal 22 13;lamp 18 8;lamp 47 7;lamp 74 7;skeleton 47 12' },

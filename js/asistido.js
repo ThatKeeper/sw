@@ -8,7 +8,7 @@ const Asist = {
     ['xo', 'asist', 'Modo asistido', 'on', false, 'asist', 'Pone en marcha lo que elijas aquí abajo. Vale para todas tus partidas.'],
     ['xv', 'asist', 'Velocidad del juego', 'sel', 1, [[1, '100 %'], [0.9, '90 %'], [0.8, '80 %'], [0.7, '70 %'], [0.6, '60 %'], [0.5, '50 %']], 'Todo va más despacio, tú también. Hay más tiempo para leer lo que viene.'],
     ['xe', 'asist', 'Velocidad de los enemigos', 'sel', 1, [[1, '100 %'], [0.85, '85 %'], [0.7, '70 %'], [0.55, '55 %']], 'Solo ellos y sus balas. Tú te mueves como siempre.'],
-    ['xs', 'asist', 'Dashes', 'sel', 0, [[0, 'Los que tengas'], [1, 'Uno más'], [2, 'Sin límite']]],
+    ['xs', 'asist', 'Dashes', 'sel', 0, [[0, 'Los que tengas'], [1, 'Siempre dos'], [2, 'Sin límite']]],
     ['xt', 'asist', 'Parar el tiempo al apuntar el dash', 'on', false, 'asist-xt', 'Mantén el dash para detenerlo todo y elegir la dirección. Suéltalo para salir.'],
     ['xj', 'asist', 'Saltos sin límite en el aire', 'on', false, 'asist-xj', 'Llega a sitios antes de tiempo. Si te quedas encerrado, desde la pausa se vuelve a la última vela.'],
     ['xd', 'asist', 'Daño que recibes', 'sel', 1, [[1, '100 %'], [0.8, '80 %'], [0.6, '60 %'], [0.4, '40 %'], [0.2, '20 %']], 'De los enemigos y de sus balas.'],

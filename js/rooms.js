@@ -22,7 +22,13 @@ const Rooms = {
   gap(r, e) {
     if (r.arena) return { a: 0, b: 16, floor: 17 };
     if (e.side === 'U' || e.side === 'D') return { a: e.n * CW + 14, b: e.n * CW + 17 };
-    const top = e.n * CH, to = this.across(r, e), open = this.sky(r) && to && this.sky(to.room); return { a: open ? (e.n ? top - 3 : 0) : top + 11, b: top + 14, floor: top + FLOOR, open };
+    const top = e.n * CH, to = this.across(r, e), open = this.sky(r) && to && this.sky(to.room), over = this.exits(r).some(q => q.side === e.side && q.n === e.n - 1); // si justo encima hay otra entrada, el hueco no se come su suelo
+    return { a: open ? (e.n ? top - (over ? 0 : 3) : 0) : top + 11, b: top + 14, floor: top + FLOOR, open };
+  },
+  // Las entradas altas siguen rectas: tablones desde la repisa hasta la columna 10, o hasta la entrada de enfrente si la sala es un pozo
+  ledge(r, e, at) {
+    if ((e.side !== 'L' && e.side !== 'R') || e.n >= r.h - 1) return null; const W = r.w * CW, y = e.n * CH + FLOOR, pair = r.w === 1 && this.exits(r).some(q => q.side === (e.side === 'L' ? 'R' : 'L') && q.n === e.n); if (pair) return [5, W - 6, y];
+    const s = e.side === 'L' ? 1 : -1, c0 = s > 0 ? 5 : W - 6; let n = 0; while (n < 6 && [-2, -1, 0, 1, 2].every(d => at(c0 + s * n, y + d) === AIR)) n++; return n ? s > 0 ? [c0, c0 + n - 1, y] : [c0 - n + 1, c0, y] : null;
   },
   outside(r, c, row) { // qué hay más allá del borde
     if (!r) return c < 0 || c >= MW ? ROCK : row < 0 ? AIR : ROCK;
@@ -62,6 +68,7 @@ const Rooms = {
       else if (e.side === 'U') { for (let row = 0; row < 5; row++) for (let c = g.a; c <= g.b; c++) if (w.at(c, row) === ROCK) w.grid[row * MW + c] = AIR; }
       else { f(g.a, MH - 3, g.b, MH - 1, AIR); f(g.a, MH - 3, g.b, MH - 3, PLAT); }
     }
+    for (const e of ex) { const g = this.ledge(r, e, (c, q) => w.at(c, q)); if (g) for (let c = g[0]; c <= g[1]; c++) if (w.at(c, g[2]) === AIR) f(c, g[2], c, g[2], PLAT); }
     // Paredes y tapias ya rotas en la partida
     for (let q = 0; q < MW * MH; q++) if (w.grid[q] === CRACK || w.grid[q] === SEAL || w.grid[q] === PLANKS) if (has('roto:' + r.id + ':' + this.chunk(q % MW, q / MW | 0))) w.grid[q] = AIR;
     this.objects(r);

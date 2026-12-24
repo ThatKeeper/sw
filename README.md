@@ -39,7 +39,7 @@ Hace falta servir la carpeta por **https** (cualquier alojamiento de archivos es
 ## Modo asistido
 En Opciones, Asistido. Viene apagado; se enciende y se retoca cuando quieras, también desde la pausa. No cambia la historia ni los finales.
 
-- **El ritmo**: velocidad del juego (100 a 50 %) y de los enemigos (100 a 55 %), un dash más o sin límite, parar el tiempo para apuntar el dash, saltos sin límite.
+- **El ritmo**: velocidad del juego (100 a 50 %) y de los enemigos (100 a 55 %), dos dashes o sin límite, parar el tiempo para apuntar el dash, saltos sin límite.
 - **Los golpes**: daño que recibes (100 a 20 %), daño de las trampas, salud de los enemigos (100 a 25 %), levantarse al caer (una, tres o todas las veces) e invencible.
 - **Las armas**: bala fina con más margen o siempre, devolver balas con más margen, el arma busca al enemigo.
 - **El viaje**: petaca sin fondo y mapa completo.
@@ -99,7 +99,7 @@ Teclea seis seises (`666666`) en la portada. Desde entonces, **F2** abre el pane
 Las de lógica solo necesitan Node:
 
 ```bash
-for t in revolver globales alcance assets offline; do node tests/$t.test.js; done
+for t in revolver globales alcance entradas assets offline; do node tests/$t.test.js; done
 ```
 
 Las de navegador necesitan Playwright con Chromium:

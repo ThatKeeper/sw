@@ -48,7 +48,7 @@ defRooms([
     ops: 'R 20 13 28 14;P 33 10 40;X 45 14 46 14;X 45 13;B 30 15;P 50 9 55;G f_puente 58 0 59 14', foes: 'raider 24 13;hunter 48 15;gunner 36 10', amb: { id: 'amb_caravana', cond: 'q_caravana', from: 26, to: 46, waves: ['raider 16 15;raider 52 15', 'gunner 37 10;raider 14 15;bandit 52 15', 'raider 14 15;pistolero 52 15;raider 50 15'], say: 'Aguanta junto a la caravana' },
     obj: 'npc elias 36 15;sign s_puente 55 15', d: 'wagon 33 15;wagon 40 15;bones 26 15;skeleton 30 15;cactus 12 15;tree 8 15;arch 57 15' },
   { id: 'patibulo', zone: 'polvo', biome: 'polvo', x: 14, y: 1, w: 2, h: 1, ex: 'L0 R0', name: 'El Patíbulo',
-    ops: 'P 14 11 20;P 43 11 49;P 28 9 35', foes: '', boss: { id: 'cuervo', c: 46, r: 15, from: 16, to: 52 }, obj: 'item h_salto 32 15 cuervo', d: 'gallows 31 15;gallows 12 15;gallows 52 15;cross 22 15;cross 40 15;tree 57 15;banner 6 15' },
+    ops: 'P 14 11 20;P 43 11 49;P 28 9 35;P 51 5 54', foes: '', boss: { id: 'cuervo', c: 46, r: 15, from: 16, to: 52 }, obj: 'item h_salto 32 15 cuervo;item a_revolver 52 5 cuervo', d: 'gallows 31 15;gallows 12 15;gallows 52 15;cross 22 15;cross 40 15;tree 57 15;banner 6 15' },
   { id: 'boca', zone: 'polvo', biome: 'cueva', x: 16, y: 1, w: 2, h: 1, ex: 'L0 U0 D1', name: 'Boca de la Mina',
     ops: 'P 7 11 12;P 19 8 23;P 13 5 18;G f_boca 38 2 39 14;P 52 11 56', foes: 'miner 28 15;miner 56 15', obj: 'lock f_boca 35 15 k_mina&f_presa;rest r_boca 26 15', d: 'arch 38 15;beam 10 15;beam 24 15;beam 50 15;cart 58 15;rail 40 15;rail 54 15;lamp 30 8;lamp 44 8;crystal 60 15' },
 ]);

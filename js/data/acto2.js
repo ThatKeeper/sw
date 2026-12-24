@@ -12,7 +12,7 @@ Object.assign(ITEMS, {
   k_sello: { name: 'Sello del propietario', txt: 'Lacre y bronce, una V. Con él firma la Compañía cuando no quiere que se vea la mano. Abre la Dirección General, al final de la Línea Muerta.' },
 });
 Object.assign(SIGNS, {
-  s_vereda: ['*«CORTADO POR ORDEN». Alguien ha tachado ORDEN y ha escrito encima: MIEDO.', '*Hacia el oeste, una vereda sube entre rocas. En lo alto hay unos garfios de colgar carretas.'],
+  s_vereda: ['*«CORTADO POR ORDEN». Alguien ha tachado ORDEN y ha escrito encima: MIEDO.', '*Hacia el oeste, una vereda sube entre rocas. En lo alto hay unos garfios de colgar carretas y una verja que solo se levanta tirando con una soga.'],
   p_mueve: ['*{KeyA} y {KeyD} para andar, {Space} para saltar, {ShiftLeft} para esquivar.', '*Es la letra de Ruelas: «Y para salir, por la puerta, animales».', '*Debajo contesta Grillo: «El que salta en mitad del quiebro sale antes que la puerta».'],
   p_dispara: ['*Un blanco de paja con una cara pintada. Alguien le ha puesto manguitos de escribiente.', '*Apunta con el ratón y dispara con {Mouse0}. {KeyR} abre el tambor, {KeyE} tira los casquillos, {Mouse2} mete una bala cada vez, y {KeyR} lo cierra.', '*Si la bala entra cuando la aguja cruza la franja dorada, entra fina.'],
   p_salta: ['*Un mojón con una flecha hecha a navaja y una huella de coyote. La carreta espera arriba.', '*{KeyF} da un culatazo. Devuelve balas, si se da a tiempo. {KeyH} echa un trago: cura, pero te deja quieto mientras bebes.'],

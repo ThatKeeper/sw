@@ -4,7 +4,7 @@ const Feats = {
   // [nombre, cómo se hace, lo que se dice de ella antes de encontrarla]
   LIST: {
     inercia:  ['Inercia', 'Salta en mitad de un dash. Conservas toda la carrera y ganas un poco más. Encadenándolos, cada salto suma.', 'Un dash no se acaba si no lo dejas acabar.'],
-    rasante:  ['Rasante', 'Dash en diagonal contra el suelo y salto al rozarlo: sales disparado a ras de tierra y recuperas media espuela.', 'La tierra también empuja, si le entras de lado.'],
+    rasante:  ['Rasante', 'Dash en diagonal contra el suelo y salto al rozarlo: sales disparado a ras de tierra y recuperas parte de la espuela.', 'La tierra también empuja, si le entras de lado.'],
     derrape:  ['Derrape', 'Con carrera, mantén {KeyS} en el suelo. Pasas por debajo de las balas y barres las piernas de quien pilles.', 'Correr agachado es de cobardes. De cobardes vivos.'],
     coz:      ['Coz de pólvora', 'En el aire, pegado a una pared, dispárale. El retroceso te despide hacia el otro lado. La misma pared cede menos cada vez.', 'Una pared es un enemigo muy ancho: dispárale también.'],
     plomada:  ['Plomada', 'Cayendo, dispara hacia abajo con la escopeta. Bajas como un ancla y revientas el suelo. Cuanto más alto, peor para ellos.', 'La escopeta pesa. Úsala de peso.'],
@@ -40,7 +40,7 @@ const Feats = {
   dash(p, dx, dy, n) {
     const P = CFG.player, M = CFG.moves, s = Math.sign(dx), was = s && Math.sign(p.vx) === s ? Math.abs(p.vx) : 0; if (dy > 0 && dx && p.drop > 0 && p.y - p.dropY < 9 && p.y >= p.dropY) { p.y = p.dropY; p.drop = 0; }
     p.dashV = Math.min(M.cap, was); p.dashX = s; p.dashDown = dy > 0 && !!dx; p.vx = s * Math.min(M.cap, Math.max(Math.abs(dx / n) * P.dashSpeed, was)); p.vy = dy / n * P.dashSpeed * 0.85; if (dy > 0 && !dx) p.drop = P.dashTime; p.dive = null;
-    if (p.bump > 0 && dx) { p.vx = s * Math.min(M.cap, P.dashSpeed + 90 + p.bumpK * 200); p.dashV = Math.abs(p.vx); p.bump = 0; this.did('estampida', 20); VFX.streaks(p.x, p.y - 8, s > 0 ? Math.PI : 0, 0.3, 9, 130, PAL.ember[3], 0.24); Sfx.play('rasante'); }
+    if (p.bump > 0 && dx) { p.vx = s * Math.min(M.cap, P.dashSpeed + 40 + p.bumpK * 100); p.dashV = Math.abs(p.vx); p.bump = 0; this.did('estampida', 20); VFX.streaks(p.x, p.y - 8, s > 0 ? Math.PI : 0, 0.3, 9, 130, PAL.ember[3], 0.24); Sfx.play('rasante'); }
   },
   // Al acabar, un dash nunca te deja más lento de lo que ibas
   dashDone(p) { p.vx = Math.sign(p.vx) * Math.max(Math.abs(p.vx) * CFG.player.dashKeep, p.dashV || 0); p.vy *= 0.4; p.dashEnd = CFG.moves.late; },
