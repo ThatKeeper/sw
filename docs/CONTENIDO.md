@@ -16,7 +16,7 @@ Escrito por `herramientas/generar-contenido.js` a partir de los datos del juego.
 | Papeles | 40 |
 | Relicarios | 41 |
 | Descansos | 38 |
-| Personajes | 69 |
+| Personajes | 78 |
 | Habilidades | 28 |
 | Cinemáticas | 14 |
 | Portadas | 11 |
@@ -219,4 +219,4 @@ El Escondite, La Cuadra y la Vereda se juegan vivos en el prólogo y vuelven a e
 
 ## Personajes
 
-Cipriano, sepulturero · Sheriff Inés Barragán · Nela · Baltasar, tendero · Anselmo, vecino · Amparo, vecina · Domingo, perro · Remedios · Doctor Salas · Silvestre, tahúr · El pianista · Quiroga, armero · El coplero · Elías · Brígida Ortiz · Octavio Reuel · Chispa · Fausto, vendedor de cabezas · La Buhonera · Pascual, minero · Josefa, minera · Hilario · Hermana Clara · Peregrino · Doña Virtudes · El gestor · Rosaura Medina · Nacho Salcedo · Abel Cuervo · El Turno · El Custodio · Letrero · Casilda Ortega · Don Fermín · El revisor · La viajera · Paz Ruelas, maestra · Benito, barbero · Alcalde Montero · Ludovico, tendero · Sor Ángela · El ciego Matías · El soldado de la cama 9 · Las gemelas · Hermano Eusebio, relojero · Crisanto, mayordomo · Mercedes de Ventura · Anselmo Prieto, contable · Tobías Ruelas · Nazario Luna · Eladio Prieto · Grillo · Padre Luján · Madre Coyote · Benita, guardagujas · Maese Zenón, tornero · Encargado de Objetos Perdidos · Gaspar, fogonero jubilado · El portero · Don Aurelio, número 7 · Caín Pike · Doña Engracia, de la posta · Micaela Pike · El viejo Pike · Hermano Tello, campanero
+Cipriano, sepulturero · Sheriff Inés Barragán · Nela · Baltasar, tendero · Anselmo, vecino · Amparo, vecina · Domingo, perro · Remedios · Doctor Salas · Silvestre, tahúr · El pianista · Quiroga, armero · El coplero · Elías · Brígida Ortiz · Octavio Reuel · Chispa · Fausto, vendedor de cabezas · La Buhonera · Pascual, minero · Josefa, minera · Hilario · Hermana Clara · Peregrino · Doña Virtudes · El gestor · Rosaura Medina · Nacho Salcedo · Abel Cuervo · El Turno · El Custodio · Letrero · Casilda Ortega · Don Fermín · El revisor · La viajera · Paz Ruelas, maestra · Benito, barbero · Alcalde Montero · Ludovico, tendero · Sor Ángela · El ciego Matías · El soldado de la cama 9 · Las gemelas · Hermano Eusebio, relojero · Crisanto, mayordomo · Mercedes de Ventura · Anselmo Prieto, contable · Tobías Ruelas · Nazario Luna · Eladio Prieto · Grillo · Padre Luján · Madre Coyote · Benita, guardagujas · Maese Zenón, tornero · Encargado de Objetos Perdidos · Gaspar, fogonero jubilado · El portero · Don Aurelio, número 7 · Caín Pike · Doña Engracia, de la posta · Micaela Pike · El viejo Pike · Hermano Tello, campanero · Un noctámbulo · Elías, fondista · Pilar, alumna · Consuelo · Fermín, aprendiz · Un viajero · Tomasa, aguadora

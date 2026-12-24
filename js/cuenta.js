@@ -12,7 +12,7 @@ const Perfil = {
   // Las marcas de tiempo (t:…) mejoran bajando; las demás, subiendo
   join(o) { o = this.clean(o); for (const k in o.logros) this.d.logros[k] = Math.min(this.d.logros[k] || Infinity, o.logros[k]); for (const k in o.marcas) { const a = this.d.marcas[k], b = o.marcas[k]; this.d.marcas[k] = a === undefined ? b : k.startsWith('t:') ? Math.min(a, b) : Math.max(a, b); } for (const k in o.cuentas) this.d.cuentas[k] = Math.max(this.d.cuentas[k] || 0, o.cuentas[k]); },
   mark(k, v) { const a = this.d.marcas[k], best = a === undefined || (k.startsWith('t:') ? v < a : v > a); if (best) { this.d.marcas[k] = v; this.save(); } return best; },
-  add(k, n = 1) { this.d.cuentas[k] = (this.d.cuentas[k] || 0) + n; this.dirty = true; return this.d.cuentas[k]; }, n(k) { return this.d.cuentas[k] || 0; },
+  add(k, n = 1) { this.d.cuentas[k] = (this.d.cuentas[k] || 0) + n; this.dirty = true; return this.d.cuentas[k]; }, n(k) { return this.d.marcas[k] ?? this.d.cuentas[k] ?? 0; },
 };
 
 const Cloud = {

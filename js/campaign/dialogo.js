@@ -48,9 +48,11 @@ const Talk = {
   },
 };
 const Folk = {
+  // Lo que se dice por encima de la charla de siempre: ecos de otra vuelta y cosas del tiempo. No mueve los índices de lo ya oído
+  extra(id, ask) { const F = Camp.S.flags; if (Otra.on && ECOS[id] && !F['eco_' + id] && !F.prologo) return ask || [...ECOS[id], { do: 'eco_' + id }]; const c = Cielo.line(id); if (c) return ask || c; return null; },
   // ¿Tiene algo nuevo que decir? La línea que diría ahora no es la última que se le oyó
-  news(id) { const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])); return i >= 0 && Camp.S.heard[id] !== i && !NPC[id].mute; },
-  talk(id) { const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])), e = n.say[i]; Camp.S.heard[id] = i; if (id === 'nela' || id === 'nino') Sfx.play('soul', 2); Talk.open(e ? e[1] : ['...'], null, id); },
+  news(id) { if (this.extra(id, true)) return true; const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])); return i >= 0 && Camp.S.heard[id] !== i && !NPC[id].mute; },
+  talk(id) { if (id === 'perro') Logros.did('perro'); const x = this.extra(id); if (x) return Talk.open(x, null, id); const n = NPC[id], i = n.say.findIndex(s => Camp.has(s[0])), e = n.say[i]; Camp.S.heard[id] = i; if (id === 'nela' || id === 'nino') Sfx.play('soul', 2); Talk.open(e ? e[1] : ['...'], null, id); },
   bet() { // cartas con el tahúr
     if (Camp.S.silver < 20) return Talk.push('Con eso no se juega. Con eso se come.'); const a = 1 + Math.random() * 12 | 0, b = 1 + Math.random() * 12 | 0, name = n => ['as', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'jota', 'reina', 'rey'][n];
     Camp.S.silver += a > b ? 20 : a < b ? -20 : 0; Sfx.play(a > b ? 'moneda' : 'papel'); Talk.push(`*Tú sacas un ${name(a)}. Silvestre saca un ${name(b)}. ` + (a > b ? 'Ganas 20 de plata.' : a < b ? 'Pierdes 20 de plata.' : 'Empate. Nadie se fía de nadie.'));
@@ -64,7 +66,7 @@ const Folk = {
   sprite(id, f, dir) { const k = NPC[id].look; return Sprites.get('n' + id + f, dir, g => Gente.draw(g, k, f)); },
 };
 const Finale = { // decisión final, epílogo y créditos
-  run(id) { Talk.live = false; Camp.set(id); Camp.set('f_final'); Sfx.play('bell'); Camp.save(); Cine.play(id === 'fin_alba' ? 'alba' : 'vigilia', () => this.show(id)); },
+  run(id) { Talk.live = false; Camp.set(id); Camp.set('f_final'); Logros.did('final', id); Sfx.play('bell'); Camp.save(); Cine.play(id === 'fin_alba' ? 'alba' : 'vigilia', () => this.show(id)); },
   // El epílogo recuerda lo que se hizo: cada línea sale solo si pasó
   show(id) {
     Game.setMode('fin'); const alba = id === 'fin_alba', S = Camp.S, F = S.flags, h = Math.floor(S.time / 3600), m = Math.floor(S.time / 60) % 60, q = f => Camp.has(f);

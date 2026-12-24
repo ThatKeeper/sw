@@ -39,7 +39,7 @@ class Player {
 
     // Dash en ocho direcciones
     if (this.embargo && (this.embargo.t -= dt) <= 0) this.embargo = null;
-    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * (Game.camp && Camp.up('galope') ? 1.5 : 1) * (this.ground && this.dashT <= 0 ? 1.4 : 1)); if (I.take('ShiftLeft', 'ShiftRight')) this.dashBuf = P.dashBuffer;
+    this.dashes = Math.min(this.maxDash, this.dashes + dt / P.dashRegen * Otra.regen * (Game.camp && Camp.up('galope') ? 1.5 : 1) * (this.ground && this.dashT <= 0 ? 1.4 : 1)); if (I.take('ShiftLeft', 'ShiftRight')) this.dashBuf = P.dashBuffer;
     if (this.dashBuf > 0 && !bound && this.dashes >= 1 && this.dashT <= 0) { this.stopSip(); this.dashBuf = 0;
       let dx = dir, dy = I.held('KeyS', 'ArrowDown') - I.held('KeyW', 'ArrowUp');
       if (!dx && !dy) dx = this.face;
@@ -102,7 +102,7 @@ class Player {
     if (I.take('KeyF', 'Mouse1')) this.whip();
     if (Eye.on || this.swap > 0) { if (I.take('Mouse0')) Eye.on && !Eye.firing && Eye.mark(m); }
     else if (this.embargo && this.embargo.k === g.kind) { if (I.take('Mouse0')) { Sfx.play('nope'); UI.say('Arma embargada: cambia a otra'); } }
-    else if (I.take('Mouse0')) g.trigger();
+    else if (I.take('Mouse0')) Otra.gun(g.kind) ? g.trigger() : Otra.foul();
     else if (Game.skills.fan && I.held('Mouse0') && g.fan && g.state === 'closed') g.trigger(true);
     if (!I.held('Mouse0')) g.fan = false;
     g.update(dt); this.holsters(dt, m); if (g.state !== 'closed' || this.kick > 0.5) this.drawT = 0;
@@ -223,9 +223,9 @@ class Player {
   }
 
   hurt(n, fromX, trap) {
-    if (this.inv > 0 || this.dead || Game.god || Asist.god) return false; if (!(n = Asist.wound(n, trap))) return false;
-    if (Game.camp) { if (Camp.boss && Camp.boss.on) n = Math.round(n * (KINDS[Camp.boss.e.kind].might || 1)); if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
-    this.stopSip(); this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0; this.dive = null; this.slide = 0; this.trick = null;
+    if (this.inv > 0 || this.dead || Game.god || Asist.god) return false; if (!(n = Asist.wound(trap ? n : Otra.ouch(n), trap))) return false;
+    if (Game.camp) { if (Camp.boss && Camp.boss.on) n = Math.round(n * (KINDS[Camp.boss.e.kind].might || 1) * (Camp.boss.e.plus ? Bravo.MIGHT : 1)); if (Camp.up('cuero')) n = Math.ceil(n * 0.85); if (this.hp - n <= 0 && Camp.up('aguante') && !Camp.S.lastStand) { Camp.S.lastStand = true; n = Math.max(0, this.hp - 1); Game.toast('Todavía no', 'La sexta tumba te rechaza una vez'); Sfx.play('bell'); Game.slow = 0.6; } }
+    Logros.hits++; this.stopSip(); this.hook = null; this.hp -= n; this.inv = CFG.player.hurtInv * (Game.camp && Camp.up('costra') ? 2 : 1); this.hurtT = 0.2; this.flash = 0.12; this.dashT = 0; this.dive = null; this.slide = 0; this.trick = null;
     this.vx = (this.x < fromX ? -1 : 1) * 170; this.vy = Math.min(this.vy, -120);
     Sfx.play('hurt'); Game.shake(6); Game.freeze(0.06); Game.styleV *= 0.7;
     VFX.playerHurt(this, this.x < fromX ? -1 : 1);

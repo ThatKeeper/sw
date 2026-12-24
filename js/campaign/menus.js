@@ -7,7 +7,7 @@ const Menus = {
   SOUND: { mapa: 'uiMapa', diario: 'uiCuaderno', misiones: 'uiHoja', papeles: 'uiCarpeta', equipo: 'uiHebilla', rest: 'uiFuego', doc: 'uiHoja', shop: 'uiHebilla', almas: 'uiFuego', viaje: 'uiMapa' },
   open(tab, ctx) { this.ctx = ctx || null; this.sel = ctx && ctx.sel || null; this.kept = false; if (tab === 'rest') this.base = 'rest'; else if (Game.mode !== 'menu') this.base = null; if (Game.mode !== 'menu') Game.setMode('menu'); this.tab = tab; Sfx.play(this.SOUND[tab] || 'uiHoja'); this.render(); },
   close() {
-    const c = this.ctx; Sfx.play('uiAtras'); this.ctx = null; if (c && c.back) return this.open(c.back, { sel: c.sel }); if (this.base && this.tab !== this.base) return this.open(this.base); const rest = this.tab === 'rest'; this.base = null; Fogata.on = false; Game.setMode('play'); if (rest) Camp.go(Camp.room.id, { obj: Camp.S.rest.id });
+    const c = this.ctx; if (this.tab === 'mesa') { if (Mesa.on) { Mesa.quit(); Sfx.play('uiAtras'); return this.render(); } } Sfx.play('uiAtras'); this.ctx = null; if (c && c.back) return this.open(c.back, { sel: c.sel }); if (this.base && this.tab !== this.base) return this.open(this.base); const rest = this.tab === 'rest'; this.base = null; Fogata.on = false; Game.setMode('play'); if (rest) Camp.go(Camp.room.id, { obj: Camp.S.rest.id });
   },
   // Teclado y mando: devuelve true si el menú o el diálogo se queda la tecla. e.code ya viene traducido a la acción
   key(e) {
@@ -24,7 +24,7 @@ const Menus = {
   get std() { return this.TABS.some(k => k[0] === this.tab); },
   turn(d) { const i = this.TABS.findIndex(k => k[0] === this.tab); this.open(this.TABS[(i + d + this.TABS.length) % this.TABS.length][0]); },
   move(d, root) { const b = [...root.querySelectorAll('button:not([hidden]):not(:disabled)')].filter(q => q.offsetParent); if (!b.length) return; const i = b.indexOf(document.activeElement); b[(i + d + b.length) % b.length].focus(); },
-  title() { const t = this.tab, c = this.ctx || {}; return (this.TABS.find(k => k[0] === t) || [])[1] || { rest: 'Descanso', almas: 'Las almas', viaje: 'Viajar', shop: SHOPS[c.shop] ? SHOPS[c.shop].name : 'Armero', doc: c.doc ? DOCS[c.doc][0] : '', found: c.it ? c.it.name : '' }[t] || ''; },
+  title() { const t = this.tab, c = this.ctx || {}; return (this.TABS.find(k => k[0] === t) || [])[1] || { rest: 'Descanso', revancha: 'La revancha', otra: 'Otra vuelta', votos: 'Los votos', caras: 'Salas de maña', muescas: 'Las muescas', mesa: 'La mesa del fondo', espera: 'Dormir un rato', almas: 'Las almas', viaje: 'Viajar', shop: SHOPS[c.shop] ? SHOPS[c.shop].name : 'Armero', doc: c.doc ? DOCS[c.doc][0] : '', found: c.it ? c.it.name : '' }[t] || ''; },
   render(keep) {
     const t = this.tab, body = $('menuBody'), was = keep && document.activeElement, id = was && (was.dataset.id || was.textContent), side = body.querySelector('.side'), y = [body.scrollTop, side ? side.scrollTop : 0]; $('menu').dataset.tab = t; Kit.mute = true;
     $('menuTabs').replaceChildren(...(this.std ? this.TABS.map(([k, n, ic, code]) => { const b = Kit.btn('tab', n, () => this.open(k), { icon: ic, tone: k === t ? 'bronce' : 'gris', on: k === t, snd: '' }); b.dataset.tab = k; b.append(Kit.kbd(code)); if (k === t) b.setAttribute('aria-current', 'page'); return b; }) : [])); this.badges();

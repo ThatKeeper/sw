@@ -14,3 +14,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [008-la-lealtad](008-la-lealtad/CAMBIOS.md) | 2026-12-23 19:08 | La Lealtad: historia nueva según la biblia narrativa, prólogo, cinco actos y campaña cerrada |
 | [009-manas-y-movil](009-manas-y-movil/CAMBIOS.md) | 2026-12-23 20:07 | Mañas de movimiento y versión para móvil |
 | [010-modo-asistido](010-modo-asistido/CAMBIOS.md) | 2026-12-23 20:41 | Modo asistido: ayudas por separado, mezcla de Dead Cells y Celeste |
+| [011-otra-vuelta](011-otra-vuelta/CAMBIOS.md) | 2026-12-24 00:47 | Otra vuelta, revancha de jefes, salas de maña, cielo, pueblo, cantina, muescas, guiños y cuentas |

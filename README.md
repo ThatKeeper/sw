@@ -60,6 +60,32 @@ Todas las teclas y botones del mando se cambian en Opciones, Controles.
 
 La partida se guarda sola al cambiar de sala y al descansar, en el almacenamiento del navegador. En Opciones hay vídeo, sonido, táctil, controles, juego, modo asistido y accesibilidad; se guardan al momento.
 
+## Después de los créditos, y antes
+
+- **Otra vuelta** (nueva partida +): desde cualquier vela, con la historia acabada. Conservas armas, mañas, herraduras y petacas; los muertos cambian de sitio, los jefes pelean en su versión brava y hay quien se acuerda de la vuelta anterior. Solo aquí se hacen **votos**: doce condiciones que quitan algo y dan algo a cambio.
+- **La revancha**, desde la vela: jefes de uno en uno, todos seguidos contra el reloj, o tandas de versiones bravas que acaban en el Panteón de Seis Tumbas.
+- **Salas de maña**: ocho recorridos cortos y difíciles, uno por maña, con marca de oro. No hay enemigos.
+- **El cielo**: pasan las horas y cambia el tiempo. De noche, con lluvia, polvareda, niebla o tormenta seca salen otros enemigos y se ven otras cosas: hay doce señales que solo aparecen en su momento. En las velas se puede dormir hasta la hora que quieras.
+- **Seis Tumbas** crece con cada persona a la que ayudas: doce cosas nuevas en el pueblo y quien las trae.
+- **La mesa del fondo**, en la cantina La Última: once juegos, con plata o por jugar. La casa tiene 250 de plata hasta que descansas.
+- **Las muescas**: 50 logros. **Cronómetro de partida** con parciales por jefe, en Opciones, Juego.
+- **Dieciocho cosas que no son de aquí**, caídas de otros juegos.
+
+## Cuentas y partidas en la nube
+
+Solo en la versión publicada, y solo si el proyecto de Vercel tiene conectada una base de datos (variable `DATABASE_URL`). Usuario y contraseña, sin correo; al registrarte te dan seis palabras, que son la única manera de recuperar la cuenta. Sin base de datos, o abriendo el juego con doble clic, todo funciona igual y las partidas se guardan en el navegador.
+
+Para conectarla: en Vercel, proyecto, **Storage**, **Create Database**, **Neon**; se elige el plan y se conecta a Production y Preview. Después hay que volver a publicar. Las tablas se crean solas.
+
+Para probarlo en tu equipo hace falta un Postgres:
+
+```bash
+npm install
+```
+```bash
+DATABASE_URL=postgres://usuario:clave@localhost/base node herramientas/servidor.js
+```
+
 ## Assets
 
 Sprites, fondos, música, sonidos, voces y tipografías están en [`assets/`](assets/LEEME.md) y se pueden sustituir.
@@ -116,6 +142,24 @@ node tests/navegador/instalado.js
 ```
 ```bash
 node tests/navegador/bot.js boss cuervo
+```
+```bash
+node tests/navegador/revancha.js
+```
+```bash
+node tests/navegador/salas.js
+```
+```bash
+node tests/navegador/vuelta.js
+```
+
+Las de cuentas necesitan `npm install` y los programas de Postgres 16; arrancan su propia base y la borran al acabar:
+
+```bash
+node tests/api.test.js
+```
+```bash
+node tests/navegador/cuentas.js
 ```
 
 ## Documentos

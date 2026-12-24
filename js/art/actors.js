@@ -35,7 +35,7 @@ const Actors = {
     const rush = Math.abs(p.vx) > CFG.moves.show || p.dive, hot = p.dive || Math.abs(p.vx) > 500; // la inercia deja sombra: roja, y de ascua cuando ya va lanzado
     if ((p.dashT > 0 || rush) && !p.dead) for (let i = 3; i > 0; i--) this.put(body, x - p.vx * A * i * 0.02, y - p.vy * A * i * 0.02, { flat: hot ? PAL.ember[i === 1 ? 2 : 1] : i === 1 ? PAL.crimson[3] : PAL.crimson[1], alpha: (p.dashT > 0 || hot ? 0.75 : 0.5) - i * 0.15 });
     if (p.inv > 0 && p.inv < 0.55 && p.hurtT <= 0 && p.dashT <= 0 && Math.floor(p.inv * 22) % 2) return;
-    if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, PAL.crimson[2], 0], [3, PAL.crimson[4], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
+    if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, Panuelos.tones[0], 0], [3, Panuelos.tones[1], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
     const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
     if (flash) for (const [a, b] of CROSS) this.put(body, x + a, y + b, { flat: PAL.ink, sq });
     this.put(body, x, y, { sq, flat: flash });
@@ -55,7 +55,7 @@ const Actors = {
 
   enemy(e) {
     const t = Game.time, stun = e.stun > 0.2, tell = (TELLS.has(e.st) || e.st === 'tollUp' || e.st === 'dropUp' || e.st === 'burst') && e.stun <= 0, broken = e.broken > 0, K = KINDS[e.kind]; if (e.under && e.st !== 'burst') return; const [key, fn, opt = {}] = Foes.frame(e, t);
-    const c = Sprites.get(key, e.dir, fn, tell ? { ...opt, line: PAL.crimson[4] } : opt), x = e.x * A + (stun ? Math.round(Math.sin(t * 60)) : 0), y = e.y * A, top = y - e.h * A;
+    const c = Sprites.get(key, e.dir, fn, tell ? { ...opt, line: PAL.crimson[4] } : e.trait ? { ...opt, line: RASGOS[e.trait].col } : e.plus && e.phase > 1 ? { ...opt, rim: PAL.crimson[4] } : opt), x = e.x * A + (stun ? Math.round(Math.sin(t * 60)) : 0), y = e.y * A, top = y - e.h * A;
     if (e.aim !== undefined && (e.st === 'aim' || e.st === 'lassoUp' || e.kind === 'cuervo' && e.st === 'castUp') && e.stun <= 0) this.aimLine(e, x, y - 36);
     if (e.st === 'lasso') { const a = e.aim, r = e.rope || 0; this.ropeLine(x, y - 36, e.caught ? Game.player.x * A : x + Math.cos(a) * r * A, e.caught ? Game.player.y * A - 26 : y - 36 + Math.sin(a) * r * A, t); }
     if (e.ball) { const bx = e.ball.x * A, by = e.ball.y * A, hx = x + e.dir * 10, hy = e.kind === 'custodio' ? y - 68 : y - 30; for (let i = 1; i < 12; i++) O(G, hx + (bx - hx) * i / 12, hy + (by - hy) * i / 12, 3, i % 2 ? PAL.steel[3] : PAL.steel[1], 0, TAU, 2); D(G, bx, by, 14, PAL.ink); if (e.kind === 'custodio') { D(G, bx, by, 12, PAL.sand[2]); D(G, bx, by, 7, PAL.ember[3]); D(G, bx, by, 3, PAL.ember[4]); } else { D(G, bx, by, 12, PAL.steel[1]); D(G, bx - 2, by - 3, 7, PAL.steel[2]); D(G, bx - 4, by - 5, 2, PAL.steel[4]); } }

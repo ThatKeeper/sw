@@ -92,7 +92,7 @@ const Decor = {
     let L3 = this.backs.get(key); if (L3) return L3; const bg = B.bg;
     const img = [0, 1, 2].map(i => Assets.back(key + '-' + i)); if (img.every(Boolean)) L3 = bg.map(([col], i) => B.sky ? [img[i], [0.12, 0.27, 0.46][i], col] : [img[i], [0.12, 0.27, 0.46][i], col, true]);
     else if (B.sky) L3 = this.graves(bg); else L3 = bg.map(([col, edge], i) => [this.cave(i, col, edge, B), [0.12, 0.27, 0.46][i], col, true]);
-    this.backs.set(key, L3); if (this.backs.size > 3) { const k = this.backs.keys().next().value; for (const l of this.backs.get(k)) l[0].width = 1; this.backs.delete(k); for (const [id] of this.cache) if (ROOMS[id].biome === k) this.cache.delete(id); } return L3;
+    this.backs.set(key, L3); if (this.backs.size > 3) { const k = this.backs.keys().next().value; for (const l of this.backs.get(k)) l[0].width = 1; this.backs.delete(k); for (const [id] of this.cache) if (!ROOMS[id] || ROOMS[id].biome === k) this.cache.delete(id); } return L3;
   },
   cave(n, col, edge, B) { // galerías que se repiten en las dos direcciones; n: 0 lejos, 2 cerca
     const w = SW / 2, h = 640, [c, g] = mkCanvas(w, h), kx = TAU / w, ky = TAU / h, r = seeded(31 + n * 7 + col.length), lim = [-9, 0.15, 0.75][n], v = (x, y) => Math.sin(x * kx * (3 + n) + Math.sin(y * ky * 2 + n) * 1.4) + Math.sin(y * ky * (2 + n) + Math.sin(x * kx * 4 + n * 2) * 1.1) * 0.8 + Math.sin(x * kx * 17 + y * ky * 5) * 0.16 + Math.sin(x * kx * 9 - y * ky * 11) * 0.14;

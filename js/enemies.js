@@ -29,7 +29,7 @@ class Enemy {
   damage(n, o) {
     const K = KINDS[this.kind]; if (this.dead || this.rising > 0 || this.under || this.asleep) return false;
     if (K.ghost && !this.solid && !Eye.on) { VFX.puff(o.x ?? this.x, o.y ?? this.y - 14, 2, 0, [PAL.violet[3], PAL.violet[2]]); return null; }
-    if (!this.alert) { this.wake(); n *= 1.5; } // primer golpe por sorpresa
+    if (!this.alert) { this.wake(); n *= Otra.sneak; } // primer golpe por sorpresa
     if (o.eye) n *= CFG.eye.bonus; if (Game.camp && MINE.has(this.kind) && Exped.done('turno')) n *= 1.3;
     let clean = true, head = false;
     if (this.kind === 'brute') {
@@ -38,7 +38,7 @@ class Enemy {
       else if (front && !o.blast) { clean = !!o.fine; n = o.fine ? n * 0.5 : o.melee ? 0 : n * 0.15; }
     } else if (K.guard) { const g = K.guard(this, n, o); n = g.n; clean = g.clean; head = !!g.head; if (head) n *= o.head || CFG.dmg.head; }
     else if (!o.melee && !o.blast && o.y < this.y - this.h + 9) { head = true; n *= o.head || CFG.dmg.head; }
-    n = Asist.bite(n); this.hp -= n; this.flash = clean ? 0.08 : 0; this.lastHead = head;
+    n = Asist.bite(Otra.dmg(this, n, head ? { ...o, headshot: true } : o)); this.hp -= n; this.flash = clean ? 0.08 : 0; this.lastHead = head;
     if (this.kind === 'dummy') this.wob = 0.4;
     else if (!K.heavy) {
       this.stun = Math.max(this.stun, o.melee ? 0.45 : o.blast ? 0.7 : 0.13);
@@ -61,9 +61,9 @@ class Enemy {
     const big = !!K.heavy;
     Game.freeze(big ? 0.12 : 0.035); Game.shake(big ? 8 : 3); Game.kills++;
     Game.style('kill-' + (o.melee ? 'melee' : o.blast ? 'blast' : o.fine ? 'fine' : 'shot'), big ? 50 : 18);
-    const n = Math.round(KINDS[this.kind].souls * (Game.camp ? CFG.souls : 1)) + (o.melee ? 1 : 0) + (Game.camp && o.fine && !o.melee && Camp.up('hambriento') ? 2 : 0); if (Game.camp && (o.melee || o.exec) && Camp.up('sangria')) Game.player.heal(4);
+    const n = Math.round(KINDS[this.kind].souls * (Game.camp ? CFG.souls * Otra.souls : 1)) + (o.melee ? 1 : 0) + (Game.camp && o.fine && !o.melee && Camp.up('hambriento') ? 2 : 0); if (Game.camp && (o.melee || o.exec) && Camp.up('sangria')) Game.player.heal(4);
     for (let i = 0; i < n; i++) Game.souls.push({ x: this.x, y: this.y - this.h / 2, vx: rnd(-90, 90), vy: rnd(-150, -40), t: 7 });
-    Eye.gain('kill'); if (Game.camp) Camp.killed(this, o);
+    Eye.gain('kill'); if (Game.camp) { Otra.kill(this); Camp.killed(this, o); }
   }
   // Se entera de que estás ahí y avisa a los suyos
   wake() {
@@ -74,18 +74,18 @@ class Enemy {
   edge(dir, d = 10) { const c = Math.floor((this.x + dir * (this.w / 2 + d)) / T), r = Math.floor(this.y / T); for (let i = 0; i < 2; i++) { const t = World.at(c, r + i); if (SOLID[t] || t === PLAT) return false; if (t === SPIKE || t === OOZE) return true; } return true; }
   patrol(dt) { // antes de verte: ronda corta alrededor de su sitio
     const p = Game.player, d = Math.hypot(p.x - this.x, p.y - this.y);
-    if (!p.dead && Math.abs(p.y - this.y) < 120 && (d < 70 || (d < CFG.sense && World.sees(this.x, this.y - this.h + 6, p.x, p.y - 16)))) this.wake();
+    if (!p.dead && Math.abs(p.y - this.y) < 120 && (d < 70 || (d < CFG.sense * Otra.sense * Cielo.sense && World.sees(this.x, this.y - this.h + 6, p.x, p.y - 16)))) this.wake();
     this.idle = (this.idle ?? rnd(0, 2)) - dt; if (this.idle <= 0) { this.idle = rnd(1.2, 3); this.step = Math.random() < 0.45 ? 0 : this.x > this.home + 40 ? -1 : this.x < this.home - 40 ? 1 : pick([-1, 1]); }
     if (!this.step || this.edge(this.step) || this.wall) { if (this.wall) this.step = -this.step; return 0; } this.dir = this.step; return this.step * this.speed * 0.38;
   }
-  throwShot(a, v, o = {}) { const h = o.h ?? 18, d = o.d ?? 12; Game.shots.push({ x: this.x + Math.cos(a) * d, y: this.y - h + Math.sin(a) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3, dmg: 12, from: this, ...o }); }
+  throwShot(a, v, o = {}) { if (Cielo.aim && !KINDS[this.kind].boss) a += rnd(-Cielo.aim, Cielo.aim); const h = o.h ?? 18, d = o.d ?? 12; Game.shots.push({ x: this.x + Math.cos(a) * d, y: this.y - h + Math.sin(a) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3, dmg: 12, from: this, ...o }); }
   meleeHit(dmg, reach, tall = 28) { const p = Game.player, dx = p.x - this.x, dy = p.y - this.y; return dx * this.dir > -10 && Math.abs(dx) < reach && Math.abs(dy) < tall ? p.hurt(dmg, this.x) : false; }
 
   update(dt) {
-    if (this.asleep) return; const p = Game.player;
+    if (this.asleep) return; const p = Game.player; if (this.trait === 'veloz') dt *= 1.38;
     this.flash = Math.max(0, this.flash - dt); this.drop = Math.max(0, this.drop - dt); this.cd -= dt; this.t += dt; this.hop -= dt;
     if (this.broken > 0 && (this.broken -= dt) <= 0) this.hp = Math.max(this.hp, this.maxHp * 0.4);
-    if (this.burn > 0) { this.burn -= dt; this.hp -= Asist.bite(9 * dt); if (Math.random() < dt * 14) FX.add(this.x + rnd(-6, 6), this.y - rnd(4, this.h), rnd(-10, 10), -40, 0.4, pick([PAL.ember[2], PAL.ember[3]]), 2, -60); if (this.hp <= 0) return this.die({ dir: 1 }); }
+    if (this.burn > 0) { this.burn -= dt * (Cielo.wet ? 2.5 : 1); this.hp -= Asist.bite(9 * dt); if (Math.random() < dt * 14) FX.add(this.x + rnd(-6, 6), this.y - rnd(4, this.h), rnd(-10, 10), -40, 0.4, pick([PAL.ember[2], PAL.ember[3]]), 2, -60); if (this.hp <= 0) return this.die({ dir: 1 }); }
     if (this.wob) this.wob = Math.max(0, this.wob - dt);
     if (this.kind === 'dummy') return;
     if (this.rising > 0) {

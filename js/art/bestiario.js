@@ -14,7 +14,7 @@ const Beasts = {
     let f = 0; if (!a) { a = !e.ground && !KINDS[k].fly ? 'air' : mv ? 'run' : 'idle'; f = a === 'run' ? ph(8) : slow; } else if (e.pose && a === 'run') f = Math.floor(t * 18) % 8; else if (['roll', 'charge', 'leap'].includes(a)) f = Math.floor(t * 16) % 4; else if (['open', 'reload', 'rest', 'duck', 'cast', 'scream', 'toll', 'hang', 'swing', 'broken', 'duel'].includes(a)) f = slow;
     if (k === 'cuervo' && a === 'leap') a = 'aim', f = 1; if (k === 'cuervo' && a === 'cast') a = 'aim';
     if (k === 'heavy' && a === 'up') a = 'aim'; const aim = a === 'aim' ? clamp(aimed(), -13, 13) : 0;
-    const v = k === 'horror' || k === 'falsario' || k === 'sujeto' || k === 'maquinista' ? (e.phase || 1) : k === 'miner' && e.up ? 1 : 0, solid = k === 'wraith' && !e.solid ? 1 : 0;
+    const v = k === 'horror' || k === 'falsario' || k === 'sujeto' || k === 'maquinista' ? Math.min(3, e.phase || 1) : k === 'miner' && e.up ? 1 : 0, solid = k === 'wraith' && !e.solid ? 1 : 0;
     return [k + a + f + ',' + aim + (v ? 'v' + v : '') + (solid ? 's' : ''), g => this[k](g, a, f, aim * 0.12, v || solid), big ? { big: true } : k === 'wraith' ? { line: PAL.violet[0], rim: PAL.violet[4] } : k === 'traidor' ? { rim: PAL.crimson[4] } : {}];
   },
 

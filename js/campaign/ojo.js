@@ -2,12 +2,12 @@
 // Con la Mirada del Abismo (h_abismo) sostiene además las plataformas espectrales mientras está abierto.
 const Eye = {
   v: 0, on: false, marks: [], firing: 0, k: 0, hot: 0,
-  get max() { return Game.camp ? CFG.eye.max + Camp.count('ojo:') * 18 + (Exped.done('debajo') ? 40 : 0) + (Camp.up('ojo1') ? 30 : 0) : 0; },
+  get max() { return Game.camp && !Otra.has('ciego') ? CFG.eye.max + Camp.count('ojo:') * 18 + (Exped.done('debajo') ? 40 : 0) + (Camp.up('ojo1') ? 30 : 0) : 0; },
   reset(full) { this.on = false; this.marks = []; this.firing = 0; World.ghost = false; if (full) this.v = this.max; this.v = Math.min(this.v, this.max); },
   gain(kind) { if (Game.camp && !this.on) this.v = Math.min(this.max, this.v + (CFG.eye.gain[kind] || 0)); },
   toggle() {
     if (this.firing) return; if (this.on) return this.release();
-    if (this.v < CFG.eye.min) { Hud.no = 0.5; Sfx.play('nope'); return UI.say('El Ojo Muerto necesita más almas'); }
+    if (this.v < CFG.eye.min || !this.max) { Hud.no = 0.5; Sfx.play('nope'); return UI.say('El Ojo Muerto necesita más almas'); }
     this.on = true; this.marks = []; Game.player.gun.slam(); Sfx.play('ojo'); VFX.ringOut(Game.player.x, Game.player.y - 16, 230, PAL.crimson[3]);
     if (Camp.has('h_abismo')) World.ghost = true;
   },

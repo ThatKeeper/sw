@@ -28,7 +28,7 @@ Object.assign(BOSSES, {
 });
 // Un movimiento: aviso (windup, o aim si apunta) -> act -> open (descubierto). m = ficha con los números; p0 y p1 son las posturas de dibujo.
 const Moves = {
-  start(e, k, o = {}) { const m = e.mv = { k, tell: 0.5, rest: 0.5, cd: 0.35, p0: 'wind', p1: 'lunge', ...o }; e.n = 0; e.hitDone = false; e.go(m.aimed ? 'aim' : 'windup'); e.pose = m.p0; e.aim = Math.atan2(Game.player.y - 13 - (e.y - 18), Game.player.x - e.x); if (m.word) VFX.word(m.word, e.x, e.y - e.h - 12); Sfx.play('warn'); return 0; },
+  start(e, k, o = {}) { const m = e.mv = { k, tell: 0.5, rest: 0.5, cd: 0.35, p0: 'wind', p1: 'lunge', ...o }; if (e.plus) Bravo.tune(m); e.n = 0; e.hitDone = false; e.go(m.aimed ? 'aim' : 'windup'); e.pose = m.p0; e.aim = Math.atan2(Game.player.y - 13 - (e.y - 18), Game.player.x - e.x); if (m.word) VFX.word(m.word, e.x, e.y - e.h - 12); Sfx.play('warn'); return 0; },
   act(e, m) { e.go('act'); e.pose = m.p1; }, end(e) { e.vx *= 0.3; e.go('open'); e.pose = e.mv.p2 || 'rest'; e.under = false; return 0; },
   run(e, dt, p, dx, dy, ad) {
     const m = e.mv; if (!m) return; if (e.st === 'move') { e.mv = e.pose = null; e.under = false; return; }
@@ -111,7 +111,7 @@ const SCORE = {
 };
 const Seis = {
   think(e, dt, p, dx, dy, ad) {
-    const S = SCORE[e.kind], ph = e.phase ?? 1; e.rollCd = (e.rollCd ?? 0) - dt;
+    const S = e.plus ? Bravo.score(e.kind) : SCORE[e.kind], ph = e.phase ?? 1; e.rollCd = (e.rollCd ?? 0) - dt;
     if (e.phaseUp(S.at)) { const w = S.words[e.phase - 2]; e.go('roar'); e.mv = null; e.pose = 'scream'; e.under = false; e.vx = 0; Game.shots = Game.shots.filter(b => b.mine); Sfx.play('grito'); Game.shake(9); Game.freeze(0.12); VFX.concentrate(e.x, e.y - e.h / 2, 0.6); Game.banner(w[0], w[1]); e.inv = 1; return 0; }
     if (e.st === 'roar') { if (e.t > 1.05) { e.go('move'); e.pose = null; e.cd = 0.2; } return 0; }
     if (e.st === 'roll') { if (e.t > 0.32) { e.go('move'); e.pose = null; e.cd = Math.min(e.cd, 0.15); } if (Math.random() < dt * 30) VFX.ghost(e); return null; }

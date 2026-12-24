@@ -54,6 +54,21 @@ Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de ef
 ## Modo asistido
 `js/asistido.js` (`Asist`) guarda los valores y el resto del juego le pregunta: `wound` (daño que recibes, con las trampas aparte), `bite` (tus golpes), `slow` (enemigos y sus balas), `speed` (el bucle entero), `dash`, `lives`, `rise`, `hold` (el tiempo parado del dash). Apagado, todo devuelve el valor neutro. La recarga solo conoce `CFG.gun.slack` y `CFG.gun.sure`, para que las armas sigan probándose sin navegador. Una ayuda nueva es una fila en `Asist.LIST` y una pregunta donde haga falta.
 
+## Otra vuelta, revancha y salas de maña
+- `js/campaign/otravida.js`: `VOTOS`, `RASGOS`, `ECOS` y `Otra`. El resto del juego le pregunta (`dmg`, `pay`, `souls`, `speed`, `sense`…) y sin votos todo devuelve el valor neutro. `Otra.KEEP` dice qué banderas pasan de vuelta. «antes:x» es la bandera x de la vuelta anterior.
+- `js/campaign/prueba.js` (`Trial`) guarda la partida entera, monta una prueba y la devuelve intacta al salir. La usan `revancha.js` y `caras.js`. `js/bravos.js` son las versiones mejoradas.
+- Tras tocar una sala de `CARAS`: `node tests/navegador/salas.js buscar cara_x 40 1` busca otro camino y lo guarda en `salas.json`.
+
+## Cielo, pueblo, mesa, muescas y guiños
+- `cielo.js`: la hora y el tiempo se leen como banderas (`noche`, `lluvia`…), así que valen en cualquier condición. `SENALES` y `TIEMPO` añaden señales y frases.
+- `pueblo.js`: una fila de `VECINDAD` es una bandera, un sitio y un dibujo.
+- `cantina.js`: cada juego de `JUEGOS` tiene `start`, `acts`, `draw` y, si se mueve solo, `step`. Acaba llamando a `M.end(veces, texto)`.
+- `logros.js`: una fila de `MUESCAS` por logro; `Logros.did(suceso)` cuenta y `Logros.look()` reparte. `Perfil` (en `js/cuenta.js`) guarda lo que es de la persona y no de una partida.
+- `guinos.js`: una fila de `GUINOS` y su dibujo en `Guinos.draw`.
+
+## Cuentas
+`api/cuenta.js` y `api/partidas.js` son funciones de Vercel; lo común está en `api/_lib`. Contraseña y palabras se guardan con scrypt; la sesión, como huella en una cookie que el código de la página no puede leer. Sin `DATABASE_URL` contestan 503 y el juego oculta el registro.
+
 ## Movimiento y móvil
 `js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola.
 

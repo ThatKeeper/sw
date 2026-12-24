@@ -767,5 +767,14 @@
  "sonidos/efectos/derrape.mp3": "c8d8be3ad051",
  "sonidos/efectos/rasante.mp3": "93bc639664e3",
  "sonidos/efectos/plomada.mp3": "c47d6f1cfaef",
- "sonidos/efectos/porrazo.mp3": "7224f208837a"
+ "sonidos/efectos/porrazo.mp3": "7224f208837a",
+ "sonidos/voces/s_elias.mp3": "2180c117b746",
+ "sonidos/voces/s_nacho.mp3": "174c26dde825",
+ "sonidos/voces/s_nela.mp3": "1dc7b92e44a9",
+ "sonidos/voces/s_alumna.mp3": "52087bea7167",
+ "sonidos/voces/s_viuda.mp3": "68c7363937d9",
+ "sonidos/voces/s_chispa.mp3": "0ef4819cc7f9",
+ "sonidos/voces/s_viajero.mp3": "d482febad569",
+ "sonidos/voces/s_aguador.mp3": "0a4cb9483589",
+ "sonidos/voces/noctambulo.mp3": "e260b8d96928"
 }

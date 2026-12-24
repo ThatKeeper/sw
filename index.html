@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/fuentes/fuentes.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/pantallas.css">
+<link rel="stylesheet" href="css/fogata.css">
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/tactil.css">
 </head>
@@ -29,6 +30,7 @@
 <div class="play-only" id="goal" role="status"></div>
 <div class="play-only" id="purse"><span data-icon="moneda"><b id="silver"></b><i id="gain"></i></span><span data-icon="alma" data-tone="violeta"><b id="souls"></b></span></div>
 <div class="play-only" id="timer" role="timer"></div>
+<div class="play-only" id="chrono"><span id="crono"></span><span id="split"></span></div>
 <div class="play-only" id="prompt"></div>
 <div class="play-only" id="place" role="status"><canvas class="word" id="placeA" role="img"></canvas><div id="placeB"></div></div>
 <div class="play-only" id="news" role="status"></div>
@@ -45,6 +47,7 @@
       <button data-go="partidas" data-snd="">Cargar partida</button>
       <button data-go="capitulos" data-snd="">Capítulos</button>
       <button data-go="oleadas" data-snd="">Modo Oleadas</button>
+      <button data-go="muescas" data-snd="">Las muescas</button>
       <button id="openOpts" data-snd="">Opciones</button>
       <button data-go="creditos" data-snd="">Créditos</button>
       <button data-go="registro" id="account" data-snd="" hidden>Entrar en el registro</button>
@@ -59,6 +62,7 @@
   <div class="view" data-name="oleadas"><h2><canvas class="word" data-word="Modo Oleadas"></canvas></h2>
     <p>Sin historia: el pueblo, una campana y los muertos que acudan. Aprendes una habilidad nueva entre oleada y oleada.</p><p id="best"></p>
     <div class="acts"><button class="k-main" id="play" data-icon="campana" data-tone="hueso" data-snd="uiOk"><span class="lbl">Empezar</span></button><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div></div>
+  <div class="view" data-name="muescas"><h2><canvas class="word" data-word="Las muescas"></canvas></h2><div id="notches"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
   <div class="view" data-name="creditos"><h2><canvas class="word" data-word="Créditos"></canvas></h2>
     <p>Dibujo, música, voces y código hechos para este juego. Nada grabado en un estudio: los personajes hablan con una garganta sintetizada.</p>
     <p>Las tipografías son de sus autores y se usan con licencia libre. La lista completa está en la carpeta <i>assets/fuentes</i>.</p>
@@ -147,6 +151,7 @@
 <script src="js/boss-ventura.js"></script>
 <script src="js/foes-linea.js"></script>
 <script src="js/boss-seis.js"></script>
+<script src="js/bravos.js"></script>
 <script src="js/especiales.js"></script>
 <script src="js/manas.js"></script>
 <script src="js/asistido.js"></script>
@@ -158,6 +163,15 @@
 <script src="js/campaign/dialogo.js"></script>
 <script src="js/campaign/cronica.js"></script>
 <script src="js/campaign/menus.js"></script>
+<script src="js/campaign/prueba.js"></script>
+<script src="js/campaign/revancha.js"></script>
+<script src="js/campaign/otravida.js"></script>
+<script src="js/campaign/cielo.js"></script>
+<script src="js/campaign/caras.js"></script>
+<script src="js/campaign/pueblo.js"></script>
+<script src="js/campaign/cantina.js"></script>
+<script src="js/campaign/guinos.js"></script>
+<script src="js/campaign/logros.js"></script>
 <script src="js/campaign/cine.js"></script>
 <script src="js/campaign/prologo.js"></script>
 <script src="js/art/pixel.js"></script>

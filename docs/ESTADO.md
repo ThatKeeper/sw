@@ -15,6 +15,13 @@
 | Quince mañas de movimiento y armas, con sus poses, y sin que ninguna deje a nadie encerrado: la pausa devuelve a la última vela | Si se sienten bien en las manos |
 | Modo asistido: quince ayudas por separado, medidas una a una; apagado, el juego no cambia | Si las cantidades son las que cada persona necesita |
 | Versión para móvil: controles táctiles, menús, instalación y juego sin conexión, en cinco teléfonos y tabletas emulados | Teléfonos de verdad: tacto, fluidez, sonido en iPhone |
+| Otra vuelta con doce votos, muertos con rasgos y jefes bravos | Si los votos están equilibrados entre sí |
+| Revancha: sueltos, seguidos y cuatro tandas bravas, con los 14 jefes en sus dos versiones | Si el Panteón entero es superable por una persona: nadie lo ha terminado |
+| Ocho salas de maña, cada una con un camino encontrado por ordenador y repetido con la física real | Si los tiempos de oro son razonables |
+| Horas, cinco tiempos y doce señales; el pueblo que crece en doce pasos | |
+| Once juegos de cantina: jugados a ciegas todos acaban y ninguno regala plata | Si son divertidos |
+| 50 muescas, cronómetro con parciales, 18 guiños, ocho pañuelos | No se ha ganado cada muesca jugando: se han probado las reglas y unas cuantas |
+| Cuentas: registro, entrada, recuperación con seis palabras y partidas en la nube, contra un Postgres local | La base Neon de verdad: todavía no está conectada |
 | Guardado, tres ranuras, partidas de versiones anteriores, capítulos, Modo Oleadas | |
 
 ## Qué comprueba cada prueba
@@ -34,6 +41,10 @@
 | `navegador/confines` | Partidas anteriores, compuertas de tres palancas, cerraduras, embargo de armas, Temple |
 | `navegador/interfaz` | Portada, capítulos, opciones, teclas, mando simulado, expedientes, todos los botones de los cuadernos y seis tamaños de ventana |
 | `navegador/novedades` | Portada, assets, expedientes, encargos, partidas antiguas, menú radial, voces y el modo de pruebas |
+| `navegador/revancha` | Los 14 jefes en versión normal y brava, todos seguidos, caer a mitad, dejarlo y volver a la portada |
+| `navegador/salas` | Repite el camino guardado de cada sala de maña y comprueba que entra en el tiempo de oro. Con `buscar` encuentra uno nuevo si cambias la sala |
+| `navegador/vuelta` | Qué se conserva y qué no, cada voto, los rasgos, las horas y el tiempo en todas las salas con cielo, las señales, el pueblo, los once juegos, los guiños, las muescas y el cronómetro |
+| `api`, `navegador/cuentas` | Registro, entrada, límite de intentos, recuperación, conflictos entre equipos y borrar la cuenta, contra un Postgres que arranca la propia prueba |
 | `navegador/sistemas` | Guardado, partidas dañadas, muerte, oleadas, plataformas espectrales, recarga de las cuatro armas |
 
 ## Duración: estimación
@@ -56,6 +67,6 @@ Un bot con puntería casi perfecta, solo el revólver y tres mejoras de vida gan
 
 ## Problemas conocidos
 1. Al entrar en una sala nueva puede notarse un tirón, disimulado por el fundido.
-2. El guardado vive en el navegador: borrar sus datos borra las partidas. No hay exportación.
+2. Sin cuenta, el guardado vive en el navegador: borrar sus datos borra las partidas. No hay exportación.
 3. Un lector de pantalla lee los menús, no la partida, que es un lienzo. En el móvil, los botones tapan parte del lado derecho; se pueden encoger y aclarar en Opciones.
 4. La fluidez en teléfonos no está medida en uno real. En la máquina de pruebas, sin tarjeta gráfica, el código propio gasta unos 2 ms por fotograma; lo demás es copiar imágenes, que en un teléfono hace la gráfica.

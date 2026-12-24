@@ -73,6 +73,12 @@ const VOCES = {
   esperador:  { f: 132, size: 1.02, rough: 0.45, breath: 0.3, cps: 42, sway: 0.16, font: 'courgette', px: 0.92 }, campanero: { f: 110, size: 0.86, rough: 0.3, cps: 56, sway: 0.26, font: 'metamorphous', px: 0.82 },
   cain:       { f: 142, size: 1.04, rough: 0.1, cps: 58, sway: 0.16, font: 'zilla-slab', px: 0.94 }, postera: { f: 188, size: 1.02, rough: 0.2, cps: 62, sway: 0.2, font: 'merienda', px: 0.86 },
   micaela:    { f: 174, size: 1.04, rough: 0.2, breath: 0.2, cps: 46, sway: 0.05, font: 'zilla-slab', px: 0.94 }, viejopike: { f: 88, size: 0.94, rough: 0.75, breath: 0.45, cps: 34, sway: 0.08, font: 'kalam', px: 0.98 },
+  // Los que se quedan a vivir en Seis Tumbas, y uno que no duerme
+  s_elias:    { f: 112, size: 0.9, rough: 0.15, cps: 58, sway: 0.15, font: 'courgette', px: 0.92 }, s_nacho: { f: 112, size: 0.95, rough: 0.35, breath: 0.35, cps: 46, sway: 0.04, font: 'sedgwick-ave', px: 1 },
+  s_nela:     { f: 322, size: 1.4, breath: 0.35, cps: 44, sway: 0.2, font: 'patrick-hand', px: 1.08, wave: 'triangle' }, s_alumna: { f: 268, size: 1.26, rough: 0.08, cps: 56, sway: 0.16, font: 'patrick-hand', px: 1.08 },
+  s_viuda:    { f: 170, size: 1.04, rough: 0.1, breath: 0.4, cps: 40, sway: 0.1, font: 'playfair-display', px: 0.94 }, s_chispa: { f: 206, size: 1.12, rough: 0.2, cps: 76, sway: 0.24, font: 'permanent-marker', px: 0.8 },
+  s_viajero:  { f: 128, size: 1, rough: 0.12, breath: 0.2, cps: 48, sway: 0.06, font: 'josefin-slab', px: 1.04 }, s_aguador: { f: 184, size: 1.02, rough: 0.28, cps: 60, sway: 0.18, font: 'merienda', px: 0.86 },
+  noctambulo: { f: 96, size: 0.92, rough: 0.55, breath: 0.45, cps: 36, sway: 0.14, font: 'kalam', px: 0.98 },
   // Jefes de la segunda mitad
   rosaura:    { f: 160, size: 0.98, rough: 0.4, breath: 0.3, cps: 42, sway: 0.08, font: 'uncial-antiqua', px: 0.86 }, jonas: { f: 78, size: 0.78, rough: 0.3, cps: 40, sway: 0.02, font: 'zilla-slab', px: 0.94 },
   maquinista: { f: 58, size: 0.72, rough: 0.6, breath: 0.5, cps: 36, sway: 0.02, font: 'smokum', px: 1.26, double: 1.5 }, sujeto: { f: 196, size: 1.08, rough: 0.35, breath: 0.45, cps: 36, sway: 0.12, font: 'jim-nightshade', px: 1.26, double: 1.02 },

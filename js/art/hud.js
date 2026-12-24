@@ -98,7 +98,7 @@ const Hud = {
   },
   // --- Señales sobre las cosas del mundo: un dibujo por tipo, solo mientras quede algo que hacer ---
   marks: true,
-  SIGN: { npc: ['hablar', 'hueso', 88], chest: ['cofre', 'bronce', 34], doc: ['papel', 'hueso', 34], lever: ['palanca', 'acero', 44], lock: ['candado', 'rojo', 62], rest: ['vela', 'bronce', 66], door: ['puerta', 'hueso', 68], item: ['objeto', 'bronce', 62], sign: ['letrero', 'hueso', 44], tombs: ['lupa', 'hueso', 82], eyewall: ['ojo', 'violeta', 90], spot: ['lupa', 'bronce', 46] },
+  SIGN: { npc: ['hablar', 'hueso', 88], chest: ['cofre', 'bronce', 34], doc: ['papel', 'hueso', 34], lever: ['palanca', 'acero', 44], lock: ['candado', 'rojo', 62], rest: ['vela', 'bronce', 66], door: ['puerta', 'hueso', 68], item: ['objeto', 'bronce', 62], sign: ['letrero', 'hueso', 44], tombs: ['lupa', 'hueso', 82], eyewall: ['ojo', 'violeta', 90], spot: ['lupa', 'bronce', 46], juegos: ['moneda', 'bronce', 58] },
   sign(o) { // qué dibujo, color y altura le tocan a esto ahora mismo
     const [ic, tone, y] = this.SIGN[o.k] || this.SIGN.spot; if (o.k === 'lock' && Camp.has(o.arg[0])) return ['llave', 'bronce', y]; if (o.k === 'npc') { const L = NPC[o.id].look; return [L.dog ? 'mano' : ic, Folk.news(o.id) ? 'bronce' : tone, L.child || L.dog ? 62 : y]; } if (o.k === 'spot' && /^q_|^b_/.test(o.id)) return ['mano', 'bronce', y]; return [ic, tone, y];
   },

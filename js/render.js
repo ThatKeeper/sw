@@ -54,7 +54,7 @@ const Render = {
 
   parallax(cam, w, h) {
     const base = (WORLD_H - View.h) * A, tile = (c, x, y) => { for (let i = -(((x % SW) + SW) % SW); i < w; i += SW) G.drawImage(c, Math.round(i), Math.round(y)); };
-    const B = Decor.biome; if (!this.sky) R(G, 0, 0, w, h, B.bg[0][0]); else if (this.mood < 1) G.drawImage(this.sky[0], 0, 0); if (this.sky && this.mood > 0) { G.globalAlpha = this.mood; G.drawImage(this.sky[1], 0, 0); G.globalAlpha = 1; }
+    const B = Decor.biome; if (!this.sky) R(G, 0, 0, w, h, B.bg[0][0]); else if (this.mood < 1) G.drawImage(this.sky[0], 0, 0); if (this.sky && this.mood > 0) { G.globalAlpha = this.mood; G.drawImage(this.sky[1], 0, 0); G.globalAlpha = 1; } if (Game.camp) Cielo.sky(G, w, h, this.t);
     if (Scenery.layer[0][3]) { // galerías: se repiten también en vertical
       for (const [c, k] of Scenery.layer) { const cw = c.width, ch = c.height, x0 = -(((cam.x * k) % cw) + cw) % cw, y0 = -(((cam.y * k) % ch) + ch) % ch; for (let y = y0; y < h; y += ch) for (let x = x0; x < w; x += cw) G.drawImage(c, Math.round(x), Math.round(y)); }
       return;
@@ -88,17 +88,17 @@ const Render = {
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
     Light.draw(G, this.t, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); VFX.draw(G, true);
-    const dim = k => { if (!Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85);
+    const dim = k => { if (!Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85); if (Game.camp && !title) { G.setTransform(1, 0, 0, 1, 0, 0); Cielo.veil(G, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }
     // Personajes y efectos
     if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
     Actors.player(p); if (!title) Actors.shots(); Actors.particles(); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
     // Pantalla: aire, viñeta e interfaz
-    G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); VFX.drawFocus(G, cam, w, h);
+    G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); if (Game.camp || Cielo.hissW) Cielo.air(G, cam, w, h, this.dt || 0, this.t); VFX.drawFocus(G, cam, w, h);
     G.globalAlpha = 0.5 + this.mood * 0.4; G.drawImage(this.edge[0], 0, 0); G.globalAlpha = 1;
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
-      if ((mode === 'play' || mode === 'debug') && !document.body.dataset.bare) Hud.show(w, h);
+      if ((mode === 'play' || mode === 'debug') && !document.body.dataset.bare && !document.body.dataset.mudo) Hud.show(w, h);
     }
     if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Cues.draw(G, cam, w, h, this.dt || 0.016); Asist.draw(G, cam); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
     if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
