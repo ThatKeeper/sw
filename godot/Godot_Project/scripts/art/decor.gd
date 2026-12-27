@@ -70,7 +70,7 @@ static func room(r = null):
 		smoke = arenaSet.get("smoke") if B.get("back") == "original" else [], flames = flames, fires = fires, hearts = hearts, glows = glows, hangs = hangs,
 	 }])
 	JS.mete(cache, r.get("id"), s)
-	if cache.size() > 4:
+	if cache.size() > (1 if JS.t(Equipo.movil) else 4):
 		var _d = JS.g(JS.metodo(JS.entradas(cache), "next", []), "value")
 		var k = JS.at(_d, 0)
 		var old = JS.at(_d, 1)

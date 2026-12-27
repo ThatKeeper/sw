@@ -22,3 +22,14 @@ static func texels():
 		o[i * 4 + 2] = 255 if t == MWorld.OOZE else 0
 		o[i * 4 + 3] = 255 if t == MWorld.PLAT else 0
 	return o
+
+## Losetas que se dibujan aparte (tablas, grietas, sellos, pinchos…) dentro de la vista. La lista se rehace solo si cambia la cuadrícula
+static var _suelta := []
+static var _suelta_de = null
+static func sueltas(x0: int, y0: int, x1: int, y1: int) -> Array:
+	if _suelta_de == null or _suelta_de != Mundo.grid:
+		_suelta_de = Mundo.grid.duplicate()
+		_suelta = []
+		var g: PackedByteArray = Mundo.grid
+		for i in g.size(): if g[i] >= MWorld.PLANKS: _suelta.append([i % MWorld.MW, i / MWorld.MW, g[i]])
+	return _suelta.filter(func(q): return q[0] >= x0 and q[0] <= x1 and q[1] >= y0 and q[1] <= y1)

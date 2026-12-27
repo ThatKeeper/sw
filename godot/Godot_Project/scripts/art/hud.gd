@@ -200,6 +200,7 @@ static func embargo(g = null, p = null, AH = null):
 		MArtPixel.L(g, 34, AH - 112, 110, AH - 36, 9, MArtPalette.PAL.ink)
 		MArtPixel.L(g, 34, AH - 112, 110, AH - 36, 5, MArtPalette.PAL.crimson[4])
 
+
 # --- Constantes: salud, espuelas (dash) y petacas ---
 static func vitals(g = null, p = null, AH = null, camp = null):
 	var x = 178
@@ -248,6 +249,7 @@ static func vitals(g = null, p = null, AH = null, camp = null):
 				MArtPixel.R(g, a - 4, b - 1, 2, 7, MArtPalette.PAL.ember[3])
 			MArtPixel.R(g, a - 1, b - 9, 3, 3, MArtPalette.PAL.wood[4])
 
+
 # --- Efectos que duran: una fila de chapas sobre el arma, con lo que les queda alrededor ---
 static func effects(g = null, p = null, AH = null):
 	var L = []
@@ -285,6 +287,7 @@ static func effects(g = null, p = null, AH = null):
 		MArtPixel.O(g, x, y, 15, MArtPalette.PAL.steel[2], 0, MArtPixel.TAU_, 2)
 		MArtPixel.O(g, x, y, 15, MArtPalette.PAL.crimson[4] if JS.eq(tone, "rojo") else "#93a35a" if JS.eq(tone, "oliva") else MArtPalette.PAL.ember[3], -1.571, -1.571 + MArtPixel.TAU_ * MWorld.clamp(v, 0.02, 1), 3)
 		g.drawImage(Iconos.dame(ic, tone), x - 12, y - 12)
+
 
 # Las otras armas: la misma placa de madera, con su propio mecanismo grabado
 static func shell(g = null, x = null, y = null, c = null, w = 9, h = 26, hull = false):
@@ -416,6 +419,7 @@ static func rhythm(g = null, cx = null, y = null, q = null):
 		MArtPixel.R(g, cx - 44, y, 88 * q.fumbleT / MConfig.CFG.gun.fumble, 7, MArtPalette.PAL.crimson[4])
 	elif q.since < full:
 		Hud.dial(g, cx - 44, y, 88, q.since / full, q.seatMin / full, q.seatEnd / full, q.inRhythm)
+
 
 # --- Ojo Muerto: el reloj de bolsillo del ahorcado. Tapa cerrada, sin carga; abierta, listo; esfera roja, el tiempo corre al revés ---
 static func eye(g = null, t = null, AH = null, AW = null):
@@ -554,29 +558,9 @@ static func reticle(g = null, t = null, w = null, h = null):
 			MArtPixel.R(g, x2, y2 if k2 > 0 else y2 - len_, 4 if i == at else 2, len_, "#ffffff" if i == at else C if lit else MArtPalette.PAL.crimson[1])
 
 static func show(w = null, h = null):
-	var k = Vista.hud
-	var g = Vista.G
-	if k != 1:
-		var W = floori(w / k + 0.5)
-		var H = floori(h / k + 0.5)
-		if not sheet != null or sheet[0].width != W or sheet[0].height != H:
-			Hud.sheet = MArtPixel.mkCanvas(W, H)
-		g = sheet[1]
-		g.clearRect(0, 0, W, H)
-		w = W
-		h = H
-		Hud.over = sheet[0]
-	var p = Juego.player
-	var t = Juego.time
-	Hud.reticle(g, t, w, h)
-	if Tactil.on:
-		return Tactil.hud(g, t, w, h)
-	Hud.gun(g, t, h, w)
-	Hud.vitals(g, p, h, Juego.camp)
-	Hud.effects(g, p, h)
-	if Juego.camp:
-		Hud.eye(g, t, h, w)
-		Hud.foe(g, t, h, w)
+	# con el HUD ampliado se dibuja al final, directamente sobre la ventana: así no pierde nitidez
+	if Vista.hud != 1: Hud.over = [floori(w / Vista.hud + 0.5), floori(h / Vista.hud + 0.5)]
+	else: _pinta(Vista.G, w, h)
 
 static func sign_(o = null):
 	# qué dibujo, color y altura le tocan a esto ahora mismo
@@ -725,3 +709,49 @@ static func markers(g = null, cam = null, w = null, h = null):
 		MArtPixel.R(g, px + 2, py - 2, 3, 4, MArtPalette.PAL.ink)
 		MArtPixel.P(g, MArtPalette.PAL.crimson[4], MArtPixel.spin([17, 0, 10, -5, 10, 5], a, px, py))
 
+static func encima() -> void:
+	var g := Vista.screenG
+	g.save()
+	g.setTransform(float(Vista.cv.width) / over[0], 0, 0, float(Vista.cv.height) / over[1], 0, 0)
+	_pinta(g, over[0], over[1])
+	g.restore()
+
+static func _pinta(g: LienzoPantalla, w: int, h: int) -> void:
+	var p = Juego.player
+	var t = Juego.time
+	Hud.reticle(g, t, w, h)
+	if Tactil.on:
+		Tactil.hud(g, t, w, h)
+		return
+	_reusa(g, &"arma", _datos_arma(p, t, h), func(): Hud.gun(g, t, h, w))
+	_reusa(g, &"salud", _datos_salud(p, h), func(): Hud.vitals(g, p, h, Juego.camp))
+	Hud.effects(g, p, h)
+	if Juego.camp:
+		_reusa(g, &"reloj", _datos_reloj(t, w, h), func(): Hud.eye(g, t, h, w))
+		Hud.foe(g, t, h, w)
+
+## Dibuja una pieza, o reutiliza la del fotograma anterior si nada de lo que enseña ha cambiado (datos = null: se está moviendo)
+static func _reusa(g: LienzoPantalla, n: StringName, datos, f: Callable) -> void:
+	if datos == null: f.call()
+	elif not g.bloque(n, datos):
+		f.call()
+		g.cierra()
+
+static func _datos_arma(p, t: float, h: int):
+	var q = p.gun
+	if q.state != "closed" or p.embargo != null or q.ejectT > 0 or q.fumbleT > 0 or absf(jolt if jolt else 0.0) > 0.01: return null
+	if q.kind == "revolver":
+		var d := fposmod(-q.idx * TAU / 6.0 - (rot if rot != null else 99.0) + PI, TAU) - PI
+		if absf(d) > 0.002 or absf(off if off != null else 9.0) > 0.4: return null
+	elif q.lever > 0 or q.clipT > 0 or q.since < q.seatEnd * 1.45: return null
+	return [q.kind, q.ch.duplicate(), q.cap, floori(p.kick * 7 + 0.5), q.cool > 0.1, h, floori(t * 3) if MRevolver.FINE in q.ch else 0]
+
+static func _datos_salud(p, h: int):
+	if hp == null or absf(hp - p.hp) > 0.05 or p.dashes != floorf(p.dashes): return null
+	return [p.hp, p.maxHp, p.dashes, p.maxDash, h, numbers, floori(maxf(0, sin(Juego.time * 7)) * 2 + 0.5) if p.hp < 30 and not VFX.calm else 0, [Campana.maxFlasks, Campana.S.get("flasks")] if Juego.camp else null]
+
+static func _datos_reloj(t: float, w: int, h: int):
+	var ok: bool = JS.ge(Ojo.v, MConfig.CFG.eye["min"])
+	var v := clampf(float(JS.num(Ojo.v)) / Ojo.max_, 0, 1)
+	if Ojo.on or Ojo.firing > 0 or no != 0 or ready != 0 or spent != 0 or pv != v or was != ok or lid != (1 if ok else 0): return null
+	return [v, ok, 0 if ok else floori(t * 2), w, h, Teclas.label("KeyV") if ok else ""]

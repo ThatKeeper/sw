@@ -29,7 +29,7 @@ static func dame(key = null, dir = null, fn = null, o = null):
 	var k = (JS.s(key) + ("<" if dir < 0 else ">")) + (JS.g(o, "line") if JS.g(o, "line") else "")
 	var c2 = cache.get(k)
 	if not c2 != null:
-		if cache.size() > 900:
+		if cache.size() > (450 if JS.t(Equipo.movil) else 900):
 			cache.clear()
 		var _t = Recursos.frame(k)
 		c2 = _t if _t != null else Sprites.bake(fn, dir, o)

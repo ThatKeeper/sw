@@ -7,40 +7,40 @@ extends RefCounted
 
 static func _arranca():
 	Interfaz._arranca()
-	_paso_13495()
-	_paso_13540()
-	_paso_13615()
-	_paso_13656()
-	_paso_13735()
-	_paso_13837()
-	_paso_13933()
-	_paso_13978()
-	_paso_14026()
+	_paso_13518()
+	_paso_13563()
+	_paso_13638()
+	_paso_13679()
+	_paso_13758()
+	_paso_13860()
+	_paso_13956()
+	_paso_14001()
+	_paso_14049()
 	JS.addEventListener("beforeunload", func(): return Campana.save())
 	JS.addEventListener("pagehide", func(): return Campana.save())
-	_paso_14215()
+	_paso_14238()
 
 
 static func pieza(id = null):
 	return Dom.getElementById(id)
 
-static func _paso_13495():
+static func _paso_13518():
 	var _o = Dom.id("menuBack")
 	_o.onclick = func(): return Menus.close()
 
-static func _paso_13540():
+static func _paso_13563():
 	var _o = Dom.id("talk")
 	_o.onclick = _f
 
-static func _paso_13615():
+static func _paso_13638():
 	var _o = Dom.id("finGo")
 	_o.onclick = func(): return Finale.end()
 
-static func _paso_13656():
+static func _paso_13679():
 	var _o = Dom.id("quit")
 	_o.onclick = _f_2
 
-static func _paso_13735():
+static func _paso_13758():
 	var _o = Dom.id("restart")
 	_o.onclick = _f_3
 	var _o2 = Dom.id("again")
@@ -48,23 +48,23 @@ static func _paso_13735():
 	var _o3 = Dom.id("play")
 	_o3.onclick = Dom.id("again").onclick
 
-static func _paso_13837():
+static func _paso_13860():
 	var _o = Dom.id("retry")
 	_o.onclick = _f_4
 
-static func _paso_13933():
+static func _paso_13956():
 	var _o = Dom.id("retreat")
 	_o.onclick = func(): return Campana.retreat()
 
-static func _paso_13978():
+static func _paso_14001():
 	var _o = Dom.id("resume")
 	_o.onclick = func(): return Juego.togglePause()
 
-static func _paso_14026():
+static func _paso_14049():
 	var _t = Almacen.lee("seis-tumbas-mejor")
 	Juego.best = JS.entero(_t if _t else 0)
 
-static func _paso_14215():
+static func _paso_14238():
 	if Juego.best:
 		var _o = Dom.id("best")
 		_o.textContent = "Tu mejor marca: oleada " + JS.s(Juego.best)

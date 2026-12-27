@@ -7,6 +7,9 @@ static var A
 static var TAU_
 # Azar visual propio: el arte no consume Math.random, que pertenece a la simulación.
 static var vr
+static var _discos := {}
+
+
 # --- Horneado ---
 # Pinta fn una vez, añade luz de contorno, rayado de grabado y línea de tinta de grosor variable, y guarda el resultado.
 # Para usar sprites definitivos basta con llenar Sprites.override[clave] con una imagen del mismo tamaño y origen.
@@ -58,6 +61,9 @@ static func vpick(a = null):
 	return a[int(vr.call() * a.size())]
 
 static func R(g = null, x = null, y = null, w = null, h = null, c = null, _x2 = null, _x3 = null, _x4 = null):
+	if g is LienzoPantalla:
+		g.tira(Rect2(floori(x + 0.5), floori(y + 0.5), floori(w + 0.5), floori(h + 0.5)), c)
+		return
 	g.fillStyle = c
 	g.fillRect(floori(x + 0.5), floori(y + 0.5), floori(w + 0.5), floori(h + 0.5))
 
@@ -71,6 +77,10 @@ static func L(g = null, x0 = null, y0 = null, x1 = null, y1 = null, th = null, c
 	var dy: float = float(y1 - y0) / n
 	var ax: float = x0 - o + 0.5
 	var ay: float = y0 - o + 0.5
+	if (dx == 0.0 or dy == 0.0) and g.globalAlpha >= 1.0 and g.globalCompositeOperation == "source-over" and JS.es_txt(c) and Lienzo.color(c).a >= 1.0: # recta y opaca: un solo rectángulo
+		var p0 := Vector2i(floori(minf(ax, ax + dx * n)), floori(minf(ay, ay + dy * n)))
+		_tira(g, c, [Rect2i(p0, Vector2i(floori(maxf(ax, ax + dx * n)), floori(maxf(ay, ay + dy * n))) - p0 + t)])
+		return
 	for i in n + 1: l.append(Rect2i(Vector2i(floori(ax + dx * i), floori(ay + dy * i)), t))
 	_tira(g, c, l)
 
@@ -78,10 +88,17 @@ static func D(g = null, x = null, y = null, r = null, c = null, _x2 = null, _x3 
 	if r < 0 or is_nan(x + y + r): return
 	var X := floori(x + 0.5)
 	var Y := floori(y + 0.5)
+	var q = _discos.get(r)
+	if q == null:
+		q = PackedInt32Array() # semiancho, primera fila, filas
+		for j in range(-floori(r), floori(r) + 1):
+			var w := floori(sqrt(r * r - j * j) + 0.3)
+			if q.size() and q[q.size() - 3] == w: q[q.size() - 1] += 1
+			else: q.append_array([w, j, 1])
+		if _discos.size() > 600: _discos.clear()
+		_discos[r] = q
 	var l := []
-	for j in range(-floori(r), floori(r) + 1):
-		var w := floori(sqrt(r * r - j * j) + 0.3)
-		l.append(Rect2i(X - w, Y + j, w * 2 + 1, 1))
+	for i in range(0, q.size(), 3): l.append(Rect2i(X - q[i], Y + q[i + 1], q[i] * 2 + 1, q[i + 2]))
 	_tira(g, c, l)
 
 static func O(g = null, x = null, y = null, r = null, c = null, a0 = 0, a1 = null, th = 1, _x2 = null, _x3 = null, _x4 = null, _x5 = null):
@@ -128,7 +145,9 @@ static func P(g = null, c = null, p = null):
 			xs[1] = t
 		for i in range(0, xs.size() - 1, 2):
 			var a := floori(xs[i] + 0.5)
-			l.append(Rect2i(a, y, maxi(1, floori(xs[i + 1] + 0.5) - a), 1))
+			var w := maxi(1, floori(xs[i + 1] + 0.5) - a)
+			if xs.size() == 2 and l and l[-1].position.x == a and l[-1].size.x == w and l[-1].end.y == y: l[-1].size.y += 1
+			else: l.append(Rect2i(a, y, w, 1))
 	_tira(g, c, l)
 
 static func spin(p = null, a = null, ox = 0, oy = 0, k = 1):
@@ -179,6 +198,9 @@ static func star(g = null, c = null, x = null, y = null, r0 = null, r1 = null, n
 
 ## Pinta en la Image sin rodeos cuando se puede; si no, por el camino largo. l: lista de Rect2i
 static func _tira(g: Lienzo, c, l: Array) -> void:
+	if g is LienzoPantalla:
+		g.tiras(l, c)
+		return
 	g.fillStyle = c
 	var i := g.directo()
 	if i:

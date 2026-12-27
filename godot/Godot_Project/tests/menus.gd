@@ -12,6 +12,7 @@ func _va(a):
 	Idioma.pon("es")
 	Sonido.quiet = true
 	if OS.has_environment("EN"): Equipo.idioma(2)
+	if OS.has_environment("HS"): Vista.hud = float(OS.get_environment("HS"))
 	for q in a.slice(2):
 		var i: int = q.find("=")
 		for e in q.substr(i + 1).split(";;"):
@@ -34,8 +35,8 @@ func _va(a):
 				Juego.setMode("play")
 				continue
 			var x := Expression.new()
-			if x.parse(e, ["M", "P", "O", "J", "C", "S", "T", "D", "K", "R", "W"]) != OK: print(e, " ", x.get_error_text())
-			x.execute([Menus, Portada, Opciones, Juego, Campana, Secret, Tactil, Dialogo, Cine, null, Prologo])
+			if x.parse(e, ["M", "P", "O", "J", "C", "S", "T", "D", "K", "R", "W", "U", "H", "E"]) != OK: print(e, " ", x.get_error_text())
+			x.execute([Menus, Portada, Opciones, Juego, Campana, Secret, Tactil, Dialogo, Cine, null, Prologo, Mundo, MDataHistoria, Equipo])
 			if x.has_execute_failed(): print(e, " ", x.get_error_text())
 		for f in 40:
 			if f == 35: RenderingServer.render_loop_enabled = true

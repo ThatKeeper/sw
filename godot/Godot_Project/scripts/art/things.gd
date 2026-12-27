@@ -134,78 +134,77 @@ static func tiles(g = null, t = null):
 	var y0 = max(0, JS.ent(float(Juego.cam.get("y", NAN)) / MWorld.T))
 	var y1 = min(MWorld.MH - 1, JS.ent(float(Juego.cam.get("y", NAN) + Vista.h) / MWorld.T + 1))
 	var B = Decor.biome
-	for r in range(y0, floori(y1) + 1):
-		for c in range(x0, floori(x1) + 1):
-			var k = JS.at(Mundo.grid, r * MWorld.MW + c)
-			if k < MWorld.PLANKS:
-				continue
-			var x = c * MArtScenery.Q
-			var y = r * MArtScenery.Q
-			var v = (c * 7 + r * 13) % 4
-			if k == MWorld.CRACK:
-				var _f = func(q = null):
-					var K = B.get("rock")
-					MArtPixel.R(q, -40, -60, MArtScenery.Q, MArtScenery.Q, K[1])
-					for i in 4:
-						var a = i * 1.57 + v
-						MArtPixel.P(q, JS.at(K, 2 + i % 2), [-24, -44, -24 + cos(a) * 15, -44 + sin(a) * 15, -24 + cos(a + 1.2) * 15, -44 + sin(a + 1.2) * 15])
-						MArtPixel.L(q, -24, -44, -24 + cos(a) * 17, -44 + sin(a) * 17, 2, MArtPalette.PAL.ink)
-					MArtPixel.R(q, -40, -60, MArtScenery.Q, 1, K[4])
-					MArtPixel.R(q, -40, -60, 1, MArtScenery.Q, K[3])
-				g.drawImage(Things.icon(("crack" + JS.s(v)) + B.get("style"), _f), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
-			elif k == MWorld.SEAL:
-				var _f2 = func(q2 = null):
-					var S = MArtPalette.PAL.bone
-					for j in [0, 16]:
-						MArtPixel.R(q2, -40, -60 + j, MArtScenery.Q, 16, MArtPalette.PAL.ink)
-						var o = 16 if fmod(v + j / 16.0, 2) else 0
-						MArtPixel.R(q2, -40, -59 + j, 15 if o else 31, 14, S[0])
-						if o:
-							MArtPixel.R(q2, -23, -59 + j, 15, 14, S[0])
-						MArtPixel.R(q2, -40, -59 + j, 15 if o else 31, 1, S[2])
-						if o:
-							MArtPixel.R(q2, -23, -59 + j, 15, 1, S[2])
-					if v < 2:
-						MArtPixel.O(q2, -24, -44, 7, MArtPalette.PAL.crimson[2], 0, MArtPixel.TAU_, 2)
-						MArtPixel.R(q2, -25, -55, 2, 22, MArtPalette.PAL.crimson[2])
-				g.drawImage(Things.icon("seal" + JS.s(v % 2), _f2), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
-			elif k == MWorld.PLANKS:
-				var _f3 = func(q3 = null):
-					for i2 in 4:
-						MArtPixel.R(q3, -40, -60 + i2 * 8, MArtScenery.Q, 8, MArtPalette.PAL.ink)
-						MArtPixel.R(q3, -40, -59 + i2 * 8, MArtScenery.Q, 6, JS.at(MArtPalette.PAL.wood, 2 + (i2 + v) % 2))
-						MArtPixel.R(q3, -40, -59 + i2 * 8, MArtScenery.Q, 1, MArtPalette.PAL.wood[4])
-					MArtPixel.L(q3, -38, -30, -10, -58, 5, MArtPalette.PAL.wood[3])
-					for a2 in [[-36, -56], [-12, -34]]:
-						JS.v(MArtPixel.R, [q3] + a2 + [2, 2, MArtPalette.PAL.steel[3]])
-				g.drawImage(Things.icon("planks" + JS.s(v % 2), _f3), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
-			elif k == MWorld.GHOST:
-				var s = Mundo.ghost
-				var a3 = 1 if s else 0.32 + sin(t * 2 + c * 0.7) * 0.12
-				g.globalAlpha = a3
-				var V = MArtPalette.PAL.violet if s else ["", "", MArtPalette.PAL.violet[2], MArtPalette.PAL.violet[3], MArtPalette.PAL.violet[3]]
-				if s:
-					MArtPixel.R(g, x, y, MArtScenery.Q, 9, MArtPalette.PAL.violet[1])
-				MArtPixel.R(g, x, y, MArtScenery.Q, 2, V[4])
-				for i3 in range(0, MArtScenery.Q, 8):
-					MArtPixel.L(g, x + i3, y + 2, x + i3 + 4, y + 9 + sin(t * 3 + c + i3) * 2, 1, V[3])
-				g.globalAlpha = 1
-			elif k == MWorld.OOZE:
-				var hot = B.get("style") == "hierro"
-				var V2 = [MArtPalette.PAL.ember[0], MArtPalette.PAL.ember[1], MArtPalette.PAL.ember[2], MArtPalette.PAL.ember[4]] if hot else [MArtPalette.PAL.violet[0], MArtPalette.PAL.violet[1], MArtPalette.PAL.violet[2], MArtPalette.PAL.violet[4]]
-				var top = Mundo.at(c, r - 1) != MWorld.OOZE
-				MArtPixel.R(g, x, y, MArtScenery.Q, MArtScenery.Q, V2[1])
-				for i4 in 3:
-					var u = fmod(t * 0.25 + i4 * 0.37 + c * 0.13, 1)
-					MArtPixel.R(g, x + (i4 * 11 + c * 5) % 28, y + 28 - u * 26, 4, 2, V2[2])
-				if top:
-					for i5 in range(0, MArtScenery.Q, 4):
-						var h = floori(sin((x + i5) * 0.07 + t * 2.2) * 3 + 0.5)
-						MArtPixel.R(g, x + i5, y + 4 + h, 4, 6, V2[2])
-						MArtPixel.R(g, x + i5, y + 3 + h, 4, 2, V2[3])
-					var u2 = fmod(t * 0.6 + c * 0.31, 1)
-					if c % 3 == 0 and u2 < 0.5:
-						MArtPixel.D(g, x + 14, y + 5 - u2 * 5, 2 + u2 * 6, V2[2])
+	for _d in JS.lista(Materia.sueltas.call(x0, y0, x1, y1)):
+		var c = JS.at(_d, 0)
+		var r = JS.at(_d, 1)
+		var k = JS.at(_d, 2)
+		var x = JS.num(c) * MArtScenery.Q
+		var y = JS.num(r) * MArtScenery.Q
+		var v = JS.mod(JS.num(c) * 7 + JS.num(r) * 13, 4)
+		if JS.eq(k, MWorld.CRACK):
+			var _f = func(q = null):
+				var K = B.get("rock")
+				MArtPixel.R(q, -40, -60, MArtScenery.Q, MArtScenery.Q, K[1])
+				for i in 4:
+					var a = i * 1.57 + v
+					MArtPixel.P(q, JS.at(K, 2 + i % 2), [-24, -44, -24 + cos(a) * 15, -44 + sin(a) * 15, -24 + cos(a + 1.2) * 15, -44 + sin(a + 1.2) * 15])
+					MArtPixel.L(q, -24, -44, -24 + cos(a) * 17, -44 + sin(a) * 17, 2, MArtPalette.PAL.ink)
+				MArtPixel.R(q, -40, -60, MArtScenery.Q, 1, K[4])
+				MArtPixel.R(q, -40, -60, 1, MArtScenery.Q, K[3])
+			g.drawImage(Things.icon(("crack" + JS.s(v)) + B.get("style"), _f), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
+		elif JS.eq(k, MWorld.SEAL):
+			var _f2 = func(q2 = null):
+				var S = MArtPalette.PAL.bone
+				for j in [0, 16]:
+					MArtPixel.R(q2, -40, -60 + j, MArtScenery.Q, 16, MArtPalette.PAL.ink)
+					var o = 16 if fmod(v + j / 16.0, 2) else 0
+					MArtPixel.R(q2, -40, -59 + j, 15 if o else 31, 14, S[0])
+					if o:
+						MArtPixel.R(q2, -23, -59 + j, 15, 14, S[0])
+					MArtPixel.R(q2, -40, -59 + j, 15 if o else 31, 1, S[2])
+					if o:
+						MArtPixel.R(q2, -23, -59 + j, 15, 1, S[2])
+				if v < 2:
+					MArtPixel.O(q2, -24, -44, 7, MArtPalette.PAL.crimson[2], 0, MArtPixel.TAU_, 2)
+					MArtPixel.R(q2, -25, -55, 2, 22, MArtPalette.PAL.crimson[2])
+			g.drawImage(Things.icon("seal" + JS.s(JS.mod(v, 2)), _f2), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
+		elif JS.eq(k, MWorld.PLANKS):
+			var _f3 = func(q3 = null):
+				for i2 in 4:
+					MArtPixel.R(q3, -40, -60 + i2 * 8, MArtScenery.Q, 8, MArtPalette.PAL.ink)
+					MArtPixel.R(q3, -40, -59 + i2 * 8, MArtScenery.Q, 6, JS.at(MArtPalette.PAL.wood, 2 + JS.mod(i2 + v, 2)))
+					MArtPixel.R(q3, -40, -59 + i2 * 8, MArtScenery.Q, 1, MArtPalette.PAL.wood[4])
+				MArtPixel.L(q3, -38, -30, -10, -58, 5, MArtPalette.PAL.wood[3])
+				for a2 in [[-36, -56], [-12, -34]]:
+					JS.v(MArtPixel.R, [q3] + a2 + [2, 2, MArtPalette.PAL.steel[3]])
+			g.drawImage(Things.icon("planks" + JS.s(JS.mod(v, 2)), _f3), 0, 0, MArtScenery.Q, MArtScenery.Q, x, y, MArtScenery.Q, MArtScenery.Q)
+		elif JS.eq(k, MWorld.GHOST):
+			var s = Mundo.ghost
+			var a3 = 1 if s else 0.32 + sin(t * 2 + JS.num(c) * 0.7) * 0.12
+			g.globalAlpha = a3
+			var V = MArtPalette.PAL.violet if s else ["", "", MArtPalette.PAL.violet[2], MArtPalette.PAL.violet[3], MArtPalette.PAL.violet[3]]
+			if s:
+				MArtPixel.R(g, x, y, MArtScenery.Q, 9, MArtPalette.PAL.violet[1])
+			MArtPixel.R(g, x, y, MArtScenery.Q, 2, V[4])
+			for i3 in range(0, MArtScenery.Q, 8):
+				MArtPixel.L(g, x + i3, y + 2, x + i3 + 4, y + 9 + sin(JS.num(JS.mas(JS.mas(t * 3, c), i3))) * 2, 1, V[3])
+			g.globalAlpha = 1
+		elif JS.eq(k, MWorld.OOZE):
+			var hot = B.get("style") == "hierro"
+			var V2 = [MArtPalette.PAL.ember[0], MArtPalette.PAL.ember[1], MArtPalette.PAL.ember[2], MArtPalette.PAL.ember[4]] if hot else [MArtPalette.PAL.violet[0], MArtPalette.PAL.violet[1], MArtPalette.PAL.violet[2], MArtPalette.PAL.violet[4]]
+			var top = Mundo.at(c, JS.num(r) - 1) != MWorld.OOZE
+			MArtPixel.R(g, x, y, MArtScenery.Q, MArtScenery.Q, V2[1])
+			for i4 in 3:
+				var u = fmod(t * 0.25 + i4 * 0.37 + JS.num(c) * 0.13, 1)
+				MArtPixel.R(g, x + JS.mod(i4 * 11 + JS.num(c) * 5, 28), y + 28 - u * 26, 4, 2, V2[2])
+			if top:
+				for i5 in range(0, MArtScenery.Q, 4):
+					var h = floori(sin((x + i5) * 0.07 + t * 2.2) * 3 + 0.5)
+					MArtPixel.R(g, x + i5, y + 4 + h, 4, 6, V2[2])
+					MArtPixel.R(g, x + i5, y + 3 + h, 4, 2, V2[3])
+				var u2 = fmod(t * 0.6 + JS.num(c) * 0.31, 1)
+				if JS.mod(JS.num(c), 3) == 0 and u2 < 0.5:
+					MArtPixel.D(g, x + 14, y + 5 - u2 * 5, 2 + u2 * 6, V2[2])
 
 static func hook(g = null, x = null, y = null, t = null):
 	var near = Campana.has_("h_lazo") and JS.hypot(Juego.player.x * MArtPixel.A - x, Juego.player.y * MArtPixel.A - 36 - y) < MConfig.CFG.lasso["range"] * MArtPixel.A

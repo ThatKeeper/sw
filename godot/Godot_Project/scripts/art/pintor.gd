@@ -453,4 +453,4 @@ static func frame():
 		Secret.draw(Vista.G, cam, w, h, dt if dt else 0.016)
 	Vista.screenG.drawImage(Vista.artC, 0, 0, Vista.cv.width, Vista.cv.height)
 	if Hud.over:
-		Vista.screenG.drawImage(Hud.over, 0, 0, Vista.cv.width, Vista.cv.height)
+		Hud.encima.call()

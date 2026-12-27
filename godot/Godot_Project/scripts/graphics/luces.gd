@@ -22,6 +22,11 @@ static var used
 static var buf
 
 
+static var _rayos := {} ## número de rayos -> [dx, dy, 1/|dx|, 1/|dy|] de cada uno
+static var _muro := PackedByteArray() ## 1 donde la luz no pasa
+static var _muro_v = null
+
+
 static func _arranca():
 	rows = {}
 
@@ -229,30 +234,55 @@ static func shadow(l = null, n2 = null):
 	return row2
 
 static func cast(x = null, y = null, max_ = null, n2 = null, at = null):
-	var g = Mundo.grid
-	var m = map
-	var Q: int = MArtScenery.Q
 	var MW: int = MWorld.MW
 	var MH: int = MWorld.MH
-	var solido = MWorld.SOLID
+	if _muro_v != V or _muro.size() != MW * MH:
+		_muro_v = V
+		_muro.resize(MW * MH)
+		var g = Mundo.grid
+		var solido = MWorld.SOLID
+		for i in MW * MH: _muro[i] = 1 if solido[g[i]] and g[i] != MWorld.GATE else 0
+	var muro := _muro
+	var R = _rayos.get(n2)
+	if R == null:
+		R = PackedFloat64Array()
+		for i in int(n2):
+			var a: float = (i + 0.5) / n2 * TAU
+			R.append_array([cos(a), sin(a), 1.0 / absf(cos(a)), 1.0 / absf(sin(a))])
+		_rayos[n2] = R
+	var rayos: PackedFloat64Array = R
+	var Q: int = MArtScenery.Q
 	var px := float(x)
 	var py := float(y)
 	var tope := float(max_)
 	var c0 := floori(px / Q)
 	var r0 := floori(py / Q)
-	var dentro: bool = c0 >= 0 and r0 >= 0 and c0 < MW and r0 < MH and solido[g[r0 * MW + c0]]
+	var dentro: bool = c0 >= 0 and r0 >= 0 and c0 < MW and r0 < MH and MWorld.SOLID[Mundo.grid[r0 * MW + c0]]
+	var der := (c0 + 1) * Q - px
+	var izq := px - c0 * Q
+	var baj := (r0 + 1) * Q - py
+	var sub := py - r0 * Q
+	var total := MW * MH
+	var fila := PackedFloat32Array()
+	fila.resize(int(n2))
 	for i in int(n2):
-		var a: float = (i + 0.5) / n2 * TAU
-		var dx := cos(a)
-		var dy := sin(a)
-		var sx := 1 if dx > 0 else -1
-		var sy := 1 if dy > 0 else -1
-		var ix := absf(1.0 / dx) * Q
-		var iy := absf(1.0 / dy) * Q
+		var j := i * 4
+		var ax := rayos[j + 2]
+		var ay := rayos[j + 3]
+		var ix := ax * Q
+		var iy := ay * Q
+		var sx := -1
+		var tx := izq * ax
+		if rayos[j] > 0.0:
+			sx = 1
+			tx = der * ax
+		var sr := -MW
+		var ty := sub * ay
+		if rayos[j + 1] > 0.0:
+			sr = MW
+			ty = baj * ay
 		var c := c0
-		var r := r0
-		var tx := ((c + 1) * Q - px if dx > 0 else px - c * Q) / absf(dx)
-		var ty := ((r + 1) * Q - py if dy > 0 else py - r * Q) / absf(dy)
+		var f := r0 * MW
 		var d := 0.0
 		var fuera := not dentro
 		while d < tope:
@@ -263,14 +293,16 @@ static func cast(x = null, y = null, max_ = null, n2 = null, at = null):
 			else:
 				d = ty
 				ty += iy
-				r += sy
-			if c < 0 or r < 0 or c >= MW or r >= MH:
+				f += sr
+			if c < 0 or f < 0 or c >= MW or f >= total:
 				d = tope
 				break
-			var k: int = g[r * MW + c]
-			if not solido[k] or k == MWorld.GATE: fuera = true
-			elif fuera: break
-		m[at + i] = minf(d, tope)
+			if muro[f + c]:
+				if fuera: break
+			else: fuera = true
+		fila[i] = d if d < tope else tope
+	var m = map
+	for i in fila.size(): m[at + i] = fila[i]
 	if Perfiles.now.get("oc"):
 		for q in tapas:
 			Luces.tapa(q, x, y, max_, n2, at)
@@ -283,41 +315,36 @@ static func cono(a = null, half = null):
 
 # Un bulto (x0, y0, x1, y1 en píxeles de arte) recorta los rayos que lo cruzan. Se le entra un poco para que su cara iluminada se vea
 static func tapa(q = null, x = null, y = null, max_ = null, n2 = null, at = null):
-	var x0 = JS.at(q, 0)
-	var y0 = JS.at(q, 1)
-	var x1 = JS.at(q, 2)
-	var y1 = JS.at(q, 3)
-	if x0 - x > max_ or x - x1 > max_ or y0 - y > max_ or y - y1 > max_ or x > x0 - 4 and x < x1 + 4 and y > y0 - 4 and y < y1 + 4:
-		return
+	var px := float(x)
+	var py := float(y)
+	var tope := float(max_)
+	var n: int = n2
+	var x0: float = q[0]
+	var y0: float = q[1]
+	var x1: float = q[2]
+	var y1: float = q[3]
+	if x0 - px > tope or px - x1 > tope or y0 - py > tope or py - y1 > tope or px > x0 - 4 and px < x1 + 4 and py > y0 - 4 and py < y1 + 4: return
+	var c := atan2((y0 + y1) / 2.0 - py, (x0 + x1) / 2.0 - px)
+	var half := 0.0
+	for e in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x0, y1), Vector2(x1, y1)]:
+		var d := absf(atan2(e.y - py, e.x - px) - c)
+		if d > PI: d = TAU - d
+		half = maxf(half, d)
 	var m = map
-	var cx = (x0 + x1) / 2.0
-	var cy = (y0 + y1) / 2.0
-	var c = atan2(cy - y, cx - x)
-	var half = 0
-	for _d in [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]:
-		var a = _d[0]
-		var b = _d[1]
-		var d = abs(atan2(b - y, a - x) - c)
-		if d > PI:
-			d = MArtPixel.TAU_ - d
-		half = max(half, d)
-	var i0 = floori((c - half) / MArtPixel.TAU_ * n2)
-	var i1 = ceili((c + half) / MArtPixel.TAU_ * n2)
-	for j in range(i0, i1 + 1):
-		var i = JS.mod(JS.mod(j, n2) + n2, n2)
-		var a2 = (i + 0.5) / n2 * MArtPixel.TAU_
-		var _t = cos(a2)
-		var dx = _t if _t else 1.0e-6
-		var _t2 = sin(a2)
-		var dy = _t2 if _t2 else 1.0e-6
-		var ax = (x0 - x) / dx
-		var bx = (x1 - x) / dx
-		var ay = (y0 - y) / dy
-		var by = (y1 - y) / dy
-		var near = max(min(ax, bx), min(ay, by))
-		var far = min(max(ax, bx), max(ay, by))
-		if far > max(0, near):
-			JS.put(m, at + i, min(JS.at(m, at + i), near + (far - near) * 0.35))
+	var rayos: PackedFloat64Array = _rayos[n2]
+	for j in range(floori((c - half) / TAU * n), ceili((c + half) / TAU * n) + 1):
+		var i := posmod(j, n)
+		var dx := rayos[i * 4]
+		var dy := rayos[i * 4 + 1]
+		if dx == 0.0: dx = 1.0e-6
+		if dy == 0.0: dy = 1.0e-6
+		var ax := (x0 - px) / dx
+		var bx := (x1 - px) / dx
+		var ay := (y0 - py) / dy
+		var by := (y1 - py) / dy
+		var near := maxf(minf(ax, bx), minf(ay, by))
+		var far := minf(maxf(ax, bx), maxf(ay, by))
+		if far > maxf(0.0, near): m[at + i] = minf(m[at + i], near + (far - near) * 0.35)
 
 
 # Datos por luz para el dibujo en lote: posición, radio, altura / color, fuerza / fila de sombra, blandura, volumen, semilla

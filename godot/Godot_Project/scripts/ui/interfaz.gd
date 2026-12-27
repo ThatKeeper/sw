@@ -50,42 +50,43 @@ static func mode(m = null):
 	if m == "pause":
 		var _o = Dom.id("restart")
 		_o.hidden = not not Juego.camp
-		var _o2 = Dom.id("guarda")
-		_o2.hidden = not Juego.camp or not not Trial.on != null
-		var _o3 = Dom.id("retreat")
-		_o3.hidden = not Juego.camp or Campana.one("prologo") and not Trial.on != null
+		var gu = Dom.id("guarda")
+		if gu:
+			gu.hidden = not Juego.camp or not not Trial.on != null
+		var _o2 = Dom.id("retreat")
+		_o2.hidden = not Juego.camp or Campana.one("prologo") and not Trial.on != null
 		if Juego.camp:
-			var _o4 = Dom.id("retreat").querySelector(".lbl")
-			_o4.textContent = "Dejar la prueba" if Trial.on != null else "Volver a Seis Tumbas" if JS.eq(JS.g(Campana.exitTo, "room"), "seis") else "Volver a la última vela"
-		var _o5 = Dom.id("pauseWhere")
-		_o5.textContent = JS.une_txt(JS.llenos([Campana.room.get("name"), MCampaignCamp.ZONES.get(Campana.room.get("zone")), Cielo.text()]), ", ") if Juego.camp else "Modo Oleadas"
+			var _o3 = Dom.id("retreat").querySelector(".lbl")
+			_o3.textContent = "Dejar la prueba" if Trial.on != null else "Volver a Seis Tumbas" if JS.eq(JS.g(Campana.exitTo, "room"), "seis") else "Volver a la última vela"
+		var _o4 = Dom.id("pauseWhere")
+		_o4.textContent = JS.une_txt(JS.llenos([Campana.room.get("name"), MCampaignCamp.ZONES.get(Campana.room.get("zone")), Cielo.text()]), ", ") if Juego.camp else "Modo Oleadas"
 		if Asist.on:
-			var _o6 = Dom.id("pauseWhere")
-			_o6.textContent += ". Modo asistido"
+			var _o5 = Dom.id("pauseWhere")
+			_o5.textContent += ". Modo asistido"
 		JS.v(Dom.id("pauseHelp").replaceChildren, Teclas.help().duplicate())
 	if m == "dead" and Juego.camp:
-		var _o7 = Dom.id("deadInfo")
-		_o7.textContent = MWorld.pick([
+		var _o6 = Dom.id("deadInfo")
+		_o6.textContent = MWorld.pick([
 			"La tierra ya te conoce. Te devuelve.", "Seis años de práctica y todavía duele.", "Vuelves a la última vela. Lo que llevabas, lo llevas.",
 			"Nadie muere del todo. Es el problema, de hecho.",
 		])
-		var _o8 = Dom.id("retry").querySelector(".lbl")
-		_o8.textContent = "Levantarse"
-		var _o9 = Dom.id("retry")
-		_o9.hidden = false
-		var _o10 = Dom.id("again")
-		_o10.hidden = true
+		var _o7 = Dom.id("retry").querySelector(".lbl")
+		_o7.textContent = "Levantarse"
+		var _o8 = Dom.id("retry")
+		_o8.hidden = false
+		var _o9 = Dom.id("again")
+		_o9.hidden = true
 		Dom.id("retry").focus({ preventScroll = true })
 		return
-	var _o11 = Dom.id("again")
-	_o11.hidden = false
+	var _o10 = Dom.id("again")
+	_o10.hidden = false
 	if m == "dead":
-		var _o12 = Dom.id("deadInfo")
-		_o12.textContent = "Caíste en la oleada " + JS.s(Juego.wave) + ". Enemigos abatidos: " + JS.s(Juego.kills) + "." if Juego.wave else "La práctica también muerde: cuidado con los barriles."
-		var _o13 = Dom.id("retry").querySelector(".lbl")
-		_o13.textContent = "Repetir la oleada " + JS.s(Juego.wave)
-		var _o14 = Dom.id("retry")
-		_o14.hidden = not Juego.wave
+		var _o11 = Dom.id("deadInfo")
+		_o11.textContent = "Caíste en la oleada " + JS.s(Juego.wave) + ". Enemigos abatidos: " + JS.s(Juego.kills) + "." if Juego.wave else "La práctica también muerde: cuidado con los barriles."
+		var _o12 = Dom.id("retry").querySelector(".lbl")
+		_o12.textContent = "Repetir la oleada " + JS.s(Juego.wave)
+		var _o13 = Dom.id("retry")
+		_o13.hidden = not Juego.wave
 	var b = { fin = "finGo", pause = "resume", dead = "retry" if Juego.wave else "again" }.get(m)
 	if b:
 		Dom.id(b).focus({ preventScroll = true })

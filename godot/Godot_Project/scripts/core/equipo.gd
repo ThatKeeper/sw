@@ -128,7 +128,7 @@ static func monta(box: El) -> void:
 	t.append(Kit.btn("side", "Colocar los botones", func(_e = null): Colocador.abre(), { icon = "mano" }))
 	box.querySelector("[data-tab=tactil]").append(t)
 
-	var g: El = Kit.btn("side", "Guardar partida", func(_e = null):
+	var g: El = Kit.btn("side", "Guardar", func(_e = null):
 		Campana.save()
 		Interfaz.say("Partida guardada" if Almacen.falla == "" else "No se ha podido guardar. Mira si queda sitio en el disco"), { icon = "diario" })
 	g.id = "guarda"

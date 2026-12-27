@@ -91,10 +91,10 @@ func _va() -> void:
 	Campana.trans = null
 	Campana.S.silver = 1003
 	Juego.setMode("pause")
-	ok(not Dom.id("guarda").hidden, "la pausa enseña «Guardar partida»")
+	ok(not Dom.id("guarda").hidden, "la pausa enseña «Guardar»")
 	Dom.id("guarda").click()
 	Almacen._mem.clear()
-	ok(Campana.read(1).silver == 1003, "«Guardar partida» escribe en disco")
+	ok(Campana.read(1).silver == 1003, "«Guardar» escribe en disco")
 	# versión anterior del formato
 	var v1 := JSON.stringify(Campana.read(1)).replace("1003", "777")
 	var viejo := Marshalls.utf8_to_base64(v1)

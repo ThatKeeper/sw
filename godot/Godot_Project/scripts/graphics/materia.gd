@@ -24,6 +24,11 @@ static var hot:
 		return _get_hot()
 
 
+## Losetas que se dibujan aparte (tablas, grietas, sellos, pinchos…) dentro de la vista. La lista se rehace solo si cambia la cuadrícula
+static var _suelta := []
+static var _suelta_de = null
+
+
 static func _arranca():
 	FISICO = {
 		tierra = [0.95, 0.04, 1.1, 0], piedra = [0.8, 0.14, 1.25, 0.03], madera = [0.72, 0.14, 1, 0.02], metal = [0.32, 0.7, 0.9, 0.16],
@@ -114,3 +119,11 @@ static func scan():
 			L.append({ x0 = c0 * MArtScenery.Q, x1 = c * MArtScenery.Q, y = r * MArtScenery.Q + 5, y1 = (b + 1) * MArtScenery.Q })
 			c += 1
 		r += 1
+
+static func sueltas(x0: int, y0: int, x1: int, y1: int) -> Array:
+	if _suelta_de == null or _suelta_de != Mundo.grid:
+		_suelta_de = Mundo.grid.duplicate()
+		_suelta = []
+		var g: PackedByteArray = Mundo.grid
+		for i in g.size(): if g[i] >= MWorld.PLANKS: _suelta.append([i % MWorld.MW, i / MWorld.MW, g[i]])
+	return _suelta.filter(func(q): return q[0] >= x0 and q[0] <= x1 and q[1] >= y0 and q[1] <= y1)

@@ -19,6 +19,7 @@ func _notification(q: int) -> void:
 	if q == NOTIFICATION_PREDELETE:
 		for r in _usados: RenderingServer.free_rid(r)
 		for r in _libres: RenderingServer.free_rid(r)
+		for b in _bloques.values(): for r in b[1]: RenderingServer.free_rid(r)
 
 func talla(w: int, h: int) -> void:
 	_an = w
@@ -36,6 +37,7 @@ static func _material(modo: String) -> RID:
 	s.code = "shader_type canvas_item; render_mode unshaded, %s;" % mezcla
 	if modo == "multiply": s.code += " void fragment(){ COLOR = vec4(mix(vec3(1.0), COLOR.rgb, COLOR.a), 1.0); }"
 	elif modo == "lighter": s.code += " void fragment(){ COLOR = COLOR; }"
+	elif modo == "plano": s.code += " varying vec4 k; void vertex(){ k = COLOR; } void fragment(){ COLOR = vec4(k.rgb, k.a * texture(TEXTURE, UV).a); }"
 	var t := ShaderMaterial.new()
 	t.shader = s
 	_mat[modo] = t
@@ -49,6 +51,8 @@ func empieza() -> void:
 	for r in _copian: RenderingServer.canvas_item_set_copy_to_backbuffer(r, false, Rect2())
 	_copian.clear()
 	_libres.append_array(_usados)
+	for n in _bloques.keys(): if not _puestos.has(n): _olvida(n) # no salió en el fotograma anterior
+	_puestos.clear()
 	_usados.clear()
 	_item = RID()
 	_orden = 0
@@ -61,6 +65,40 @@ func empieza() -> void:
 func hacia(d: RID) -> void:
 	destino = d
 	_item = RID()
+
+# ---- Bloques: lo que se dibujó con unos datos se vuelve a usar mientras los datos no cambien ----
+var _bloques := {} ## nombre -> [datos, elementos]
+var _marca := -1
+var _abierto = null
+var _puestos := {}
+## true: ya está dibujado y no hay que hacer nada. false: hay que dibujarlo y llamar a cierra()
+func bloque(n: StringName, datos) -> bool:
+	var b = _bloques.get(n)
+	_item = RID()
+	if b and b[0] == datos:
+		for r in b[1]:
+			RenderingServer.canvas_item_set_parent(r, destino)
+			_orden += 1
+			RenderingServer.canvas_item_set_draw_index(r, _orden)
+		_puestos[n] = true
+		return true
+	if b: _olvida(n)
+	_marca = _usados.size()
+	_abierto = [n, datos]
+	return false
+func cierra() -> void:
+	var L := _usados.slice(_marca)
+	_usados.resize(_marca)
+	_bloques[_abierto[0]] = [_abierto[1], L]
+	_puestos[_abierto[0]] = true
+	_abierto = null
+	_item = RID()
+func _olvida(n: StringName) -> void:
+	for r in _bloques[n][1]:
+		RenderingServer.canvas_item_clear(r)
+		RenderingServer.canvas_item_set_parent(r, RID())
+		_libres.append(r)
+	_bloques.erase(n)
 
 func _pon() -> RID:
 	if not _item.is_valid() or _modo != globalCompositeOperation or _suave != imageSmoothingEnabled:
@@ -92,6 +130,23 @@ func fillRect(x, y, w, h) -> void:
 	if globalAlpha < 1.0: c.a *= globalAlpha
 	if c.a > 0.0: RenderingServer.canvas_item_add_rect(_pon(), Rect2(x, y, w, h), c)
 
+func _tono(c) -> Color:
+	if c is String and _colores.has(c): c = _colores[c]
+	else: c = color(c)
+	if globalAlpha < 1.0: c.a *= globalAlpha
+	return c
+## Una lista de rectángulos del mismo color, de una vez
+func tiras(l: Array, c) -> void:
+	fillStyle = c
+	var k := _tono(c)
+	if k.a <= 0.0 or l.is_empty(): return
+	var i := _pon()
+	for r in l: RenderingServer.canvas_item_add_rect(i, r, k)
+func tira(r: Rect2, c) -> void:
+	fillStyle = c
+	var k := _tono(c)
+	if k.a > 0.0: RenderingServer.canvas_item_add_rect(_pon(), r, k)
+
 func clearRect(_x, _y, _w, _h) -> void: pass
 
 func drawImage(c, a, b, w = null, h = null, x = null, y = null, dw = null, dh = null) -> void:
@@ -108,6 +163,13 @@ func drawImage(c, a, b, w = null, h = null, x = null, y = null, dw = null, dh = 
 		if dw == 0 or dh == 0 or w == 0 or h == 0: return
 		RenderingServer.canvas_item_add_texture_rect_region(_pon(), q, t.get_rid(), Rect2(a, b, w, h), k, false, false)
 	else: RenderingServer.canvas_item_add_texture_rect(_pon(), Rect2(a, b, c.width if w == null else w, c.height if h == null else h), t.get_rid(), false, k)
+
+## La silueta de un dibujo, en un solo color
+func sombra(c: El, x, y, tono: String) -> void:
+	var antes := globalCompositeOperation
+	globalCompositeOperation = "plano"
+	RenderingServer.canvas_item_add_texture_rect(_pon(), Rect2(x, y, c.width, c.height), c.textura().get_rid(), false, _tono(tono))
+	globalCompositeOperation = antes
 
 func directo() -> Image: return null
 func textura() -> Texture2D: return null

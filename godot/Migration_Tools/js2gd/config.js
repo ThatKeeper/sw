@@ -53,13 +53,17 @@ module.exports = {
   // Retoques al original antes de traducir: solo lo que en JS reescribe métodos sobre la marcha
   parches: {
     'art/scenery.js': [[/const \[f, g\] = mkCanvas\(SW, 110\).*\n.*\n    g\.putImageData\(im, 0, 0\); this\.fog = f;/, 'this.fog = this.niebla();'], LUZ],
-    'art/decorado.js': [LUZ],
+    'art/decorado.js': [LUZ, [/this\.cache\.size > 4/, 'this.cache.size > (Equipo.movil ? 1 : 4)']],
+    'art/pixel.js': [[/this\.cache\.size > 900/, 'this.cache.size > (Equipo.movil ? 450 : 900)']],
     // Un enemigo no tiene «life»: en la web undefined <= 0 es falso
     'campaign/ojo.js': [[/m\.o\.life <= 0\)/, '(m.o.life ?? 1) <= 0)']],
     'campaign/dialogo.js': [[/this\.full = s;/, 's = Idioma.t(s); this.full = s;'], [/typeof script === 'string' \? SCRIPTS\[script\]/, "script === 'censo' ? Pueblo.census() : typeof script === 'string' ? SCRIPTS[script]"]], // el censo se escribe al leerlo
     // El texto se escribe letra a letra: se traduce antes de empezar
     'campaign/cine.js': [[/Kit\.btn\('side', 'Saltar'/, "Kit.btn('side', 'Saltar la escena'"], [/this\.on\.shots\[this\.i\]\.txt/g, 'Idioma.t(this.on.shots[this.i].txt)'], [/\bs\.txt\b/g, 'Idioma.t(s.txt)']],
-    'ui.js': [[/\$\('restart'\)\.hidden = !!Game\.camp;/, "$('restart').hidden = !!Game.camp; $('guarda').hidden = !Game.camp || !!Trial.on;"], [/\+localStorage\.getItem\('seis-tumbas-mejor'\) \|\| 0/, "parseInt(localStorage.getItem('seis-tumbas-mejor') || 0)"], [/c\.setAttribute\('aria-label', txt\);/, "c.set_meta('rotulo', [id, txt, size, hi, low, th]); c.setAttribute('aria-label', Idioma.t(String(txt)));"]],
+    'render.js': [[/screenG\.drawImage\(Hud\.over, 0, 0, View\.cv\.width, View\.cv\.height\)/, 'Hud.encima()']],
+    'art/objetos.js': [[/for \(let r = y0; r <= y1; r\+\+\) for \(let c = x0; c <= x1; c\+\+\) \{\s*const k = World\.grid\[r \* MW \+ c\]; if \(k < PLANKS\) continue; const x/, 'for (const [c, r, k] of Materia.sueltas(x0, y0, x1, y1)) { const x']],
+    'art/actors.js': [[/armSG\.globalCompositeOperation = 'source-over'; armSG\.clearRect\(0, 0, 200, 170\); armSG\.drawImage\(armC, 0, 0\); armSG\.globalCompositeOperation = 'source-in'; armSG\.fillStyle = PAL\.ink; armSG\.fillRect\(0, 0, 200, 170\);/, ''], [/G\.drawImage\(armS, a \/ 2 - 100, b \/ 2 - 130\)/, 'G.sombra(armC, a / 2 - 100, b / 2 - 130, PAL.ink)']],
+    'ui.js': [[/\$\('restart'\)\.hidden = !!Game\.camp;/, "$('restart').hidden = !!Game.camp; const gu = $('guarda'); if (gu) gu.hidden = !Game.camp || !!Trial.on;"], [/\+localStorage\.getItem\('seis-tumbas-mejor'\) \|\| 0/, "parseInt(localStorage.getItem('seis-tumbas-mejor') || 0)"], [/c\.setAttribute\('aria-label', txt\);/, "c.set_meta('rotulo', [id, txt, size, hi, low, th]); c.setAttribute('aria-label', Idioma.t(String(txt)));"]],
     'ui/cuadernos.js': [[/\(m\.reward \|\| \[\]\)\.map\(r => \{ const \[k, v\]/, "(m.reward || []).map(r => { const [k, v = '']"]],
     // En la web, abrir el mapa dentro de una sala de maña rompía: ninguna puerta lleva a ella. Se marca la última hoguera
     // Opciones propias de un programa instalado: ventana, sincronización, idioma, mandos, disposición táctil y copias de seguridad

@@ -131,12 +131,6 @@ static func player(p = null):
 	MArtActors.armG.translate(100, 130)
 	var h = Forastero.arms(MArtActors.armG, p, v, q)
 	p.hand = { x = p.x + float(h.get("gx", NAN) * p.face) / MArtPixel.A, y = p.y + float(h.get("gy", NAN)) / MArtPixel.A }
-	MArtActors.armSG.globalCompositeOperation = "source-over"
-	MArtActors.armSG.clearRect(0, 0, 200, 170)
-	MArtActors.armSG.drawImage(MArtActors.armC, 0, 0)
-	MArtActors.armSG.globalCompositeOperation = "source-in"
-	MArtActors.armSG.fillStyle = MArtPalette.PAL.ink
-	MArtActors.armSG.fillRect(0, 0, 200, 170)
 	Vista.G.save()
 	Vista.G.translate(floori(x + 0.5), floori(y + 0.5))
 	if p.face < 0:
@@ -145,7 +139,7 @@ static func player(p = null):
 	for _d3 in MArtActors.CROSS:
 		var a3 = _d3[0]
 		var b3 = _d3[1]
-		Vista.G.drawImage(MArtActors.armS, a3 / 2.0 - 100, b3 / 2.0 - 130)
+		Vista.G.sombra(MArtActors.armC, a3 / 2.0 - 100, b3 / 2.0 - 130, MArtPalette.PAL.ink)
 	Vista.G.drawImage(MArtActors.armC, -100, -130)
 	if p.whipT > 0:
 		# media luna del culatazo
