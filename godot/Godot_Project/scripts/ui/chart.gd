@@ -125,7 +125,7 @@ static func icon(g = null, k = null, x = null, y = null):
 		MArtPixel.L(g, x + 5, y - 5, x - 5, y + 5, 2, C)
 
 static func here():
-	var r = Campana.room
+	var r = MRooms.ROOMS.get(JS.k(JS.g(Campana.S.get("rest"), "room"))) if Campana.room.get("trial") else Campana.room
 	var p = Juego.player
 	var all = MRooms.ROOMS.values().filter(func(q = null): return not q.get("inside"))
 	if r.get("inside"):

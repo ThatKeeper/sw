@@ -15,6 +15,10 @@ static var over = null
 static var keep = 0
 static var BETS
 static var BANK = 250
+## En la web cada ronda usa una copia del juego (Object.create); aquí la ficha es la misma y hay que dejarla como estaba
+static var _limpias := {}
+
+
 # --- Utensilios ---
 static var SUIT
 static var NUM
@@ -43,6 +47,7 @@ static func _get_bank():
 		S.banca = BANK
 	return S.get("banca")
 
+
 # --- La pantalla de siempre: lista a la izquierda, tapete a la derecha ---
 static func view():
 	Mesa.live = null
@@ -65,6 +70,7 @@ static func view():
 
 static func begin(id2 = null, n = null):
 	Mesa.id = id2
+	Mesa._estrena.call(id2)
 	Mesa.base = n
 	Mesa.bet = n
 	Mesa.on = true
@@ -103,6 +109,7 @@ static func play():
 	Mesa.fill(true)
 	Mesa.draw(0)
 	return [MUiKit.el("div", "juego", MUiKit.el("p", "pot", Iconos.el("moneda", "bronce"), JS.s(keep) + " de plata en la mesa" if bet else "Sin apuesta"), c2, say, box)]
+
 
 # Rehace los botones; conserva el foco si el botón sigue ahí
 static func fill(first = null):
@@ -158,6 +165,7 @@ static func again():
 	Mesa.begin(id, n)
 	Sonido.play("moneda")
 
+
 # veces: por cuánto se multiplica lo apostado
 static func end(k = null, txt = null):
 	if over != null:
@@ -189,6 +197,7 @@ static func end(k = null, txt = null):
 	var _t2 = Dom.id("menuPurse").firstChild
 	if _t2 != null:
 		_t2.replaceWith(Kit.stat("moneda", "bronce", JS.s(S.get("silver")) + " de plata"))
+
 
 # Levantarse a mitad: lo que hay en la mesa se queda en la mesa
 static func quit():
@@ -311,3 +320,12 @@ static func die(g2 = null, x2 = null, y = null, n = null, on2 = null, tint = nul
 static func roll():
 	return int(1 + JS.azar() * 6)
 
+static func _estrena(id2 = null):
+	var k = JS.k(id2)
+	var J: Dictionary = MCampaignCantina.JUEGOS.get(k)
+	if not _limpias.has(k): _limpias[k] = J.duplicate(true)
+	var L: Dictionary = _limpias[k]
+	for c in J.keys():
+		if not L.has(c): J.erase(c)
+		elif not J[c] is Callable: J[c] = L[c].duplicate(true) if L[c] is Array or L[c] is Dictionary else L[c]
+	return J

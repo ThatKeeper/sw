@@ -21,6 +21,7 @@ static var agarrado: El = null
 static var con_rid := {}
 
 static var _ids := {}
+static var _dobles := {}
 static var _todo := true
 static var _sucias := {}
 static var _movidas := {}
@@ -50,7 +51,10 @@ static func addEventListener(n, f, o = null) -> void: documentElement.addEventLi
 static func removeEventListener(n, f, o = null) -> void: documentElement.removeEventListener(n, f, o)
 static func hasFocus() -> bool: return not hidden
 static func apunta(e: El) -> void:
-	if e.attrs.has("id"): _ids[e.attrs.id] = e
+	if e.attrs.has("id"):
+		var i = e.attrs.id
+		if _ids.has(i) and _ids[i] != e: _dobles[i] = _dobles.get(i, []) + [e] # el mentiroso tiene un botón «go», como la portada
+		else: _ids[i] = e
 	for c in e.children_: if c.tag != "#": apunta(c)
 static func suelta(e: El) -> void:
 	if e.tag == "#": return
@@ -59,7 +63,14 @@ static func suelta(e: El) -> void:
 	encima = encima.filter(func(q): return not e.contains(q))
 	_desapunta(e)
 static func _desapunta(e: El) -> void:
-	if e.attrs.has("id") and _ids.get(e.attrs.id) == e: _ids.erase(e.attrs.id)
+	if e.attrs.has("id"):
+		var i = e.attrs.id
+		if _dobles.has(i):
+			var l: Array = _dobles[i]
+			l.erase(e)
+			if _ids.get(i) == e and not l.is_empty(): _ids[i] = l.pop_front()
+			if l.is_empty(): _dobles.erase(i)
+		if _ids.get(i) == e: _ids.erase(i)
 	_animadas.erase(e)
 	_sucias.erase(e)
 	_movidas.erase(e)

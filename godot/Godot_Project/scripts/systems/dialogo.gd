@@ -24,7 +24,7 @@ static func _arranca():
 
 
 static func open(script = null, then2 = null, who2 = null):
-	Dialogo.q = JS.lista(MDataHistoria.SCRIPTS.get(JS.k(script)) if JS.es_txt(script) else script)
+	Dialogo.q = JS.lista(Pueblo.census() if JS.eq(script, "censo") else MDataHistoria.SCRIPTS.get(JS.k(script)) if JS.es_txt(script) else script)
 	Dialogo.then = then2
 	Dialogo.who = who2 if who2 else null
 	Dialogo.asking = null

@@ -209,6 +209,8 @@ static func bill(m = null):
 		var _d = JS.corta(r, ":")
 		var k = JS.at(_d, 0)
 		var v = JS.at(_d, 1)
+		if v == null:
+			v = ""
 		return JS.v(Kit.stat, JS.lista({
 			plata = ["moneda", "bronce", v + " de plata"], almas = ["alma", "violeta", v + " almas"], vida = ["herradura", "rojo", "Herradura"],
 			petaca = ["petaca", "bronce", "Petaca"], ojo = ["ojo", "violeta", "Moneda de párpado"], pieza = ["pieza", "acero", "Pieza de armero"],

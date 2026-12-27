@@ -268,11 +268,11 @@ static func view(room = null, w = 112, h = 72):
 	var key2 = _t4 if _t4 != null else ["", "", W / 2.0, H - 4]
 	var cw = ceili(float(w) / T4)
 	var ch = ceili(float(h) / T4)
-	var x0 = MWorld.clamp(floori(key2[2] - cw / 2.0 + 0.5), 0, max(0, W - cw))
-	var y0 = MWorld.clamp(key2[3] - ch + 4, 0, max(0, H - ch))
+	var x0 = MWorld.clamp(floori(JS.num(key2[2]) - cw / 2.0 + 0.5), 0, max(0, W - cw))
+	var y0 = MWorld.clamp(JS.num(key2[3]) - ch + 4, 0, max(0, H - ch))
 	if JS.t(JS.g(room, "town")):
 		var r = MArtPixel.seeded(JS.num(JS.len(JS.g(room, "name"))) * 7)
-		var y = (key2[3] - y0) * T4
+		var y = (JS.num(key2[3]) - y0) * T4
 		for i4 in 5:
 			var x2 = 2 + i4 * w / 4.6 + r.call() * 6
 			var a = 14 + r.call() * 9

@@ -479,14 +479,32 @@ static func ordena(l, f = null):
 	var n: int = l.size()
 	if n < 2: return l
 	var a: Array = l.duplicate() if l is Array else Array(l)
-	if n < 24:
-		for i in range(1, n):
+	if f.get_argument_count() == 0: # «() => azar() - 0.5»: barajar
+		var g: Callable = f
+		f = func(_a, _b): return g.call()
+	if n < 64: # las mismas comparaciones y en el mismo orden que el motor de la web, para que barajar dé lo mismo
+		var r := 1
+		if n >= 16:
+			var c: float = num(f.call(a[1], a[0]))
+			var baja := c < 0
+			r = 2
+			while r < n:
+				c = num(f.call(a[r], a[r - 1]))
+				if (c >= 0) if baja else (c < 0): break
+				r += 1
+			if baja:
+				var v := a.slice(0, r)
+				for i in r: a[i] = v[r - 1 - i]
+		for i in range(r, n):
 			var x = a[i]
-			var j := i - 1
-			while j >= 0 and num(f.call(a[j], x)) > 0:
-				a[j + 1] = a[j]
-				j -= 1
-			a[j + 1] = x
+			var izq := 0
+			var der := i
+			while izq < der:
+				var m := izq + ((der - izq) >> 1)
+				if num(f.call(x, a[m])) < 0: der = m
+				else: izq = m + 1
+			a.remove_at(i)
+			a.insert(izq, x)
 	else:
 		var b := []
 		b.resize(n)

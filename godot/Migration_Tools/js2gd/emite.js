@@ -116,7 +116,7 @@ resolve(n) { return this.W.resolve(n); }
     const x = n.argument; switch (n.operator) {
       case '!': return this.a('not ' + this.P(this.tr(x), 6), 6);
       case '-': { const r = this.num(x); return this.a('-' + this.P(r, 16), 15); }
-      case '+': { const t = x.t || NONE; return only(t, K.NUM) ? this.ex(x) : only(t, K.BOOL) ? this.a(`int(${this.v(x)})`) : this.js('num', this.v(x)); }
+      case '+': { const t = x.t || NONE; return only(t, K.NUM) && !(x.type === 'MemberExpression' && x.computed) ? this.ex(x) : only(t, K.BOOL) ? this.a(`int(${this.v(x)})`) : this.js('num', this.v(x)); }
       case '~': return this.a('~' + this.P(this.int(x), 17), 16);
       case 'typeof': return this.js('tipo', x.type === 'Identifier' && !x.b && !this.W.glob.has(x.name) ? 'null' : this.v(x));
       case 'void': this.pre.push(...this.exprStmt(x)); return this.a('null');

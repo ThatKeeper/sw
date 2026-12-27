@@ -56,7 +56,10 @@ module.exports = {
     'art/decorado.js': [LUZ],
     // Un enemigo no tiene «life»: en la web undefined <= 0 es falso
     'campaign/ojo.js': [[/m\.o\.life <= 0\)/, '(m.o.life ?? 1) <= 0)']],
-    'ui/mapa.js': [[/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
+    'campaign/dialogo.js': [[/typeof script === 'string' \? SCRIPTS\[script\]/, "script === 'censo' ? Pueblo.census() : typeof script === 'string' ? SCRIPTS[script]"]], // el censo se escribe al leerlo
+    'ui/cuadernos.js': [[/\(m\.reward \|\| \[\]\)\.map\(r => \{ const \[k, v\]/, "(m.reward || []).map(r => { const [k, v = '']"]],
+    // En la web, abrir el mapa dentro de una sala de maña rompía: ninguna puerta lleva a ella. Se marca la última hoguera
+    'ui/mapa.js': [[/here\(\) \{ const r = Camp\.room,/, 'here() { const r = Camp.room.trial ? ROOMS[Camp.S.rest.room] : Camp.room,'], [/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
     'bosses.js': [[/^  (cuervo|horror|custodio)\((dt[^)]*)\)/gm, '  $1Suyo($2)']],
     'boss-ventura.js': [[/^  ventura\((dt[^)]*)\)/gm, '  venturaSuyo($1)']],
     'bravos.js': [[/return f\.call\(e, dt, p, dx, dy, ad\)/, 'return e[f](dt, p, dx, dy, ad)'], [/^for \(const k of \['cuervo'.*$/m, 'Object.assign(Enemy.prototype, {\n' + ['cuervo', 'horror', 'custodio', 'ventura'].map(k => `  ${k}(dt, p, dx, dy, ad) { return this.plus ? Bravo.own(this, '${k}Suyo', dt, p, dx, dy, ad) : this.${k}Suyo(dt, p, dx, dy, ad); },`).join('\n') + '\n});']],
@@ -66,7 +69,7 @@ module.exports = {
     'art/armas.js': [[/^\{ const base = Hero\.arms; Hero\.arms = function \(g, p, v, q\) \{(.*)base\.call\(this, g, p, v, q\); \}; \}/m, 'Object.assign(Hero, { arms(g, p, v, q) {$1this.armsBase(g, p, v, q); } });']],
     // Las cuentas que el original escribía como «get» en las fichas de los juegos pasan a ser funciones
     'campaign/cantina.js': [
-      [/get mx\(\)/, 'mx()'], [/get my\(\)/, 'my()'], [/x = this\.mx, y = this\.my/g, 'x = this.mx(), y = this.my()'], [/get w\(\) \{ return 0\.13/, 'ancho() { return 0.13'], [/get pos\(\)/, 'pos()'], [/this\.pos\b(?!\()/g, 'this.pos()'],
+      [/begin\(id, n\) \{ this\.id = id;/, 'begin(id, n) { this.id = id; this._estrena(id);'], [/get mx\(\)/, 'mx()'], [/get my\(\)/, 'my()'], [/x = this\.mx, y = this\.my/g, 'x = this.mx(), y = this.my()'], [/get w\(\) \{ return 0\.13/, 'ancho() { return 0.13'], [/get pos\(\)/, 'pos()'], [/this\.pos\b(?!\()/g, 'this.pos()'],
       [/^(    (?:push|draw|step)\(.*this\.z.*)$/gm, m => m.replace(/this\.w\b/g, 'this.ancho()')], [/get x\(\) \{ const p/, 'hoja() { const p'], [/get mul\(\)/, 'paga()'],
       [/const x = this\.x, (i = this\.F|y = 80)/g, 'const x = this.hoja(), $1'], [/String\(this\.mul\)/, 'String(this.paga())'], [/M\.end\(this\.mul, `\$\{this\.n\} huecos/, 'M.end(this.paga(), `${this.n} huecos'], [/off: this\.mul \? '' : 'Al menos/, "off: this.paga() ? '' : 'Al menos"],
     ],
