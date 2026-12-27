@@ -3,7 +3,7 @@
 const Impactos = {
   // Por materia: [color de la mella, borde, partículas...], ángulo hacia fuera de la pared
   hit(x, y, a, tile, k = 1) {
-    const m = Materia.of(tile), M = Motas, E = PAL.ember, out = this.normal(x, y, a), nx = Math.cos(out), ny = Math.sin(out), px = x + nx * 2, py = y + ny * 2, F = (kind, n, v, life, cols, s, sp = 0.75) => M.fan(kind, n * k, px, py, out, sp, v, life, cols, s), K = Decor.biome ? Decor.biome.rock : PAL.earth;
+    const m = Materia.of(tile), M = (Entorno.choca(x, y, tile), Motas), E = PAL.ember, out = this.normal(x, y, a), nx = Math.cos(out), ny = Math.sin(out), px = x + nx * 2, py = y + ny * 2, F = (kind, n, v, life, cols, s, sp = 0.75) => M.fan(kind, n * k, px, py, out, sp, v, life, cols, s), K = Decor.biome ? Decor.biome.rock : PAL.earth;
     switch (m) {
       case 'madera': F(0, 7, 190, 0.9, [PAL.wood[3], PAL.wood[4], PAL.wood[5]], 2.6); F(2, 2, 40, 0.5, [PAL.wood[2], PAL.wood[3]], 3); break;
       case 'metal': { F(1, 9, 300, 0.42, [E[3], E[4]], 2, 0.55); const r = 2 * out - a - Math.PI; M.fan(1, 3 * k, px, py, r, 0.12, 460, 0.3, [E[4]], 2.4); Luces.spark(px, py, 105, E[3], 0.9 * k, 0.09); if (k >= 1 && vr() < 0.5) Sfx.play('casing'); break; }
@@ -43,6 +43,8 @@ const Impactos = {
     // la onda agujerea las paredes de alrededor
     for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3, q = World.ray(x, y, Math.cos(a), Math.sin(a), r); if (q.tile !== undefined) this.mark(q.x, q.y, a, this.normal(q.x, q.y, a), Materia.of(q.tile), q.tile, 1.5); }
   },
+  // Donde cae un rayo
+  quemado(x, y) { if (ART.stains && Scenery.stain) { const g = Scenery.stain[1], X = Math.round(x * A), Y = Math.round(y * A); for (let i = 0; i < 9; i++) L(g, X, Y, X + vrnd(-26, 26), Y + vrnd(0, 9), i < 4 ? 2 : 1, PAL.ink); D(g, X, Y + 1, 5, '#0a0709'); } },
   clear() { this.live = []; },
 };
 

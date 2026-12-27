@@ -23,6 +23,7 @@ void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vP=a.xy+q*a.z; vA=
   luz: `in vec2 vP; flat in vec4 vA,vB,vC; uniform sampler2D uMap; uniform float uRays,uT; uniform int uTaps; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 float tapa(float s,int row,int n,float r,float pen){ float fl=floor(s); int i0=((int(fl)%n)+n)%n,i1=i0+1==n?0:i0+1; float m=mix(texelFetch(uMap,ivec2(i0,row),0).r,texelFetch(uMap,ivec2(i1,row),0).r,s-fl); return 1.-smoothstep(m+9.,m+20.+pen,r); }
 void main(){ vec2 d=vP-vA.xy; float r=length(d),q=r/vA.z; if(q>=.97) discard; float f=1.-q*q,at=f*f/(1.+5.*q*q),sh=1.,ang=atan(d.y,d.x)/TAU;
+ if(vC.y>.5){ float a=abs(fract(ang-(floor(vC.y)-1.)/1023.+.5)-.5)*2.,hf=fract(vC.y); at*=(1.-smoothstep(hf*.72,hf*1.2,a))*(1.-smoothstep(0.,14.,14.-r)*.5); if(at<=.002) discard; } // foco: dirección y abertura van en un solo número
  if(vC.x>=0.){ int row=int(vC.x),n=int(uRays); float u=fract(ang)*uRays-.5; float w=(1.2+r*.011)*uRays/256.,pen=6.+r*.05,k=float(uTaps);
   // Tres tanteos: si coinciden, el píxel está del todo a la luz o a la sombra y sobra el resto. Solo la penumbra paga la cuenta entera
   float a=tapa(u-w,row,n,r,pen),b=tapa(u,row,n,r,pen),c=tapa(u+w,row,n,r,pen); sh=(a+b+c)/3.;
@@ -46,9 +47,9 @@ void main(){ vec2 w=gl_FragCoord.xy*8.; float k=0.,L=float(uSteps)*11.+16.; for(
   // Siluetas a baja resolución: r personajes, g decorado
   silueta: `uniform sampler2D uD,uA; uniform vec2 uInv; out vec4 o; void main(){ vec2 v=gl_FragCoord.xy*uInv,e=uInv*.25; float a=0.,d=0.; for(int i=0;i<4;i++){ vec2 q=v+e*(vec2(i&1,i>>1)*2.-1.); a+=texture(uA,q).a; d+=texture(uD,q).a; } o=vec4(a*.25,d*.25,0.,1.); }`,
   // Niebla con ruido procedural: se mueve con el viento, se aparta con las explosiones y coge el color de la luz que la atraviesa
-  niebla: `uniform sampler2D uL,uGrid; uniform vec2 uInv,uCam,uWorld; uniform float uScale,uT,uDen,uWind; uniform vec3 uCol,uAmb; uniform vec4 uGust[4]; uniform int uOct; out vec4 o;
+  niebla: `uniform sampler2D uL,uGrid; uniform vec2 uInv,uCam,uWorld; uniform float uScale,uT,uDen,uWind,uPaso; uniform vec3 uCol,uAmb; uniform vec4 uGust[4]; uniform int uOct; out vec4 o;
 void main(){ vec2 p=gl_FragCoord.xy/uScale,w=p+uCam; float push=0.; for(int i=0;i<4;i++){ if(uGust[i].z<=0.) continue; vec2 d=w-uGust[i].xy; float r=length(d),R=uGust[i].z; float k=exp(-r*r/(R*R))*uGust[i].w; push+=k; w-=d/max(r,1.)*k*30.; }
- vec2 q=w*vec2(.0062,.0125)+vec2(-uT*uWind*.05,uT*.012); float n=uOct>3?fbm(q+fbm(q*1.7+uT*.03)*.7):noise(q)*.65+noise(q*2.3+4.)*.35;
+ vec2 q=w*vec2(.0062,.0125)+vec2(-uPaso*uWind*.05,uT*.012); float n=uOct>3?fbm(q+fbm(q*1.7+uT*.03)*.7):noise(q)*.65+noise(q*2.3+4.)*.35;
  vec2 g=w/32./uWorld; float low=texture(uGrid,g+vec2(0.,1.6)/uWorld).g*.55+texture(uGrid,g+vec2(0.,3.2)/uWorld).g*.3; // se posa cerca del suelo
  float k=smoothstep(.34,.95,n+low*.42)*uDen*(1.-min(push,.95))*(1.-texture(uGrid,g).g*.8); vec3 L=texture(uL,gl_FragCoord.xy*uInv).rgb; o=vec4(uCol*(uAmb*.7+L*1.3)*k,k); }`,
   // Composición: fondo, decorado, personajes y efectos, cada uno con su materia y su luz
@@ -108,12 +109,16 @@ void main(){ vec2 f=gl_FragCoord.xy,w=f+uCam; vec4 s=texelFetch(uS,ivec2(f),0); 
   rayos: `uniform sampler2D uB,uSil; uniform vec2 uInv,uAt; uniform vec3 uCol; uniform float uAsp; uniform int uN; out vec4 o;
 void main(){ vec2 v=gl_FragCoord.xy*uInv,d=(uAt-v)/float(uN)*.92,q=v; float s=0.,k=1.,j=hash(gl_FragCoord.xy); q+=d*j; for(int i=0;i<uN;i++){ vec2 r=(q-uAt)*vec2(uAsp,1.); float near=smoothstep(.62,.0,length(r)); if(near>0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec2 z=texture(uSil,q).rg; float t=near*(1.-smoothstep(.1,.6,z.g))*(1.-z.r)*k; if(t>.004) s+=t*smoothstep(.34,.9,lum(texture(uB,q).rgb)); } k*=.965; q+=d; } o=vec4(uCol*s/float(uN)*2.4,1.); }`,
   // Revelado final: foco, resplandor, tonos de película, color del lugar, viñeta
-  final: `uniform sampler2D uS,uG,uR; uniform vec2 uSize,uCam; uniform vec4 uWarp[6]; uniform vec3 uShadow,uHigh; uniform float uT,uBloom,uRays,uDof,uExpo,uSat,uCon,uAces,uVig,uCa,uHit,uWarps,uHurt; uniform int uPq,uTaps; out vec4 o;
+  final: `uniform sampler2D uS,uG,uR; uniform vec2 uSize,uCam; uniform vec4 uWarp[6],uGri[4],uCorte; uniform vec3 uShadow,uHigh; uniform float uT,uBloom,uRays,uDof,uExpo,uSat,uCon,uAces,uVig,uCa,uHit,uWarps,uHurt,uGris; uniform int uPq,uTaps; out vec4 o;
 vec3 aces(vec3 x){ return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.); }
 vec4 at(vec2 f){ return texelFetch(uS,ivec2(clamp(f,vec2(0.),uSize-1.)),0); }
 void main(){ vec2 f=vec2(gl_FragCoord.x,uSize.y-gl_FragCoord.y),v=f/uSize,q=f; 
  for(int i=0;i<6;i++){ if(float(i)>=uWarps) break; vec4 w=uWarp[i]; vec2 d=f+uCam-w.xy; float r=length(d); if(w.w>0.){ float k=1.-abs(r-w.z)/26.; if(k>0.) q-=d/max(r,1.)*k*w.w*7.; } else { float k=smoothstep(34.,6.,abs(d.x))*smoothstep(-150.,-20.,d.y)*smoothstep(12.,-10.,d.y); q.x+=sin(f.y*.34-uT*9.+w.x)*k*-w.w*1.6; } }
- vec4 s=at(q); vec3 c=s.rgb; float ca=uCa+uHit*.9*float(uPq>1); if(ca>.05){ vec2 e=(v-.5)*ca*5.; c.r=at(q+e).r; c.b=at(q-e).b; }
+  // Anomalías: el espacio respira alrededor de un punto, se corre una franja o se descolocan trozos
+ float raro=0.; for(int i=0;i<4;i++){ if(float(i)>=uGris) break; vec4 g=uGri[i]; vec2 d=f+uCam-g.xy; float r=length(d); if(r<g.z){ float k=1.-r/g.z; k*=k*g.w; q+=vec2(sin(d.y*.085+uT*1.25)+sin(d.y*.23-uT*.7)*.5,cos(d.x*.07-uT*1.05))*k*9.-d*k*.22*sin(uT*.55+g.x); raro=max(raro,k); } }
+ if(uCorte.x!=0.&&abs(f.y-uCorte.y)<uCorte.z){ q.x+=uCorte.x*(.55+hash(vec2(floor(f.y*.5),floor(uT*20.)))*.9); raro=.6; }
+ if(uCorte.w>0.){ vec2 z=floor(f/vec2(46.,20.)); float n=floor(uT*14.); if(hash(z+n)>.9){ q+=vec2(hash(z+n+3.)-.5,hash(z+n+7.)-.5)*vec2(34.,8.)*uCorte.w; raro=.5; } }
+ vec4 s=at(floor(q)+.5); vec3 c=s.rgb; float ca=raro*.55+uCa+uHit*.9*float(uPq>1); if(ca>.05){ vec2 e=(v-.5)*ca*5.; c.r=at(q+e).r; c.b=at(q-e).b; }
  if(uDof>.01){ float n=1.; for(int i=0;i<uTaps;i++){ float g=float(i)*2.39996,r=sqrt((float(i)+.5)/float(uTaps)); vec4 z=at(q+vec2(cos(g),sin(g))*r*uDof*6.); float k=smoothstep(.12,.7,min(z.a,s.a+.15))*smoothstep(.1,.35,s.a); c+=z.rgb*k; n+=k; } c/=n; }
  c+=texture(uG,v).rgb*uBloom+texture(uR,v).rgb*uRays;
  c*=uExpo; if(uPq>0){ vec3 t=aces(c*.82+.0022)*1.06; c=mix(min(c,vec3(1.)),t,uAces); } c=srgb(clamp(c,0.,1.));

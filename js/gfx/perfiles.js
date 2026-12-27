@@ -3,11 +3,12 @@
 const Gfx = {
   // luz: iluminación (0 pintada, 1 a 4) · sh sombras · ao oclusión · gi rebote · nm relieve · mt materiales · rf reflejos · fo niebla · gr rayos
   // bl resplandor · df profundidad · pq posproceso · ca aberración · vg viñeta · es estelas · de destrucción · fi intensidad · sk sacudida · fx partículas · q decorado
+  // cl clima · ia entorno que responde · oc focos y objetos que tapan la luz · an anomalías. Aparte, porque no dependen del equipo: hf parada de los golpes · im fotogramas de impacto
   PERFILES: [
-    ['Bajo',  { luz: 0, sh: 0, ao: false, gi: false, nm: false, mt: false, rf: 0, fo: 0, gr: false, bl: 0,  df: 0, pq: 0, ca: false, vg: 50, es: 1, de: 1, fi: 100, sk: 100, fx: 0.5, q: 1 }],
-    ['Medio', { luz: 2, sh: 1, ao: true,  gi: false, nm: false, mt: false, rf: 0, fo: 0, gr: false, bl: 45, df: 0, pq: 1, ca: false, vg: 50, es: 1, de: 1, fi: 100, sk: 100, fx: 1, q: 2 }],
-    ['Alto',  { luz: 3, sh: 2, ao: true,  gi: true,  nm: true,  mt: true,  rf: 1, fo: 1, gr: true,  bl: 55, df: 1, pq: 2, ca: false, vg: 50, es: 2, de: 2, fi: 100, sk: 100, fx: 1, q: 2 }],
-    ['Ultra', { luz: 4, sh: 3, ao: true,  gi: true,  nm: true,  mt: true,  rf: 2, fo: 2, gr: true,  bl: 65, df: 2, pq: 2, ca: false, vg: 50, es: 2, de: 3, fi: 100, sk: 100, fx: 1, q: 2 }],
+    ['Bajo',  { luz: 0, sh: 0, ao: false, gi: false, nm: false, mt: false, rf: 0, fo: 0, gr: false, bl: 0,  df: 0, pq: 0, ca: false, vg: 50, es: 1, de: 1, fi: 100, sk: 100, fx: 0.5, q: 1, cl: 1, ia: 1, oc: false, an: 1 }],
+    ['Medio', { luz: 2, sh: 1, ao: true,  gi: false, nm: false, mt: false, rf: 0, fo: 0, gr: false, bl: 45, df: 0, pq: 1, ca: false, vg: 50, es: 1, de: 1, fi: 100, sk: 100, fx: 1, q: 2, cl: 2, ia: 1, oc: false, an: 1 }],
+    ['Alto',  { luz: 3, sh: 2, ao: true,  gi: true,  nm: true,  mt: true,  rf: 1, fo: 1, gr: true,  bl: 55, df: 1, pq: 2, ca: false, vg: 50, es: 2, de: 2, fi: 100, sk: 100, fx: 1, q: 2, cl: 2, ia: 2, oc: true, an: 2 }],
+    ['Ultra', { luz: 4, sh: 3, ao: true,  gi: true,  nm: true,  mt: true,  rf: 2, fo: 2, gr: true,  bl: 65, df: 2, pq: 2, ca: false, vg: 50, es: 2, de: 3, fi: 100, sk: 100, fx: 1, q: 2, cl: 2, ia: 2, oc: true, an: 2 }],
   ],
   v: {}, drop: 0, level: 0, gpu: '',
   // Lo que cuesta cada escalón de la luz: [escala del mapa de luz, luces a la vez, ángulos por sombra]
@@ -21,7 +22,7 @@ const Gfx = {
   // Qué perfil dibujan los valores actuales; -1 si es una mezcla
   which(o) { return this.PERFILES.findIndex(([, p]) => Object.keys(p).every(k => o[k] === p[k])); },
   apply(o) {
-    const was = this.on, v = this.v = {}; for (const k in this.PERFILES[0][1]) v[k] = o[k]; v.pc = o.pc; v.ad = o.ad; this.set(); this.drop = 0; this.watch.n = 0; this.watch.off = false; ART.vig = v.vg / 50;
+    const was = this.on, v = this.v = {}; for (const k in this.PERFILES[0][1]) v[k] = o[k]; v.pc = o.pc; v.ad = o.ad; v.hf = o.hf; v.im = o.im; this.set(); this.drop = 0; this.watch.n = 0; this.watch.off = false; ART.vig = v.vg / 50;
     if (was && !this.on) Compo.sleep(); return this.on;
   },
   get wants() { const v = this.v; return !!(v.luz || v.sh || v.ao || v.gi || v.nm || v.mt || v.rf || v.fo || v.gr || v.bl || v.df || v.pq || v.ca); },
@@ -30,7 +31,8 @@ const Gfx = {
   set() {
     const v = this.v, d = this.drop, L = Math.max(v.luz ? 1 : 0, v.luz - (d > 1 ? 1 : 0) - (d > 3 ? 1 : 0)), S = this.LUZ[L];
     this.now = { luz: L, scale: S ? S[0] * (d > 2 ? 0.75 : 1) : 0.25, lights: S ? S[1] : 0, rays: S ? S[2] : 128, sh: L ? Math.max(0, v.sh - (d > 1 ? 1 : 0) - (d > 3 ? 1 : 0)) : 0, ao: v.ao, gi: L && v.gi && d < 3, nm: v.nm && d < 4, mt: v.mt && d < 4,
-      rf: d > 2 ? Math.min(1, v.rf) : v.rf, fo: d > 0 ? Math.min(1, v.fo) : v.fo, gr: v.gr && d < 3, bl: v.bl / 100, levels: d > 1 ? 3 : 4, df: d > 1 ? 0 : v.df, pq: v.pq, ca: v.ca, vg: v.vg / 100 };
+      rf: d > 2 ? Math.min(1, v.rf) : v.rf, fo: d > 0 ? Math.min(1, v.fo) : v.fo, gr: v.gr && d < 3, bl: v.bl / 100, levels: d > 1 ? 3 : 4, df: d > 1 ? 0 : v.df, pq: v.pq, ca: v.ca, vg: v.vg / 100,
+      cl: d > 3 ? Math.min(1, v.cl) : v.cl, ia: d > 3 ? Math.min(1, v.ia) : v.ia, oc: !!v.oc && L > 0 && v.sh > 0 && d < 2, an: d > 3 ? Math.min(1, v.an) : v.an };
   },
   // ---- Ajuste automático: si los fotogramas no llegan, suelta lastre por escalones; si soltarlo no arregla nada, lo devuelve ----
   watch: { n: 0, t: 0, was: 0, off: false },

@@ -14,6 +14,10 @@ El juego sigue dibujando con Canvas 2D. Si la tarjeta gráfica lo permite, `Comp
 | `combate.js` | `Impactos`, `Tiron`, `Estelas` | Marcas y restos por material, tirón de la cámara por arma, estelas |
 | `destrozos.js` | `Destrozos` | Cacharros que se rompen y trozos con física |
 | `ambiente.js` | `Ambiente` | Viento, plantas, bichos, ceniza y primer plano |
+| `clima.js` | `Clima` | Lluvia, arena, niebla, ceniza, viento, charcos y relámpagos, con cambios graduales. Las reglas del tiempo siguen en `Cielo` |
+| `entorno.js` | `Entorno` | Faroles, sogas, telas y verjas que se mueven; polvo por superficie; lo que pasa cerca de una explosión |
+| `impacto.js` | `Impacto` | Cuánto se para la imagen en cada golpe y los fotogramas de impacto |
+| `anomalias.js` | `Anomalias` | Lo que no encaja en la Estación Siete y cerca de la veta |
 
 ## Un fotograma
 `Render.frame` dibuja cuatro capas y las sube: `B` fondo, `D` decorado y objetos, `A` personajes, `F` lo que brilla por sí mismo (balas, fuego, viñetas). `Compo.frame` hace: luz y sombras → rebote → niebla → composición con relieve, materiales y oclusión → agua y reflejos → resplandor → rayos → tono, color, desenfoque y viñeta.
@@ -34,6 +38,10 @@ El juego sigue dibujando con Canvas 2D. Si la tarjeta gráfica lo permite, `Comp
 - Nada de `js/gfx/` cambia la partida. La destrucción es de atrezo: no toca `World.grid`, no choca con nadie y no da premios. Las paredes y cajas que sí cuentan siguen en `World` y `Camp`.
 - El tirón y la sacudida mueven la imagen, no la mira.
 - El azar de lo visual es `vr`, no el de las reglas.
+- `Clima.viento` manda sobre todo lo que se mueve con aire. Tiene signo: negativo sopla hacia la izquierda.
+- Una anomalía no explica nada, no ocurre en combate y nunca toca posiciones, choques ni relojes. Solo salen en las salas de `Anomalias.SALA`.
+- La parada (`Game.freeze`) pasa siempre por `Impacto.parada`, que pone tope y reparte un cupo para que una racha no trabe la partida. Lo que se pulsa mientras tanto se guarda.
+- Los fotogramas de impacto no salen seguidos, ni con movimiento reducido.
 - Cada opción debe cambiar la imagen: lo mide `tests/navegador/graficos.js`.
 - `Compo.fail` apaga lo avanzado y el juego sigue en 2D. Si se pierde la tarjeta gráfica y vuelve, se rehace solo.
 
@@ -44,11 +52,17 @@ Medido sin tarjeta gráfica, que sirve para comparar entre sí y no como fluidez
 - La composición no calcula el fondo ni el decorado que quedan tapados.
 - El agua se dibuja solo alrededor de las charcas.
 - Los sombreadores se encargan todos a la vez, para no compilar a mitad de partida.
+- Las sombras de cajas y barriles solo se rehacen cuando algo se mueve (`Destrozos.ver`); un farol quieto conserva las suyas.
+- Péndulos, telas y anomalías solo se calculan cerca de la pantalla, y si el equipo va justo `Gfx.now` baja su nivel.
 - Las líneas de tensión se pintan en memoria 24 veces por segundo, y el cielo comparte cálculo entre regiones.
 
 ## Añadir
 - **Una luz**: `Luces.spark(x, y, radio, color, fuerza, segundos)` si es un instante; dentro de `Luces.gather` si es fija.
 - **Un material**: fila en `Materia.FISICO` y su respuesta al disparo en `Impactos`.
+- **El tiempo de una sala**: fila en `Clima.SALA`, o en `Clima.REGION` si es de toda la zona. Para un momento suelto, `Clima.evento({ viento: 3 }, segundos)`.
+- **Algo que cuelga**: `Decor.cuelga('soga' | 'bandera', x, y, …)` al pintar la sala. Un farol colgante es `Decor.lamp(…, 'lantern', techo)`.
+- **Una anomalía**: fila en `Anomalias.SALA` para que la sala sea rara; `Anomalias.evento('hueco' | 'onda', x, y, segundos, fuerza)` para una puntual; `Anomalias.provoca(nombre)` para un suceso.
+- **Un foco**: `cono: Luces.cono(ángulo, mitad)` al añadir la luz.
 - **Una opción**: clave en los cuatro `Gfx.PERFILES`, fila en `Opts.LIST` y caso en la prueba.
 
 ## Doble clic

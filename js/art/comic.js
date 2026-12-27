@@ -3,7 +3,7 @@
 // Intensidad por niveles: impacto normal < crítico < ejecución / explosión.
 const VFX = {
   list: [], focus: null, wordCd: 0, calm: false,
-  clear() { this.list = []; this.focus = null; Light.flashes = []; Scenery.clean(); for (const m of [Luces, Compo, Motas, Impactos, Tiron, Estelas, Destrozos, Ambiente]) m.clear(); },
+  clear() { this.list = []; this.focus = null; Light.flashes = []; Scenery.clean(); for (const m of [Luces, Compo, Motas, Impactos, Tiron, Estelas, Destrozos, Ambiente, Clima, Entorno, Impacto, Anomalias]) m.clear(); },
   add(life, draw, o = {}) { if (this.list.length > 90) this.list.shift(); this.list.push({ t: 0, life, draw, ...o }); },
   update(dt) {
     this.wordCd -= dt; for (const f of this.list) f.t += dt; this.list = this.list.filter(f => f.t < f.life);
@@ -58,10 +58,10 @@ const VFX = {
     this.add(0.075, (g, k) => { const f = Math.floor(k * 2), cone = (l, w) => spin([0, -w, l, 0, 0, w, -6, 0], a, x, y); if (!f) { star(g, PAL.ink, x, y, r * 0.5 + 3, r + 4, 9, s); P(g, PAL.ink, cone(r * 2.5 + 7, r * 0.42 + 3)); star(g, PAL.ember[2], x, y, r * 0.45, r, 9, s); P(g, PAL.ember[3], cone(r * 2.5, r * 0.42)); star(g, PAL.ember[4], x, y, r * 0.25, r * 0.6, 7, s); P(g, PAL.ember[4], cone(r * 1.7, r * 0.2)); } else { star(g, PAL.ink, x, y, r * 0.35, r * 0.75, 7, s + 1); star(g, PAL.ember[3], x, y, r * 0.22, r * 0.55, 7, s + 1); } });
     this.puff(p.sx + Math.cos(a) * (28 + lk), p.sy + Math.sin(a) * (28 + lk), big > 1 ? 6 : 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(p.sx + Math.cos(a) * 26, p.sy + Math.sin(a) * 26, fine ? 224 : 176);
     if (fine) this.streaks(p.sx + Math.cos(a) * 26, p.sy + Math.sin(a) * 26, a, 0.5, 5, 60, PAL.ember[3]);
-    Tiron.kick(a, p.gun.kind, fine ? 1.3 : 1); if (end.tile !== undefined) { this.burst(end.x, end.y, 9, [PAL.sand[4], PAL.bone[4]], 0.07, 6); Impactos.hit(end.x, end.y, a, end.tile, big); }
+    Tiron.kick(a, p.gun.kind, fine ? 1.3 : 1); if (end.tile !== undefined) { this.burst(end.x, end.y, 9, [PAL.sand[4], PAL.bone[4]], 0.07, 6); Impactos.hit(end.x, end.y, a, end.tile, big); } Luces.spark(p.sx + Math.cos(a) * 14, p.sy + Math.sin(a) * 14, fine || big > 1 ? 460 : 360, PAL.ember[3], 0.42, 0.09, 0.4, Luces.cono(a, big > 1 ? 0.62 : 0.4));
   },
   hurt(e, n, o, clean, head) {
-    const x = o.x ?? e.x, y = o.y ?? e.y - e.h / 2, d = o.dir || 1; e.sq = 0.1;
+    const x = o.x ?? e.x, y = o.y ?? e.y - e.h / 2, d = o.dir || 1; e.sq = 0.1; Impacto.da(e, n, o, clean, head);
     if (!clean) { this.burst(x, y, 15, [PAL.bone[4], '#ffffff'], 0.1, 6); this.streaks(x, y, d > 0 ? Math.PI : 0, 1, 6, 46, PAL.ember[3], 0.16); return; }
     if (e.kind === 'dummy') { this.burst(x, y, 13, [PAL.sand[4], PAL.bone[4]], 0.1, 7); return; }
     if (head) { this.burst(x, y, 27, [PAL.crimson[4], PAL.ember[4]], 0.15, 10); this.streaks(x, y, d > 0 ? 0 : Math.PI, 0.7, 7, 70, PAL.crimson[4], 0.18); this.ink(x, y, d, 9, PAL.ink, 1.2); }
@@ -77,33 +77,33 @@ const VFX = {
       const t = f.t - 0.05, img = k < 0.45 ? spr : inkS, c = OY + cut, lose = Math.floor(k * 5) * 3; // la mitad inferior se hunde, la superior vuela
       const ox = X - OX + d * 150 * t, oy = Y - OY - up * t + 620 * t * t; if (k < 0.8 || Math.floor(k * 30) % 2) { g.drawImage(img, 0, 0, w, c, ox, oy, w, c); g.drawImage(img, 0, c, w, OY - c - lose + 2, X - OX - d * 20 * t, Y + cut + lose, w, OY - c - lose + 2); }
     });
-    this.ink(x, y, d, big ? 34 : exec ? 20 : 11, PAL.ink, big ? 1.8 : exec ? 1.45 : 1); this.ink(x, y, d, big ? 16 : 7, PAL.crimson[2], 1.2); this.burst(x, y, big ? 62 : exec ? 40 : 25, exec ? [PAL.crimson[3], PAL.ember[3]] : [PAL.crimson[2], PAL.bone[3]], 0.16, 12); Scenery.splat(x * A, e.y * A - 5, big ? 40 : 22, PAL.ink); Scenery.splat((x + d * 14) * A, y * A, big ? 34 : 17, PAL.crimson[0]);
+    Impacto.mata(e, o, exec, spr); this.ink(x, y, d, big ? 34 : exec ? 20 : 11, PAL.ink, big ? 1.8 : exec ? 1.45 : 1); this.ink(x, y, d, big ? 16 : 7, PAL.crimson[2], 1.2); this.burst(x, y, big ? 62 : exec ? 40 : 25, exec ? [PAL.crimson[3], PAL.ember[3]] : [PAL.crimson[2], PAL.bone[3]], 0.16, 12); Scenery.splat(x * A, e.y * A - 5, big ? 40 : 22, PAL.ink); Scenery.splat((x + d * 14) * A, y * A, big ? 34 : 17, PAL.crimson[0]);
     if (exec) { this.streaks(x, y, d > 0 ? 0 : Math.PI, 0.9, 11, 120, PAL.ember[3], 0.22); this.concentrate(x, y, big ? 0.3 : 0.15); Gfx.pulse(big ? 1 : 0.35); this.word(big ? '¡KRAKOOM!' : e.lastHead ? '¡CRAC!' : o.melee ? '¡TOC!' : '¡BANG!', x, e.y - e.h, big); Light.flash(x, y, big ? 256 : 160, 0.14); }
   },
   explosion(x, y, r) {
-    const s = vr() * 99, X = x * A, Y = y * A, q = r * A; Light.flash(x, y, 256, 0.32); Impactos.explosion(x, y, r);
+    const s = vr() * 99, X = x * A, Y = y * A, q = r * A; Light.flash(x, y, 256, 0.32); Impactos.explosion(x, y, r); Entorno.temblor(x, y, r, 1); Impacto.marco('claro', x, y); Impacto.golpe(0.9);
     this.add(0.38, (g, k) => { const f = Math.floor(k * 6); if (f < 1) { star(g, PAL.ink, X, Y, q * 0.6, q * 1.05, 14, s); star(g, '#ffffff', X, Y, q * 0.5, q * 0.92, 14, s); } else if (f < 3) { star(g, PAL.ink, X, Y, q * 0.62, q * 1.15, 15, s + f); star(g, PAL.ember[1], X, Y, q * 0.55, q * 1.02, 15, s + f); star(g, PAL.ember[2], X, Y, q * 0.42, q * 0.78, 12, s + f); star(g, PAL.ember[4], X, Y, q * 0.2, q * 0.45, 9, s + f); } else for (let i = 0; i < 11; i++) { const a = i * 2.4 + s, d = q * (0.25 + (i % 4) * 0.17 + k * 0.25), w = q * 0.24 * (1.25 - k), px = X + Math.cos(a) * d, py = Y + Math.sin(a) * d - k * 26; if (w > 2) { D(g, px, py, w + 2, PAL.ink); D(g, px + 2, py - 2, w - 2, f < 4 && i % 3 === 0 ? PAL.ember[1] : PAL.earth[2]); O(g, px + 2, py - 2, w - 4, PAL.earth[4], 4.2, 5.8); } } });
     this.streaks(x, y, 0, Math.PI, 16, 170, PAL.ember[3], 0.24); this.ink(x, y, 0, 18, PAL.ink, 1.9); this.puff(x, y + 6, 9, 0); this.word('¡BUUM!', x, y - 24, true); this.concentrate(x, y, 0.16); Scenery.splat(X, Y + 12, 46, PAL.ink);
   },
-  parry(p, b) { this.burst(b.x, b.y, 40, [PAL.ember[3], '#ffffff'], 0.17, 10); this.streaks(b.x, b.y, p.aim, 0.35, 8, 130, PAL.ember[3], 0.2); this.concentrate(b.x, b.y, 0.14); this.word('¡CLANG!', b.x, b.y - 14, true); Light.flash(b.x, b.y, 208, 0.14); Motas.fan(1, 14, b.x, b.y, p.aim, 0.6, 420, 0.45, [PAL.ember[3], PAL.ember[4]], 2.2); Compo.shock(b.x, b.y, 0.6); Gfx.pulse(0.5); },
+  parry(p, b) { Impacto.marco('hueso', b.x, b.y, { force: Impacto.reposo < 0.6 }); Ambiente.gust(b.x, b.y, 70, 0.5); this.burst(b.x, b.y, 40, [PAL.ember[3], '#ffffff'], 0.17, 10); this.streaks(b.x, b.y, p.aim, 0.35, 8, 130, PAL.ember[3], 0.2); this.concentrate(b.x, b.y, 0.14); this.word('¡CLANG!', b.x, b.y - 14, true); Light.flash(b.x, b.y, 208, 0.14); Motas.fan(1, 14, b.x, b.y, p.aim, 0.6, 420, 0.45, [PAL.ember[3], PAL.ember[4]], 2.2); Compo.shock(b.x, b.y, 0.6); Gfx.pulse(0.5); },
   playerHurt(p, dir) { this.burst(p.x, p.y - 14, 28, [PAL.crimson[4], PAL.bone[4]], 0.14, 9); this.ink(p.x, p.y - 14, dir, 9, PAL.crimson[2], 1.1); this.streaks(p.x, p.y - 14, dir > 0 ? 0 : Math.PI, 0.6, 6, 60, PAL.crimson[4]); Gfx.pulse(0.6); Luces.spark(p.x, p.y - 14, 170, PAL.crimson[4], 1, 0.2); },
   dash(p) { const a = Math.atan2(p.vy, p.vx) + Math.PI; this.streaks(p.x, p.y - 13, a, 0.28, 8, 110, PAL.bone[3], 0.2, false); this.puff(p.x, p.y, 5, -Math.sign(p.vx)); Ambiente.gust(p.x, p.y, 60, 0.4); Motas.blow(p.x, p.y - 10, 40, 90); },
   jump(p, air) { if (air) { const x = p.x * A, y = p.y * A; this.add(0.2, (g, k) => { const r = 9 + k * 22; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; L(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.3, x + Math.cos(a) * (r + 7), y + Math.sin(a) * (r + 7) * 0.3, 2, PAL.bone[3]); } }); } else this.puff(p.x, p.y, 3); },
-  land(p, v) { this.puff(p.x - 5, p.y, 3, -1); this.puff(p.x + 5, p.y, 3, 1); },
+  land(p, v = 260) { this.puff(p.x - 5, p.y, 3, -1); this.puff(p.x + 5, p.y, 3, 1); Entorno.aterriza(p.x, p.y, v); },
   slam(e) { this.burst(e.x + e.dir * 18, e.y - 3, 46, [PAL.sand[4], PAL.bone[4]], 0.16, 12, 1.5); this.puff(e.x + e.dir * 16, e.y, 10); this.streaks(e.x + e.dir * 18, e.y - 2, -Math.PI / 2, 1.2, 9, 90, PAL.sand[3], 0.2); this.word('¡BROOM!', e.x + e.dir * 18, e.y - 52, true); Scenery.splat((e.x + e.dir * 18) * A, e.y * A + 6, 24, PAL.ink); Light.flash(e.x + e.dir * 18, e.y, 176, 0.12); this.tremor(e.x + e.dir * 18, e.y, 44, 0.8); },
   // Lo que un pisotón le hace al lugar: tierra que salta, matojos que se doblan y cacharros que se rompen
-  tremor(x, y, r, k) { const K = Decor.biome ? Decor.biome.rock : PAL.earth; Destrozos.blast(x, y - 6, r * 0.8); Ambiente.gust(x, y, r * 2, 0.6 + k * 0.4); Compo.gust(x, y, r * 1.6); Compo.shock(x, y - 4, 0.35 + k * 0.4); Motas.fan(0, 10, x, y - 3, -Math.PI / 2, 1.1, 240, 0.9, [K[2], K[3], K[4]], 2.6); },
+  tremor(x, y, r, k) { Entorno.temblor(x, y, r, k); const K = Decor.biome ? Decor.biome.rock : PAL.earth; Destrozos.blast(x, y - 6, r * 0.8); Ambiente.gust(x, y, r * 2, 0.6 + k * 0.4); Compo.gust(x, y, r * 1.6); Compo.shock(x, y - 4, 0.35 + k * 0.4); Motas.fan(0, 10, x, y - 3, -Math.PI / 2, 1.1, 240, 0.9, [K[2], K[3], K[4]], 2.6); },
   // Plomada: el suelo se abre en abanico bajo las botas
   quake(x, y, r, k) {
     const X = x * A, Y = y * A, q = r * A, s = vr() * 99; Light.flash(x, y - 6, 176 + k * 60, 0.16); this.tremor(x, y, r, k); this.burst(x, y - 3, 26 + k * 20, [PAL.ember[2], PAL.ember[4]], 0.15, 12, 1.6);
     this.add(0.3, (g, u) => { const w = q * (0.45 + u * 0.75), h = 10 * (1 - u) + 2; for (const [m, c] of [[4, PAL.ink], [0, u < 0.4 ? PAL.ember[3] : PAL.sand[3]]]) for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const a = X + d * w * (0.35 + i * 0.22), t = h * (2.6 - i * 0.5) * (1 + 0.3 * Math.sin(s + i * 5)) + m; P(g, c, [a - 7 - m, Y + 2, a + d * 10, Y - t, a + 7 + m, Y + 2]); } });
-    for (const d of [-1, 1]) this.puff(x + d * r * 0.4, y, 4 + Math.round(k * 4), d * 1.6); this.streaks(x, y - 2, -Math.PI / 2, 1.1, 8, 60 + k * 70, PAL.ember[3], 0.22); Scenery.splat(X, Y + 6, 20 + k * 18, PAL.ink); if (k > 0.45) { this.word('¡BROOM!', x, y - 40, true); this.concentrate(x, y - 8, 0.12); }
+    for (const d of [-1, 1]) this.puff(x + d * r * 0.4, y, 4 + Math.round(k * 4), d * 1.6); this.streaks(x, y - 2, -Math.PI / 2, 1.1, 8, 60 + k * 70, PAL.ember[3], 0.22); Scenery.splat(X, Y + 6, 20 + k * 18, PAL.ink); if (k > 0.45) { this.word('¡BROOM!', x, y - 40, true); this.concentrate(x, y - 8, 0.12); Impacto.marco('negro', x, y - 8); Impacto.golpe(0.8); }
   },
   bell(b, strong) { const x = b.x * A, y = b.y * A; this.add(strong ? 0.6 : 0.4, (g, k) => { for (let i = 0; i < 3; i++) { const r = (strong ? 520 : 90) * k - i * 26; if (r > 20) O(g, x, y, r, i ? PAL.violet[3] : PAL.bone[4], 0, TAU, strong ? 3 - i : 2); } }, { back: true }); this.word('¡TOLÓN!', b.x, b.y - 26, strong); },
   // --- Campaña ---
   muzzle(e, a, h, k = 1) { const x = e.x + Math.cos(a) * 20, y = e.y - h + Math.sin(a) * 20; this.burst(x, y, 16 * k, [PAL.ember[2], PAL.ember[4]], 0.08, 7); this.puff(x, y, 2, Math.cos(a) * 0.5, [PAL.bone[1], PAL.bone[0]]); Light.flash(x, y, 128); },
   alert(e) { const X = () => e.x * A, Y = () => (e.y - e.h) * A - 22; this.add(0.55, (g, k) => { if (e.dead) return; const x = X(), y = Y() - Math.min(1, k * 6) * 10; P(g, PAL.ink, [x - 6, y - 15, x + 7, y - 15, x + 4, y + 2, x - 3, y + 2]); P(g, PAL.ember[3], [x - 3, y - 13, x + 4, y - 13, x + 2, y, x - 1, y]); R(g, x - 4, y + 3, 9, 8, PAL.ink); R(g, x - 2, y + 4, 5, 5, PAL.ember[3]); }); },
-  vanish(e) { const x = e.x, y = e.y - e.h / 2; this.burst(x, y, 30, [PAL.violet[2], PAL.violet[4]], 0.16, 9); this.ink(x, y, 0, 10, PAL.violet[1], 0.9); this.puff(x, e.y, 5, 0, [PAL.violet[2], PAL.violet[1]]); },
+  vanish(e) { const x = e.x, y = e.y - e.h / 2; Anomalias.evento('hueco', x, y, 1.1, 0.7); this.burst(x, y, 30, [PAL.violet[2], PAL.violet[4]], 0.16, 9); this.ink(x, y, 0, 10, PAL.violet[1], 0.9); this.puff(x, e.y, 5, 0, [PAL.violet[2], PAL.violet[1]]); },
   ringOut(x, y, r, col) { const X = x * A, Y = y * A; this.add(0.45, (g, k) => { const q = r * A * (1 - (1 - k) ** 2); for (const [d, c, w] of [[0, PAL.ink, 6], [0, col, 3], [-9, col, 1]]) if (q + d > 4) O(g, X, Y, q + d, c, 0, TAU, Math.max(1, Math.round(w * (1 - k * 0.7)))); }, { back: true }); },
   ghost(e) { const F = Foes.frame(e, Game.time), c = Sprites.flat(Sprites.get(F[0], e.dir, F[1], F[2]), PAL.violet[2]), x = Math.round(e.x * A) - c.ox, y = Math.round(e.y * A) - c.oy; this.add(0.28, (g, k) => { g.globalAlpha = 0.6 * (1 - k); g.drawImage(c, x, y); g.globalAlpha = 1; }, { back: true }); },
   slamAt(x, y) { this.slam({ x, y, dir: 0 }); },

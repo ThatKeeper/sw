@@ -44,7 +44,7 @@ const Game = {
   },
   toast(a, b) { UI.toast(a, b); },
   banner(a, b) { UI.toast(a, b); },
-  freeze(t) { this.frozen = Math.max(this.frozen, t); },
+  freeze(t) { this.frozen = Math.max(this.frozen, Impacto.parada(t)); },
   shake(n) { if (this.shakeOn) this.shakeV = Math.min(10, Math.max(this.shakeV, n)); },
   mouse() { const k = View.dpr / View.s; return { x: Input.mx * k + this.cam.x, y: Input.my * k + this.cam.y }; },
 
@@ -67,7 +67,7 @@ const Game = {
     for (let i = 0; i < n; i++) {
       const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 2 * spread + rnd(-0.03, 0.03) : W.spread ? rnd(-W.spread, W.spread) : 0); end = this.trace(p, a, W, { fine, dmg, pierce: W.pierce, hits, mira: M.mira });
       const dx = Math.cos(a), dy = Math.sin(a), near = Math.min(W.reach - 12, end.d); FX.line(p.sx + dx * near, p.sy + dy * near, end.x, end.y, fine ? PAL.ember[3] : PAL.bone[4], fine || W.pierce ? 3 : 1, fine ? 0.12 : 0.07);
-      Destrozos.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.7 : 1); Impactos.splash(p.sx, p.sy, end.x, end.y);
+      Destrozos.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.7 : 1); Entorno.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.5 : 1); Impactos.splash(p.sx, p.sy, end.x, end.y);
       if (n > 1 && i !== n >> 1 && end.tile !== undefined) Impactos.hit(end.x, end.y, a, end.tile, 0.45);
       if (n === 1 || i === n >> 1) VFX.shot(p, a, end, fine || n > 1);
     }
@@ -103,7 +103,7 @@ const Game = {
     if (!mine && Math.hypot(this.player.x - x, this.player.y - 12 - y) < rad * 0.66) this.player.hurt(20, x); if (mine) Feats.blown(x, y, rad, true);
     for (const o of World.barrels) if (o.on && !o.fuse && Math.hypot(o.x - x, o.y - y) < rad) o.fuse = 0.12; if (this.camp) Camp.blastTiles(x, y, rad);
   },
-  ghostBlast(x, y) { VFX.burst(x, y, 60, [PAL.violet[3], PAL.violet[4]], 0.2, 12); VFX.ringOut(x, y, 46, PAL.violet[4]); Sfx.play('boom'); this.shake(4); const p = this.player; if (Math.hypot(p.x - x, p.y - 12 - y) < 42) p.hurt(14, x); for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - 12 - y) < 42) e.damage(28, { dir: e.x < x ? -1 : 1, blast: true }); },
+  ghostBlast(x, y) { Anomalias.evento('hueco', x, y, 1.4, 0.8); Ambiente.gust(x, y, 90, 0.7); VFX.burst(x, y, 60, [PAL.violet[3], PAL.violet[4]], 0.2, 12); VFX.ringOut(x, y, 46, PAL.violet[4]); Sfx.play('boom'); this.shake(4); const p = this.player; if (Math.hypot(p.x - x, p.y - 12 - y) < 42) p.hurt(14, x); for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - 12 - y) < 42) e.damage(28, { dir: e.x < x ? -1 : 1, blast: true }); },
   pillar(x, y, delay) { this.shots.push({ kind: 'pillar', x: clamp(x, 20, WORLD_W - 20), y, vx: 0, vy: 0, wait: delay, life: delay + 0.35, dmg: 15 }); },
   spike(x, y, delay) { if (x < 24 || x > WORLD_W - 24 || !SOLID[World.at(Math.floor(x / T), Math.floor((y + 4) / T))]) return; this.shots.push({ kind: 'spike', x, y, vx: 0, vy: 0, wait: delay + 0.18, life: delay + 0.55, dmg: 13 }); },
   ringBell(side) {

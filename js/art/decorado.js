@@ -1,18 +1,18 @@
 // DECORADO DE LAS SALAS: hornea cada sala (roca, plataformas, piezas) con el estilo de su ambiente, las capas de fondo,
 // los objetos con los que se interactúa y la penumbra. La arena original sigue saliendo de scenery.js, intacta.
 const Decor = {
-  cache: new Map(), backs: new Map(), arenaSet: null, flames: [], fires: [], hearts: [], glows: [], biome: null,
+  cache: new Map(), backs: new Map(), arenaSet: null, flames: [], fires: [], hearts: [], glows: [], hangs: [], biome: null,
   own: { canvas: null, lit: null, stain: null },
 
   // --- Selección ---
-  use(s) { for (const k of ['canvas', 'lit', 'stain', 'lamps', 'layer', 'smoke']) Scenery[k] = s[k]; this.flames = s.flames || []; this.fires = s.fires || []; this.hearts = s.hearts || []; this.glows = s.glows || []; },
+  use(s) { for (const k of ['canvas', 'lit', 'stain', 'lamps', 'layer', 'smoke']) Scenery[k] = s[k]; this.flames = s.flames || []; this.fires = s.fires || []; this.hearts = s.hearts || []; this.glows = s.glows || []; this.hangs = s.hangs || []; },
   keep() { const S = Scenery; if (!this.arenaSet) this.arenaSet = { canvas: S.canvas, lit: S.lit, stain: S.stain, lamps: S.lamps, layer: S.layer, smoke: S.smoke }; },
   arena() { this.keep(); this.biome = null; this.use(this.arenaSet); },
   room(r) {
     this.keep(); const B = this.biome = BIOME[r.biome]; if (Render.skyFor) Render.skyFor(r.biome);
     let s = this.cache.get(r.id); if (s) { this.cache.delete(r.id); this.cache.set(r.id, s); return this.use(s); }
-    this.flames = []; this.fires = []; this.hearts = []; this.glows = []; this.lamps = []; s = r.arena ? this.bakeArena() : this.bake(r, B);
-    Object.assign(s, { layer: B.back === 'original' ? this.arenaSet.layer : this.back(r.biome, B), smoke: B.back === 'original' ? this.arenaSet.smoke : [], flames: this.flames, fires: this.fires, hearts: this.hearts, glows: this.glows });
+    this.flames = []; this.fires = []; this.hearts = []; this.glows = []; this.hangs = []; this.lamps = []; s = r.arena ? this.bakeArena() : this.bake(r, B);
+    Object.assign(s, { layer: B.back === 'original' ? this.arenaSet.layer : this.back(r.biome, B), smoke: B.back === 'original' ? this.arenaSet.smoke : [], flames: this.flames, fires: this.fires, hearts: this.hearts, glows: this.glows, hangs: this.hangs });
     this.cache.set(r.id, s); if (this.cache.size > 4) { const [k, old] = this.cache.entries().next().value; this.cache.delete(k); for (const c of [old.canvas, old.lit, old.stain[0]]) c.width = c.height = 1; }
     this.use(s);
   },
@@ -21,7 +21,8 @@ const Decor = {
     const A0 = this.arenaSet, cp = c => { const [d, g] = mkCanvas(c.width, c.height); g.drawImage(c, 0, 0); g.clearRect((76 - 2) * Q, 0, 2 * Q, 17 * Q); const x = 74 * Q; for (let i = 0; i < 2 * Q; i++) { const h = 6 + Math.sin(i * 0.2) * 2 | 0; R(g, x + i, 17 * Q, 1, h, PAL.earth[4]); } R(g, x, 17 * Q, 2 * Q, 1, PAL.sand[4]); return d; }, canvas = cp(A0.canvas);
     return { canvas, lit: cp(A0.lit), stain: mkCanvas(canvas.width, canvas.height), lamps: A0.lamps };
   },
-  lamp(x, y, r, col, kind) { this.lamps.push({ x: x / A, y: y / A, i: this.lamps.length, r, col, kind }); },
+  lamp(x, y, r, col, kind, top) { this.lamps.push({ x: x / A, y: y / A, i: this.lamps.length, r, col, kind, top }); }, // top: de dónde cuelga; entonces lo pinta Entorno, que lo balancea
+  cuelga(k, x, y, o) { this.hangs.push({ k, x, y, ...o }); },
   glow(x, y, r, col) { this.glows.push([x, y, r, col]); },
 
   bake(r, B) {
@@ -30,7 +31,7 @@ const Decor = {
     if (r.town || !Rooms.sky(r)) this.contact(g); this.tiles(g, rn, r, B); for (const p of front) PIECES.lamp(g, rn, +p[1] * Q + Q / 2, +p[2] * Q, B);
     // Copia iluminada, igual que en la arena
     const [l, lg] = mkCanvas(c.width, c.height); lg.drawImage(c, 0, 0); lg.globalCompositeOperation = 'color-dodge'; lg.fillStyle = B.style === 'ceniza' || B.style === 'sillar' ? '#8f8a78' : '#a8764a'; lg.fillRect(0, 0, c.width, c.height); lg.globalCompositeOperation = 'lighter'; lg.fillStyle = '#26130a'; lg.fillRect(0, 0, c.width, c.height); lg.globalCompositeOperation = 'destination-in'; lg.drawImage(c, 0, 0);
-    Scenery.lit = l; for (const k of this.lamps) { Light.reveal(g, k.x * A, k.y * A, Math.min(256, k.r), 0.6); if (k.kind) Scenery.lantern(g, k.x * A, k.y * A); }
+    Scenery.lit = l; for (const k of this.lamps) { Light.reveal(g, k.x * A, k.y * A, Math.min(256, k.r), 0.6); if (k.kind && k.top === undefined) Scenery.lantern(g, k.x * A, k.y * A); }
     return { canvas: c, lit: l, stain: mkCanvas(c.width, c.height), lamps: this.lamps };
   },
   // Pared del fondo en interiores: tablones, azulejos o sillares

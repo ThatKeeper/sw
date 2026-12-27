@@ -37,7 +37,7 @@ const Actors = {
     if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, Panuelos.tones[0], 0], [3, Panuelos.tones[1], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
     const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
     if (flash) for (const [a, b] of CROSS) this.put(body, x + a, y + b, { flat: PAL.ink, sq });
-    this.put(body, x, y, { sq, flat: flash });
+    this.put(body, x, y, { sq, flat: flash }); Impacto.pose(body, x, y, { sq }, p); Anomalias.huella(body);
     if (p.dead || p.spin > 0) { p.hand = null; return; }
     // Brazos y arma en vivo, con su propio contorno
     armG.setTransform(1, 0, 0, 1, 0, 0); armG.clearRect(0, 0, 200, 170); armG.translate(100, 130);
@@ -61,7 +61,7 @@ const Actors = {
     if (e.kind === 'horror' && e.st === 'slamUp') { const X = e.tx * A, k = clamp(e.t / 0.62, 0, 1); for (let i = -4; i <= 4; i++) R(G, X + i * 15 - 5, y - 3, 10, 3, k > 0.58 ? '#ffffff' : PAL.crimson[4]); const top2 = y - 190 + (k > 0.8 ? (k - 0.8) * 5 * 150 : 0); limb(G, PAL.ink, x + Math.sign(X - x) * 40, y - 90, 26, X, top2, 18); limb(G, PAL.violet[0], x + Math.sign(X - x) * 40, y - 90, 20, X, top2, 13); D(G, X, top2, 16, PAL.ink); D(G, X, top2, 13, PAL.violet[1]); for (let i = -1; i < 2; i++) L(G, X + i * 8, top2 + 6, X + i * 11, top2 + 20, 4, PAL.bone[2]); }
     const o = { sq: e.sq > 0 ? (K.heavy ? 0.05 : 0.13) : 0, sink: e.rising > 0 ? e.rising / 0.75 * e.h * A : 0 }, flash = e.flash > 0;
     Estelas.enemy(e, c); if (flash) for (const [a, b] of CROSS) this.put(c, x + a, y + b, { ...o, flat: PAL.ink });
-    this.put(c, x, y, { ...o, flat: flash ? PAL.bone[4] : tell && Math.floor(e.t * 16) % 4 === 0 ? PAL.crimson[4] : null });
+    this.put(c, x, y, { ...o, flat: flash ? PAL.bone[4] : tell && Math.floor(e.t * 16) % 4 === 0 ? PAL.crimson[4] : null }); Impacto.pose(c, x, y, o, e);
     if (e.kind === 'brute' && !(e.rising > 0) && !broken) this.furnace(e, x, top, tell, t);
     if (Game.camp && !K.boss && (K.heavy || e.tag) && e.kind !== 'brute' && e.hp < e.maxHp) this.bar(e, x, top - 22 - (tell ? 26 : 0));
     if (broken) { this.bow(x, top, e.broken); return; }

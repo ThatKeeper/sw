@@ -84,10 +84,10 @@ class Player {
     if (this.dive && this.jumpBuf > 0) this.jumpBuf += dt; Feats.corners(this, dt); World.move(this, dt); if (this.ground && this.dive) Feats.slam(this); if (this.dashT > 0 || this.dashEnd > 0) Feats.skim(this);
     if (this.ground) {
       this.coyote = P.coyote; this.airJumps = Game.skills.jump ? 1 : 0;
-      if (!was && this.fallV > 180 && !(this.bump > 0)) { Sfx.play('land'); VFX.land(this); Render.v.land = 0.09; }
+      if (!was && this.fallV > 180 && !(this.bump > 0)) { Sfx.play('land'); VFX.land(this, this.fallV); Render.v.land = 0.09; }
       this.run += this.vx * dt * 0.085;
       this.stepD += Math.abs(this.vx) * dt; if (this.stepD > 46) { this.stepD = 0; Sfx.play('paso', Game.camp ? Camp.floor : 0); }
-      if (Math.abs(this.vx) > 120 && Math.random() < dt * 14) FX.add(this.x, this.y - 1, -this.vx * 0.15, rnd(-30, -5), 0.35, '#b08a58', 2, 60);
+      if (!Entorno.on && Math.abs(this.vx) > 120 && Math.random() < dt * 14) FX.add(this.x, this.y - 1, -this.vx * 0.15, rnd(-30, -5), 0.35, '#b08a58', 2, 60);
     }
     this.spin = Math.max(0, this.spin - dt * 3.2);
 

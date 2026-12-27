@@ -16,9 +16,9 @@ const Motas = {
   // Un soplo empuja lo que está en el aire y levanta lo posado
   blow(x, y, r, v) { for (let i = 0; i < this.n; i++) { const p = this.pool[i], dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy); if (d < r) { const k = (1 - d / r) * v / (d + 6); p.vx += dx * k; p.vy += dy * k - v * 0.25 * (1 - d / r); p.rest = false; } } },
   tick(dt) {
-    const w = Ambiente.wind * 26; for (let i = 0; i < this.n; i++) {
+    const w = Ambiente.wind * 26 * Anomalias.aire, sube = Anomalias.viva ? 46 * Anomalias.k : 0; for (let i = 0; i < this.n; i++) {
       const p = this.pool[i], [g, drag, b, hits] = this.REGLAS[p.k]; if ((p.life -= dt) <= 0) { this.pool[i] = this.pool[--this.n]; this.pool[this.n] = p; i--; continue; } if (p.rest) continue;
-      p.vy += g * dt; const f = Math.max(0, 1 - drag * dt); p.vx *= f; p.vy *= f; if (!hits) p.vx += w * dt * (p.k === 2 ? 1 : 1.6); p.a += p.va * dt; const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt; if (!hits) { p.x = nx; p.y = ny; continue; }
+      p.vy += (p.k === 6 && sube ? g - sube : g) * dt; const f = Math.max(0, 1 - drag * dt); p.vx *= f; p.vy *= f; if (!hits) p.vx += w * dt * (p.k === 2 ? 1 : 1.6); p.a += p.va * dt; const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt; if (!hits) { p.x = nx; p.y = ny; continue; }
       if (World.solidPx(nx, p.y)) { p.vx *= -b; } else p.x = nx; const floor = p.vy > 0 && World.isPlat(Math.floor(p.x / T), Math.floor(ny / T)) && Math.floor(p.y / T) < Math.floor(ny / T);
       if (floor || World.solidPx(p.x, ny)) { if (p.k === 4) { p.life = 0; continue; } if (Math.abs(p.vy) < 46) { p.vy = 0; p.vx *= 0.5; p.rest = Math.abs(p.vx) < 12; } else { p.vy *= -b; p.vx *= 0.66; p.va *= 0.6; } } else p.y = ny;
     }

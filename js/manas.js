@@ -74,7 +74,7 @@ const Feats = {
     const v = Math.abs(p.vx), M = CFG.moves, want = Input.held('KeyS', 'ArrowDown') && !p.drinking && !(p.still > 0) && !(p.roped > 0);
     if (!(p.slide > 0)) { if (!want || !p.ground || p.dashT > 0 || v < 140 || p.slideCd > 0) return false; p.slide = 0.01; p.slid = new Set(); p.vx = Math.sign(p.vx) * Math.max(v, M.slide); Sfx.play('derrape'); VFX.puff(p.x, p.y, 4, -Math.sign(p.vx)); this.seat(p); }
     if (!want || !p.ground || p.dashT > 0 || v < 90 || (dir && dir !== Math.sign(p.vx))) { p.slide = 0; p.slideCd = 0.35; return false; }
-    p.slide += dt; if (p.slide > 0.12 && p.slide - dt <= 0.12) this.did('derrape', 6); p.vx = approach(p.vx, 0, (v > 380 ? M.slideDrag * 0.7 : M.slideDrag) * dt); if (Math.random() < dt * 40) FX.add(p.x - Math.sign(p.vx) * 5, p.y - 1, -p.vx * 0.2, rnd(-60, -10), 0.35, pick([PAL.sand[3], PAL.earth[4]]), 2, 160);
+    p.slide += dt; if (p.slide > 0.12 && p.slide - dt <= 0.12) this.did('derrape', 6); p.vx = approach(p.vx, 0, (v > 380 ? M.slideDrag * 0.7 : M.slideDrag) * dt); if (!Entorno.on && Math.random() < dt * 40) FX.add(p.x - Math.sign(p.vx) * 5, p.y - 1, -p.vx * 0.2, rnd(-60, -10), 0.35, pick([PAL.sand[3], PAL.earth[4]]), 2, 160);
     for (const e of Game.enemies) if (!e.dead && !e.under && !e.asleep && !(e.rising > 0) && !p.slid.has(e) && Math.abs(e.x - p.x) < e.w / 2 + 11 && Math.abs(e.y - p.y) < 14) { p.slid.add(e); e.damage(8, { dir: Math.sign(p.vx), melee: true, x: e.x, y: e.y - 6 }); if (!KINDS[e.kind].heavy && !KINDS[e.kind].boss && e.kind !== 'dummy') { e.vx = Math.sign(p.vx) * 60; e.vy = -170; e.ground = false; e.stun = Math.max(e.stun || 0, 0.6); } p.inv = Math.max(p.inv, 0.12); Sfx.play('thud'); Game.freeze(0.03); Game.style('barrido', 10); }
     return true;
   },
