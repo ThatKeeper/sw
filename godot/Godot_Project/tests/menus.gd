@@ -13,7 +13,12 @@ func _va(a):
 	Sonido.quiet = true
 	if OS.has_environment("EN"): Equipo.idioma(2)
 	if OS.has_environment("HS"): Vista.hud = float(OS.get_environment("HS"))
+	if OS.has_environment("ALTO"):
+		Principal.yo._alto = float(OS.get_environment("ALTO"))
+		Principal.yo._mide()
+	if Navegador.tactil: Tactil.start(null)
 	for q in a.slice(2):
+		if q.begins_with("--"): continue
 		var i: int = q.find("=")
 		for e in q.substr(i + 1).split(";;"):
 			if e == "partida":
