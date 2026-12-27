@@ -32,8 +32,7 @@ const Actors = {
   player(p) {
     const q = Hero.pose(p, this.v), body = Sprites.get('h' + q.a + q.f + ',' + q.sway, p.face, g => Hero.draw(g, q)), x = p.x * A, y = p.y * A;
     if (p.rope && p.rope.t > 0) { p.rope.t -= Render.dt || 0; this.ropeLine(x + p.face * 8, y - 34, p.rope.x * A, p.rope.y * A, this.t); }
-    const rush = Math.abs(p.vx) > CFG.moves.show || p.dive, hot = p.dive || Math.abs(p.vx) > 500; // la inercia deja sombra: roja, y de ascua cuando ya va lanzado
-    if ((p.dashT > 0 || rush) && !p.dead) for (let i = 3; i > 0; i--) this.put(body, x - p.vx * A * i * 0.02, y - p.vy * A * i * 0.02, { flat: hot ? PAL.ember[i === 1 ? 2 : 1] : i === 1 ? PAL.crimson[3] : PAL.crimson[1], alpha: (p.dashT > 0 || hot ? 0.75 : 0.5) - i * 0.15 });
+    Estelas.player(p, body);
     if (p.inv > 0 && p.inv < 0.55 && p.hurtT <= 0 && p.dashT <= 0 && Math.floor(p.inv * 22) % 2) return;
     if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, Panuelos.tones[0], 0], [3, Panuelos.tones[1], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
     const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
@@ -61,7 +60,7 @@ const Actors = {
     if (e.ball) { const bx = e.ball.x * A, by = e.ball.y * A, hx = x + e.dir * 10, hy = e.kind === 'custodio' ? y - 68 : y - 30; for (let i = 1; i < 12; i++) O(G, hx + (bx - hx) * i / 12, hy + (by - hy) * i / 12, 3, i % 2 ? PAL.steel[3] : PAL.steel[1], 0, TAU, 2); D(G, bx, by, 14, PAL.ink); if (e.kind === 'custodio') { D(G, bx, by, 12, PAL.sand[2]); D(G, bx, by, 7, PAL.ember[3]); D(G, bx, by, 3, PAL.ember[4]); } else { D(G, bx, by, 12, PAL.steel[1]); D(G, bx - 2, by - 3, 7, PAL.steel[2]); D(G, bx - 4, by - 5, 2, PAL.steel[4]); } }
     if (e.kind === 'horror' && e.st === 'slamUp') { const X = e.tx * A, k = clamp(e.t / 0.62, 0, 1); for (let i = -4; i <= 4; i++) R(G, X + i * 15 - 5, y - 3, 10, 3, k > 0.58 ? '#ffffff' : PAL.crimson[4]); const top2 = y - 190 + (k > 0.8 ? (k - 0.8) * 5 * 150 : 0); limb(G, PAL.ink, x + Math.sign(X - x) * 40, y - 90, 26, X, top2, 18); limb(G, PAL.violet[0], x + Math.sign(X - x) * 40, y - 90, 20, X, top2, 13); D(G, X, top2, 16, PAL.ink); D(G, X, top2, 13, PAL.violet[1]); for (let i = -1; i < 2; i++) L(G, X + i * 8, top2 + 6, X + i * 11, top2 + 20, 4, PAL.bone[2]); }
     const o = { sq: e.sq > 0 ? (K.heavy ? 0.05 : 0.13) : 0, sink: e.rising > 0 ? e.rising / 0.75 * e.h * A : 0 }, flash = e.flash > 0;
-    if (flash) for (const [a, b] of CROSS) this.put(c, x + a, y + b, { ...o, flat: PAL.ink });
+    Estelas.enemy(e, c); if (flash) for (const [a, b] of CROSS) this.put(c, x + a, y + b, { ...o, flat: PAL.ink });
     this.put(c, x, y, { ...o, flat: flash ? PAL.bone[4] : tell && Math.floor(e.t * 16) % 4 === 0 ? PAL.crimson[4] : null });
     if (e.kind === 'brute' && !(e.rising > 0) && !broken) this.furnace(e, x, top, tell, t);
     if (Game.camp && !K.boss && (K.heavy || e.tag) && e.kind !== 'brute' && e.hp < e.maxHp) this.bar(e, x, top - 22 - (tell ? 26 : 0));
@@ -131,13 +130,13 @@ const Actors = {
       D(G, x, y + 1, 3, PAL.ember[4]); R(G, x - 2, y, 1, 2, PAL.ink); R(G, x + 1, y, 1, 2, PAL.ink);
     }
   },
-  particles() {
+  particles(inside) {
     for (const l of FX.lines) { // trazo de bala que se afila hacia el blanco
       const k = l.life / l.max, a = Math.atan2(l.y1 - l.y0, l.x1 - l.x0), n = Math.hypot(l.x1 - l.x0, l.y1 - l.y0) * A, w = (l.w > 1 ? 4 : 2) * k + 0.6, s = n * (1 - k) * 0.6, q = (...p) => spin(p, a, l.x0 * A, l.y0 * A);
-      P(G, PAL.ink, q(s, -w - 1, n, -1.4, n, 1.4, s, w + 1)); P(G, l.col, q(s, -w, n, -0.6, n, 0.6, s, w));
+      P(G, PAL.ink, q(s, -w - 1, n, -1.4, n, 1.4, s, w + 1)); P(G, l.col, q(s, -w, n, -0.6, n, 0.6, s, w)); const hd = Math.min(n, s + n * 0.55); if (n > 60 && k > 0.25) { P(G, PAL.ember[4], q(hd - 26, -0.5, hd, -1.5, hd, 1.5, hd - 26, 0.5)); P(G, '#ffffff', q(hd - 8, -1, hd + 3, 0, hd - 8, 1)); } // trazadora: la cabeza corre por delante del rastro
     }
     for (const p of FX.parts) {
-      const x = p.x * A, y = p.y * A;
+      const x = p.x * A, y = p.y * A; if (inside && !inside(x, y, 30)) continue;
       if (p.casing) { const a = p.vy ? p.life * 22 : 0, c = Math.cos(a) * 4, s = Math.sin(a) * 4; L(G, x - c, y - 3 - s, x + c, y - 3 + s, 5, PAL.ink); L(G, x - c, y - 3 - s, x + c, y - 3 + s, 3, p.life < 1 ? PAL.wood[3] : PAL.sand[3]); R(G, x + c, y - 4 + s, 2, 2, PAL.ember[4]); continue; }
       const s = Math.max(1, p.size * 1.5 * Math.min(1, p.life / p.max * 1.8)), v = Math.hypot(p.vx, p.vy);
       if (v > 90 && s > 1.5) L(G, x, y, x - p.vx / v * s * 2, y - p.vy / v * s * 2, Math.max(1, s - 1), p.col); R(G, x - s / 2, y - s / 2, s, s, p.col);

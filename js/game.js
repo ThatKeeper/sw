@@ -67,7 +67,8 @@ const Game = {
     for (let i = 0; i < n; i++) {
       const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 2 * spread + rnd(-0.03, 0.03) : W.spread ? rnd(-W.spread, W.spread) : 0); end = this.trace(p, a, W, { fine, dmg, pierce: W.pierce, hits, mira: M.mira });
       const dx = Math.cos(a), dy = Math.sin(a), near = Math.min(W.reach - 12, end.d); FX.line(p.sx + dx * near, p.sy + dy * near, end.x, end.y, fine ? PAL.ember[3] : PAL.bone[4], fine || W.pierce ? 3 : 1, fine ? 0.12 : 0.07);
-      if (n > 1 && i !== n >> 1 && end.tile !== undefined) VFX.puff(end.x, end.y, 2, -dx * 0.5);
+      Destrozos.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.7 : 1); Impactos.splash(p.sx, p.sy, end.x, end.y);
+      if (n > 1 && i !== n >> 1 && end.tile !== undefined) Impactos.hit(end.x, end.y, a, end.tile, 0.45);
       if (n === 1 || i === n >> 1) VFX.shot(p, a, end, fine || n > 1);
     }
     for (const [e, k] of hits) { Sfx.play(k.clean ? 'hit' : 'clang'); if (k.clean) this.style('hit', 3); if (fine && (up('brasa') || M.brasero) && !e.dead && !e.burn) e.burn = 2.2; if (W.push > 1.5 && !KINDS[e.kind].heavy && !e.dead) { e.vx = k.dir * 110 * W.push * Math.max(0.15, Math.abs(Math.cos(base))); e.vy = -110; e.ground = false; } }
@@ -117,7 +118,7 @@ const Game = {
     for (const e of this.enemies) if (!(e.rising > 0) && Math.hypot(e.x - b.x, e.y - b.y) < 330) { e.stun = 1.8; e.go('move'); }
   },
   explode(b) {
-    b.on = false; b.fuse = 0; const x = b.x, y = b.y - 8, rad = 64;
+    b.on = false; b.fuse = 0; const x = b.x, y = b.y - 8, rad = 64; Destrozos.barrel(b.x, b.y);
     Sfx.play('boom'); this.shake(9); this.freeze(0.05); VFX.explosion(x, y, rad);
     for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - e.h / 2 - y) < rad) {
       e.damage(CFG.dmg.barrel, { dir: e.x < x ? -1 : 1, blast: true }); this.style('barrel', 16);
@@ -213,7 +214,7 @@ const Game = {
         if (Math.abs(b.x - p.x) < 11 && p.y > b.y - 6 && p.y - p.h < b.y) p.hurt(b.dmg, b.x - b.vx);
         continue;
       }
-      if (World.solidPx(b.x, b.y)) { b.life = 0; const lead = b.kind === 'lead'; VFX.burst(b.x, b.y, lead ? 9 : 13, b.kind === 'acid' ? ['#7a8f3a', '#c4d66a'] : lead ? [PAL.sand[4], PAL.bone[4]] : b.kind === 'holy' || b.kind === 'coin' ? [PAL.ember[3], PAL.ember[4]] : [PAL.violet[3], PAL.violet[4]], 0.1, 6); if (b.kind === 'acid') this.pool(b.x, b.y); continue; }
+      if (World.solidPx(b.x, b.y)) { b.life = 0; Luces.spark(b.x, b.y, 90, Estelas.tone(b)[1], 0.7, 0.12); const lead = b.kind === 'lead'; VFX.burst(b.x, b.y, lead ? 9 : 13, b.kind === 'acid' ? ['#7a8f3a', '#c4d66a'] : lead ? [PAL.sand[4], PAL.bone[4]] : b.kind === 'holy' || b.kind === 'coin' ? [PAL.ember[3], PAL.ember[4]] : [PAL.violet[3], PAL.violet[4]], 0.1, 6); if (b.kind === 'acid') this.pool(b.x, b.y); continue; }
       if (b.mine) {
         for (const e of this.enemies) if (!e.dead && !e.under && !e.asleep && !(e.rising > 0) && Math.abs(b.x - e.x) < e.w / 2 + 5 && b.y < e.y && b.y > e.y - e.h - 4) {
           if (b.kind === 'dyn') { b.fuse = 0.001; break; }
@@ -263,7 +264,7 @@ const Game = {
   loop(now) {
     requestAnimationFrame(t => Game.loop(t));
     if (this.fpsMax && now - (this.shown || 0) < 1000 / this.fpsMax - 2) return; this.shown = now;
-    const dt = Math.min(0.05, Math.max(0, now - (this.last ?? now)) / 1000); this.last = now;
+    const raw = now - (this.last ?? now), dt = Math.min(0.05, Math.max(0, raw) / 1000); this.last = now;
     Sfx.heat = (this.mode === 'play' && this.fighting) || (this.mode === 'debug' && Secret.hot) ? 1 : 0; if (this.camp) Camp.clock(dt, this.mode); Cloud.tick();
     if (this.mode === 'play') {
       this.acc += dt * Secret.speed * Asist.speed;
@@ -273,7 +274,7 @@ const Game = {
       this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = World.arena ? WORLD_H - View.h - 8 : clamp(this.player.y - View.h * 0.72, 0, Math.max(0, WORLD_H - View.h)); if (!World.arena) this.cam.x = clamp(this.cam.x, 0, Math.max(0, WORLD_W - View.w));
     }
     if (this.mode === 'talk') { this.time += dt; Talk.update(dt); } if (this.mode === 'cine') { this.time += dt; Cine.update(dt); }
-    Pad.poll(dt); Touch.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt); if (Mesa.on && Menus.tab === 'mesa' && this.mode === 'menu') Mesa.draw(dt);
+    Gfx.measure(raw); Pad.poll(dt); Touch.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt); if (Mesa.on && Menus.tab === 'mesa' && this.mode === 'menu') Mesa.draw(dt);
     Render.tick(dt); Render.frame(); UI.update();
   },
 };

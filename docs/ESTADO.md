@@ -22,6 +22,7 @@
 | Once juegos de cantina: jugados a ciegas todos acaban y ninguno regala plata | Si son divertidos |
 | 50 muescas, cronómetro con parciales, 18 guiños, ocho pañuelos | No se ha ganado cada muesca jugando: se han probado las reglas y unas cuantas |
 | Cuentas: registro, entrada, recuperación con seis palabras y partidas en la nube, contra un Postgres local | La base Neon de verdad: conectada, sin comprobar aún que se guarde una cuenta |
+| Motor visual con cuatro perfiles y 23 controles, cada uno con efecto medido en la imagen | Fluidez con una tarjeta gráfica de verdad: aquí solo hay dibujo por software |
 | Guardado, tres ranuras, partidas de versiones anteriores, capítulos, Modo Oleadas | |
 
 ## Qué comprueba cada prueba
@@ -42,6 +43,7 @@
 | `navegador/confines` | Partidas anteriores, compuertas de tres palancas, cerraduras, embargo de armas, Temple |
 | `navegador/interfaz` | Portada, capítulos, opciones, teclas, mando simulado, expedientes, todos los botones de los cuadernos y seis tamaños de ventana |
 | `navegador/novedades` | Portada, assets, expedientes, encargos, partidas antiguas, menú radial, voces y el modo de pruebas |
+| `navegador/graficos` | Los cuatro perfiles, que cada opción cambie la imagen, que romper cacharros no toque el mapa, reservas en un tiroteo largo, ajuste automático y pérdida de la tarjeta gráfica. `GRAFICOS=2` delante de cualquier otra prueba la repite con el perfil Alto |
 | `navegador/revancha` | Los 14 jefes en versión normal y brava, todos seguidos, caer a mitad, dejarlo y volver a la portada |
 | `navegador/salas` | Repite el camino guardado de cada sala de maña y comprueba que entra en el tiempo de oro. Con `buscar` encuentra uno nuevo si cambias la sala |
 | `navegador/vuelta` | Qué se conserva y qué no, cada voto, los rasgos, las horas y el tiempo en todas las salas con cielo, las señales, el pueblo, los once juegos, los guiños, las muescas y el cronómetro |
@@ -71,3 +73,6 @@ Un bot con puntería casi perfecta, solo el revólver y tres mejoras de vida gan
 2. Sin cuenta, el guardado vive en el navegador: borrar sus datos borra las partidas. No hay exportación.
 3. Un lector de pantalla lee los menús, no la partida, que es un lienzo. En el móvil, los botones tapan parte del lado derecho; se pueden encoger y aclarar en Opciones.
 4. La fluidez en teléfonos no está medida en uno real. En la máquina de pruebas, sin tarjeta gráfica, el código propio gasta unos 2 ms por fotograma; lo demás es copiar imágenes, que en un teléfono hace la gráfica.
+5. Los perfiles Medio, Alto y Ultra no están medidos en una tarjeta gráfica de verdad. Sin ella van a unos 8 fotogramas por segundo, y por eso de fábrica se elige Bajo.
+6. Con `GRAFICOS=2` y sin tarjeta gráfica, `navegador/interfaz` puede fallar en «la tecla nueva abre el tambor»: a 8 fotogramas por segundo no le dan tiempo sus esperas.
+7. Las cajas de atrezo no sostienen a nadie. Van más oscuras que las que sí, pero alguien puede intentar subirse.

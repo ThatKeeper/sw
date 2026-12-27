@@ -8,6 +8,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Reglas | `world`, `rooms`, `revolver`, `weapons`, `manas`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
+| Motor visual | `js/gfx/*` | Luz, sombras, materiales, posproceso, partículas, destrucción y ambiente. Ver [GRAFICOS.md](GRAFICOS.md) |
 | Sonido | `audio.js`, `audio-campana.js` | Efectos, temas y ambientes sintetizados: el taller del que salen los archivos de `assets/`. Los arreglos por lugar están en `ARREGLOS` y `ROOM_THEME` |
 | Assets | `assets.js`, `assets/` | Carga hojas, música y sonidos grabados; si falta algo, se genera al vuelo |
 | Voces | `voces.js`, `data/voces.js` | Garganta sintetizada: enemigos y personajes, con su tipografía |
@@ -49,7 +50,7 @@ El Escondite, La Cuadra y la Vereda existen dos veces: la sala normal, en ruinas
 Tras tocar salas, ejecuta `node tests/alcance.test.js`: comprueba que todo se alcanza en algún orden y que siempre hay vuelta. `tests/entradas.test.js` mira que nadie se caiga al entrar: las puertas por encima del suelo de la sala llevan repisa y tablones (`Rooms.ledge`), y en un pozo con dos puertas a la misma altura, una pasarela entera.
 
 ## Rendimiento
-Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala.
+Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de efectos, proyectiles y charcos se vacían al cambiar de sala. Partículas, trozos y luces salen de reservas de tamaño fijo, y lo que queda fuera de la pantalla no se dibuja. Si faltan fotogramas, `Gfx.measure` va soltando lo más caro.
 
 ## Modo asistido
 `js/asistido.js` (`Asist`) guarda los valores y el resto del juego le pregunta: `wound` (daño que recibes, con las trampas aparte), `bite` (tus golpes), `slow` (enemigos y sus balas), `speed` (el bucle entero), `dash`, `lives`, `rise`, `hold` (el tiempo parado del dash). Apagado, todo devuelve el valor neutro. La recarga solo conoce `CFG.gun.slack` y `CFG.gun.sure`, para que las armas sigan probándose sin navegador. Una ayuda nueva es una fila en `Asist.LIST` y una pregunta donde haga falta.

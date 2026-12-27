@@ -1,15 +1,16 @@
 // ASSETS GRABADOS. El juego toca y pinta los archivos de la carpeta assets/. Si falta alguno (o se borra la carpeta entera)
 // lo genera al vuelo con el mismo código con el que se exportó, así que nunca se queda mudo ni ciego.
 //   assets/indice.js            qué hay: hojas de sprites con sus recortes, fondos y bucles de música
+//   assets/dibujos.js          los mismos dibujos empaquetados. Solo se lee con doble clic (file://): ahí el navegador no deja que la tarjeta gráfica toque los sueltos
 //   assets/sonidos/paquete.js   los sonidos cortos empaquetados: con doble clic (file://) el navegador no deja leerlos sueltos
 const Assets = {
   off: false, sheets: {}, buf: {}, takes: {}, deck: null, old: [], used: 0,
   get idx() { return globalThis.INDICE_ASSETS || { hojas: {}, cuadros: {}, fondos: {}, musica: {} }; },
   // Carga las hojas y el paquete de sonido. Nunca falla: lo que no llega se sustituye por el generador.
   load() {
-    const img = (k, src) => new Promise(ok => { const i = new Image(); i.onload = () => { this.sheets[k] = i; ok(); }; i.onerror = ok; i.src = 'assets/' + src; });
+    const img = (k, src) => new Promise(ok => { const i = new Image(); i.onload = () => { this.sheets[k] = i; ok(); }; i.onerror = ok; i.src = (globalThis.PAQUETE_DIBUJOS || {})[src] || 'assets/' + src; });
     const js = src => new Promise(ok => { const s = document.createElement('script'); s.onload = s.onerror = ok; s.src = 'assets/' + src; document.head.append(s); });
-    return js('indice.js').then(() => { this.pack = js('sonidos/paquete.js').then(() => this.decode()); return Promise.all([...Object.entries(this.idx.hojas).map(([k, s]) => img(k, s)), ...Object.entries(this.idx.fondos).map(([k, s]) => img('fondo:' + k, s))]); });
+    return Promise.all([js('indice.js'), location.protocol === 'file:' && js('dibujos.js')]).then(() => { this.pack = js('sonidos/paquete.js').then(() => this.decode()); return Promise.all([...Object.entries(this.idx.hojas).map(([k, s]) => img(k, s)), ...Object.entries(this.idx.fondos).map(([k, s]) => img('fondo:' + k, s))]); });
   },
   // --- Dibujos ---
   frame(key) { // devuelve el lienzo del cuadro, con su origen, o null

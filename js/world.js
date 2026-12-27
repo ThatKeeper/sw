@@ -54,7 +54,7 @@ const World = {
   },
   breakPlanks() {
     if (!this.arena || this.at(68, 20) !== PLANKS) return;
-    this.fill(68, 19, 68, 21, AIR); Sfx.play('crack'); Game.shake(4); if (Game.camp) Camp.set('seis_tablas');
+    this.fill(68, 19, 68, 21, AIR); for (let r = 19; r < 22; r++) Destrozos.tile(68, r, PLANKS); Sfx.play('crack'); Game.shake(4); if (Game.camp) Camp.set('seis_tablas');
     for (let i = 0; i < 26; i++) FX.add(68 * T + 8, 19 * T + Math.random() * 48, rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(['#8a6438', '#46301f', '#2d1b14']), 3, 700, 0.3);
   },
 
@@ -107,11 +107,11 @@ const approach = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d
 
 // Partículas, trazadoras y destellos. Puramente visual.
 const FX = {
-  parts: [], lines: [], rings: [], keep: 1,
-  clear() { this.parts = []; this.lines = []; this.rings = []; },
+  parts: [], lines: [], rings: [], keep: 1, spare: [], // las partículas gastadas vuelven a la reserva y se reutilizan
+  clear() { this.spare.push(...this.parts); this.parts.length = 0; this.lines = []; this.rings = []; },
   add(x, y, vx, vy, life, col, size = 2, grav = 500, bounce = 0, casing = false) {
-    if (this.keep < 1 && vr() > this.keep) return; if (this.parts.length > 420) this.parts.shift();
-    this.parts.push({ x, y, vx, vy, life, max: life, col, size, grav, bounce, casing, rang: 0 });
+    if (this.keep < 1 && vr() > this.keep) return; if (this.parts.length > 420) this.spare.push(this.parts.shift());
+    const p = this.spare.pop() || {}; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = p.max = life; p.col = col; p.size = size; p.grav = grav; p.bounce = bounce; p.casing = casing; p.rang = 0; this.parts.push(p);
   },
   burst(x, y, n, cols, spd = 120, life = 0.4, size = 2, grav = 400) {
     for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = rnd(0.25, 1) * spd; this.add(x, y, Math.cos(a) * s, Math.sin(a) * s - spd * 0.2, rnd(0.5, 1) * life, pick(cols), size, grav); }
@@ -131,7 +131,7 @@ const FX = {
         } else p.y = ny;
       } else { p.x = nx; p.y = ny; }
     }
-    this.parts = this.parts.filter(p => p.life > 0);
+    let n = 0; for (const p of this.parts) if (p.life > 0) this.parts[n++] = p; else this.spare.push(p); this.parts.length = n;
     for (const l of this.lines) l.life -= dt; this.lines = this.lines.filter(l => l.life > 0);
     for (const r of this.rings) r.life -= dt; this.rings = this.rings.filter(r => r.life > 0);
   },

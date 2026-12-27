@@ -74,5 +74,5 @@ const png = q => { if (q.png) return Buffer.from(q.png, 'base64'); const part = 
     const f = await p.evaluate(() => { const o = {}, png = indexada; Decor.keep(); Decor.arenaSet.layer.slice(0, 2).forEach((l, i) => { o['original-' + i] = png(l[0]); }); for (const [k, B] of Object.entries(BIOME)) if (B.back !== 'original') Decor.back(k, B).forEach((l, i) => { o[k + '-' + i] = png(l[0]); }); return o; }), idx = {}; for (const [k, b64] of Object.entries(f)) { put(`fondos/${k}.png`, png(b64)); idx[k] = `fondos/${k}.png`; } pack.parte('fondos', { fondos: idx }); console.log('fondos:', Object.keys(f).length);
   }
   if (want('musica')) pack.parte('musica', { musica: loops });
-  await b.close(); fs.rmSync(TMP, { recursive: true }); fs.writeFileSync(genF, JSON.stringify(gen, null, 1)); if (!only.length || args.includes('--firma')) fs.writeFileSync(path.join(A, 'firma.txt'), pack.firma() + '\n'); pack.sonidos(); if (kept.length) console.log('Sustituidos a mano, no se tocan:', kept.join(', '));
+  await b.close(); fs.rmSync(TMP, { recursive: true }); fs.writeFileSync(genF, JSON.stringify(gen, null, 1)); if (!only.length || args.includes('--firma')) fs.writeFileSync(path.join(A, 'firma.txt'), pack.firma() + '\n'); pack.sonidos(); pack.pinturas(); if (kept.length) console.log('Sustituidos a mano, no se tocan:', kept.join(', '));
 })();

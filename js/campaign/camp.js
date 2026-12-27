@@ -132,7 +132,7 @@ const Camp = {
   // --- Romper paredes ---
   breakTile(c, r) {
     const id = Rooms.chunk(c, r), w = World, t = w.at(c, r); let n = 0; this.set('roto:' + this.room.id + ':' + id);
-    for (let q = 0; q < MW * MH; q++) if (w.grid[q] === t && Rooms.chunk(q % MW, q / MW | 0) === id) { w.grid[q] = AIR; if (n++ < 40) for (let i = 0; i < 3; i++) FX.add((q % MW) * T + rnd(0, 16), (q / MW | 0) * T + rnd(0, 16), rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(BIOME[this.room.biome].rock.slice(2)), 3, 700, 0.3); }
+    for (let q = 0; q < MW * MH; q++) if (w.grid[q] === t && Rooms.chunk(q % MW, q / MW | 0) === id) { w.grid[q] = AIR; if (n < 24) Destrozos.tile(q % MW, q / MW | 0, t); if (n++ < 40) for (let i = 0; i < 3; i++) FX.add((q % MW) * T + rnd(0, 16), (q / MW | 0) * T + rnd(0, 16), rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(BIOME[this.room.biome].rock.slice(2)), 3, 700, 0.3); }
     Sfx.play('crack'); Sfx.play('slam'); Game.shake(7); if (!this.one('sabe_grieta')) { this.set('sabe_grieta'); Game.toast('La pared cede', ''); }
   },
   blastTiles(x, y, rad) { const w = World; if (w.arena) return; for (let r = Math.floor((y - rad) / T); r <= (y + rad) / T; r++) for (let c = Math.floor((x - rad) / T); c <= (x + rad) / T; c++) if (w.at(c, r) === CRACK && Math.hypot(c * T + 8 - x, r * T + 8 - y) < rad) return this.breakTile(c, r); },

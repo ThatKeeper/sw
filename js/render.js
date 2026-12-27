@@ -50,6 +50,7 @@ const Render = {
   tick(dt) {
     const m = Game.mode, fight = m === 'play' && Game.fighting; if (m === 'pause' || m === 'dead' || m === 'debug') return;
     this.warm(); this.t += dt; this.dt = dt; this.mood = approach(this.mood, fight ? 1 : 0, dt * (fight ? ART.moodIn : ART.moodOut)); VFX.update(dt); Actors.tick(dt, Game.player);
+    const k = Eye.on || Eye.firing > 0 ? CFG.eye.world : 1, q = dt * k; Gfx.tick(dt); Luces.tick(q); Compo.tick(q); Ambiente.tick(q); Motas.tick(q); Destrozos.tick(q); Estelas.tick(q); Tiron.tick(dt);
   },
 
   parallax(cam, w, h) {
@@ -79,22 +80,26 @@ const Render = {
   },
 
   frame() {
-    const w = artC.width, h = artC.height, mode = Game.mode, title = mode === 'title', p = Game.player, sh = Game.shakeV * 0.6 * A; Hud.over = null;
-    const cam = { x: Math.round(Game.cam.x * A + vrnd(-sh, sh)), y: Math.round(Game.cam.y * A + vrnd(-sh, sh)) }, inside = (x, y, m) => x > cam.x - m && x < cam.x + w + m && y > cam.y - m && y < cam.y + h + m;
+    const w = artC.width, h = artC.height, mode = Game.mode, title = mode === 'title', p = Game.player, sh = Game.shakeV * 0.6 * A * Tiron.k, gl = Compo.begin(); Hud.over = null;
+    const cam = { x: Math.round(Game.cam.x * A + Tiron.x + vrnd(-sh, sh)), y: Math.round(Game.cam.y * A + Tiron.y + vrnd(-sh, sh)) }, inside = (x, y, m) => x > cam.x - m && x < cam.x + w + m && y > cam.y - m && y < cam.y + h + m;
     G.setTransform(1, 0, 0, 1, 0, 0);
-    this.parallax(cam, w, h);
+    this.parallax(cam, w, h); Motas.view(cam, w, h); Compo.layer('B');
     // Decorado, manchas, luz y objetos
     const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(cam.x + w, WORLD_W * A) - sx, hh = Math.min(cam.y + h, Scenery.canvas.height) - sy;
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
-    Light.draw(G, this.t, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); VFX.draw(G, true);
-    const dim = k => { if (!Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85); if (Game.camp && !title) { G.setTransform(1, 0, 0, 1, 0, 0); Cielo.veil(G, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }
+    if (!Gfx.now.luz || !Compo.on) Light.draw(G, this.t, inside); Ambiente.back(G, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); Impactos.draw(G, inside); Destrozos.draw(G, inside); Motas.draw(G, false, inside); VFX.draw(G, true);
+    const lit = Compo.on && Gfx.now.luz > 0, dim = k => { if (lit || !Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85); if (Game.camp && !title && !lit) { G.setTransform(1, 0, 0, 1, 0, 0); Cielo.veil(G, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }
+    Compo.layer('D');
     // Personajes y efectos
-    if (!title) { Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
-    Actors.player(p); if (!title) Actors.shots(); Actors.particles(); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
+    Estelas.draw(); if (!title) { if (!Compo.on) Actors.souls(); for (const e of Game.enemies) if (inside(e.x * A, e.y * A, KINDS[e.kind].big ? 260 : 130)) Actors.enemy(e); }
+    Actors.player(p); Ambiente.life(G, inside);
+    // Con luz, el polvo del aire y la ceniza se iluminan; lo que arde va en su propia capa, que es la que resplandece
+    if (Compo.on) { G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); Ambiente.flakes(G, cam, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); Compo.layer('A'); if (!title) Actors.souls(); }
+    if (!title) { Estelas.ribbons(G); Actors.shots(); } Actors.particles(inside); Motas.draw(G, true, inside); Ambiente.sparks(G, inside); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
     // Pantalla: aire, viñeta e interfaz
-    G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); if (Game.camp || Cielo.hissW) Cielo.air(G, cam, w, h, this.dt || 0, this.t); VFX.drawFocus(G, cam, w, h);
-    G.globalAlpha = 0.5 + this.mood * 0.4; G.drawImage(this.edge[0], 0, 0); G.globalAlpha = 1;
+    G.setTransform(1, 0, 0, 1, 0, 0); Ambiente.front(G, cam, w, h); if (gl) { Compo.layer('F'); if (Compo.on) Compo.frame(cam, this.t); } else { this.air(cam, w, h); Ambiente.flakes(G, cam, w, h); } if (Game.camp || Cielo.hissW) Cielo.air(G, cam, w, h, this.dt || 0, this.t); VFX.drawFocus(G, cam, w, h);
+    G.globalAlpha = Math.min(1, (0.5 + this.mood * 0.4) * (ART.vig ?? 1)); G.drawImage(this.edge[0], 0, 0); G.globalAlpha = 1;
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }

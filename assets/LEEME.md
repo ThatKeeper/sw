@@ -14,6 +14,8 @@ Todo lo que el juego toca y pinta desde archivo está aquí. Para cambiar algo, 
 
 `sonidos/paquete.js`, `indice.js`, `indice/`, `generado.json` y `firma.txt` los escriben las herramientas. El paquete existe porque, al abrir el juego con doble clic, el navegador no deja leer sonidos sueltos.
 
+Si cambias un sprite o un fondo y juegas con doble clic, ejecuta también `node herramientas/empaquetar-assets.js`: rehace `dibujos.js`, la copia que se usa en ese caso.
+
 `node herramientas/exportar-assets.js` vuelve a grabar todo desde el código **sin pisar lo que hayas cambiado a mano** (`--todo` sí lo pisa). También admite partes: `sprites`, `fondos`, `musica`, `sonidos`.
 
 Si un archivo falta, el juego lo genera al vuelo. Se siguen dibujando siempre por código: el terreno de las salas y su mobiliario, los brazos y el arma en la mano, los efectos (disparos, humo, luz) y el panel del arma.

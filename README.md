@@ -86,6 +86,10 @@ npm install
 DATABASE_URL=postgres://usuario:clave@localhost/base node herramientas/servidor.js
 ```
 
+## Gráficos
+
+En Opciones → Gráficos hay cuatro perfiles (Bajo, Medio, Alto y Ultra) y un control para cada efecto. La primera vez el juego elige según el equipo. Los efectos avanzados necesitan WebGL 2; sin él, se ve como siempre. Cómo funciona: [`docs/GRAFICOS.md`](docs/GRAFICOS.md).
+
 ## Assets
 
 Sprites, fondos, música, sonidos, voces y tipografías están en [`assets/`](assets/LEEME.md) y se pueden sustituir.
@@ -112,6 +116,9 @@ node tests/navegador/interfaz.js
 ```
 ```bash
 node tests/navegador/novedades.js
+```
+```bash
+node tests/navegador/graficos.js
 ```
 ```bash
 node tests/navegador/confines.js
