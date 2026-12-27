@@ -1,0 +1,16 @@
+DEADWOOD GOSPEL 1.0.0
+
+Para jugar: abre DeadwoodGospel.exe. No hay que instalar nada más. Los archivos .exe y .pck tienen que estar en la misma carpeta.
+Necesita Windows 10 u 11 de 64 bits y una tarjeta gráfica con OpenGL 3.3.
+
+Las partidas se guardan en %APPDATA%\Deadwood Gospel (con cinco copias anteriores de cada una). Borrar esta carpeta del juego no las borra.
+El programa no lleva firma digital: Windows puede avisar la primera vez. Más información > Ejecutar de todas formas.
+
+Moverse A y D (mantener acelera la carrera). Saltar Espacio. Apuntar y disparar con el ratón. Dash Mayús. Usar E. Pausa Esc.
+Recargar es a mano: R abre el arma, E expulsa, clic derecho mete cada bala, R cierra.
+Todo se cambia en Opciones > Controles. También funciona con mando.
+
+---
+
+To play: open DeadwoodGospel.exe. Nothing else to install. Keep the .exe and the .pck in the same folder.
+Saves live in %APPDATA%\Deadwood Gospel. Language: Options > Game > Language.

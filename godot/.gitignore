@@ -8,6 +8,7 @@ Builds/**/*.aab
 Builds/**/*.x86_64
 Builds/**/*.so
 *.keystore
-Builds/iOS/**
+Builds/iOS/DeadwoodGospel/
 Builds/**/*.idsig
 Builds/**/*.dmg
+Builds/*/Deadwood Gospel/

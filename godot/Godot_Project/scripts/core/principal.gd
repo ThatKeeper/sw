@@ -10,6 +10,8 @@ var _en_marcha := false
 var escala := 1.0 ## píxeles de ventana por unidad de interfaz
 var _lienzo: CanvasLayer
 var _interfaz: Node2D
+var _telon: CanvasLayer ## el dibujo de arranque, hasta que haya algo que enseñar
+var _cuadros := 0
 var _escena: Node2D ## la partida, ampliada a la ventana
 
 func _ready() -> void:
@@ -31,6 +33,18 @@ func _ready() -> void:
 	Composicion.monta(self)
 	Sonido._arranca()
 	Vista.screenG.hacia(_escena.get_canvas_item())
+	_telon = CanvasLayer.new()
+	_telon.layer = 100
+	var fondo := ColorRect.new()
+	fondo.color = ProjectSettings.get_setting("application/boot_splash/bg_color")
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dibujo := TextureRect.new()
+	dibujo.texture = load("res://assets/icono/arranque.png")
+	dibujo.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	dibujo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.add_child(dibujo)
+	_telon.add_child(fondo)
+	add_child(_telon)
 
 var _alto := 0.0 ## para probar: puntos de alto
 func _mide() -> void:
@@ -56,6 +70,11 @@ func _process(dt: float) -> void:
 	_encaja()
 	Dom.cuadro()
 	Sonido.cuadro(dt)
+	if _telon:
+		_cuadros += 1
+		if _cuadros > 2:
+			_telon.queue_free()
+			_telon = null
 
 ## El lienzo de la partida mide un múltiplo entero del dibujo; aquí se ajusta al hueco de la ventana
 func _encaja() -> void:
@@ -68,6 +87,7 @@ func _arranca() -> void:
 		ArranqueDatos.paso(_paso)
 		_paso += 1
 	if _paso < ArranqueDatos.PASOS: return
+	print_verbose("tablas listas a los %d ms" % Time.get_ticks_msec())
 	var t0 := Time.get_ticks_msec()
 	Equipo.arranca()
 	MUi.boot()
