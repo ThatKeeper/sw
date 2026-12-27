@@ -96,6 +96,9 @@ const FICHAS = {
 const APUNTES = {
   salida: ['suceso', 'Tierra en la boca', '@seis&!prologo', 'He salido de una tumba. Era la mía: tenía la forma. Las otras cinco están juntas, cuesta abajo. A mí me pusieron aparte.', '@seis', 'sexto seistumbas'],
   cipriano: ['gente', 'El que cava', '~sepulturero|~cipriano', 'El sepulturero no se ha sorprendido de verme. Me ha mandado al pueblo. Dice que la sheriff apunta a los que salen.', '=sepulturero', 'cipriano m:historia'],
+  hueco: ['nota', 'Suena a hueco', 'sabe_hueco', 'Hay paredes que respiran. Se les va el polvo por las rendijas, silban si me arrimo y, si les doy con la culata, contestan.', 'cartucho', ''],
+  peso: ['nota', 'Donde no peso', 'siente_ligera|siente_lenta|siente_honda', 'Cerca de la veta hay sitios donde caigo despacio, o donde todos van a paso de entierro menos yo. El polvo del aire avisa de dónde empieza y dónde acaba.', 'cartucho', ''],
+  alarmas: ['nota', 'La campana corta', '#rota:>=1', 'En los puestos hay campanas de aviso. Si alguien llega a la cuerda, viene más gente. Una bala la calla para siempre.', 'cartucho', ''],
   grieta: ['nota', 'Paredes flojas', 'sabe_grieta', 'La roca agrietada se rompe si el golpe es bastante fuerte. La recortada basta. La dinamita, sobra.', 'cartucho', ''],
   ultima: ['lugar', 'Última Agua', '@ultima', 'Un pueblo bajo un techo de humo. No es de día ni de noche. La gente saluda con la cabeza y me mira el cuello.', '@ultima', 'ultima barragan'],
   barragan: ['gente', 'La sheriff', '~barragan', 'Barragán me ha preguntado si estoy vivo. He dicho que no lo sé y le ha parecido bien. Me quiere lejos de su plaza y cerca de los Colgados.', '=barragan', 'barragan colgados m:historia'],

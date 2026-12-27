@@ -30,7 +30,7 @@ Object.assign(Enemy.prototype, {
     }
     this.dir = dx > 0 ? 1 : -1;
     if (this.cd <= 0) {
-      const o = ad < 80 ? ['slamUp', 'slamUp', 'chargeUp'] : ['throwUp', 'castUp', 'chargeUp', 'slamUp']; let c = pick(o); if (c === this.lastSt) c = pick(o); this.lastSt = c; this.go(c); this.n = 0; Sfx.play('warn');
+      const o = ad < 80 ? ['slamUp', 'slamUp', 'chargeUp'] : ['throwUp', 'castUp', 'chargeUp', 'slamUp']; const sel = () => Habitos.elige(o, q => Habitos.peso(q, null, ad)); let c = sel(); if (c === this.lastSt) c = sel(); this.lastSt = c; this.go(c); this.n = 0; Sfx.play('warn');
       if (ph > 1 && Math.random() < 0.22) this.hire(p); return 0;
     }
     return ad > 90 ? this.dir * this.speed : 0;

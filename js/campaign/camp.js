@@ -7,7 +7,7 @@ const Camp = {
   S: null, slot: 0, near: null, trans: null, amb: null, boss: null, timer: null, focus: null, pools: [], seals: null, safe: null, floor: 0,
 
   // --- Estado ---
-  blank() { return { v: 1, flags: {}, silver: 0, souls: 0, gun: 'revolver', up: [], mods: [], hp: 100, flasks: CFG.flask.base, room: 'seis', at: null, rest: { room: 'seis', id: 'r_seis' }, seen: {}, heard: {}, docs: [], time: 0, kills: 0, deaths: 0, relics: 1, eye: 40, lastStand: false, easy: false, log: {}, read: {}, track: 'historia', vuelta: 0, votos: [] }; },
+  blank() { return { v: 1, flags: {}, silver: 0, souls: 0, gun: 'revolver', up: [], mods: [], hp: 100, flasks: CFG.flask.base, room: 'seis', at: null, rest: { room: 'seis', id: 'r_seis' }, seen: {}, heard: {}, docs: [], time: 0, kills: 0, deaths: 0, relics: 1, eye: 40, lastStand: false, easy: false, log: {}, read: {}, track: 'historia', vuelta: 0, votos: [], mem: {}, rotos: {}, prep: '' }; },
   one(f) {
     const F = this.S.flags; if (f[0] === '#') { const [k, n] = f.slice(1).split('>='); return this.count(k) >= +n; }
     if (f[0] === '%') return this.S.docs.includes(f.slice(1)); if (f.startsWith('antes:')) return !!(this.S.antes && this.S.antes.f[f.slice(6)]); if (f === 'vuelta') return this.S.vuelta > 0; if (Cielo.FLAGS[f]) return Cielo.is(f); if (f === 'verdad_entera') return !!(F.expedientes_todos && F.f_libros); if (f === 'nave') return !!(F.f_campana && F.f_nombre && F.f_hora); return !!F[f];
@@ -48,7 +48,7 @@ const Camp = {
     Hud.boss = null; Game.enemies = []; Game.shots = []; Game.souls = []; Game.dummyBack = []; Game.queue = []; Game.delayed = []; Game.fighting = false; Game.wave = 0; FX.clear(); this.pools = []; this.seals = null; this.amb = this.boss = this.focus = null; this.near = null; World.flood = 0; Eye.reset(); World.hooks = [];
     Rooms.build(r, f => this.has(f)); for (const x of EXTRAS[id] || []) if (this.has(x.cond)) World.objs.push(...Rooms.parse(x.obj).map(o => ({ k: o[0], id: o[1], x: o[2] * T + 8, y: o[3] * T, arg: o.slice(4) })));
     for (const o of World.objs) if (o.k === 'npc') { const at = NPC[o.id].at; o.off = !!(at && at[id] && !this.has(at[id])); }
-    VFX.clear(); Decor.room(r); this.floor = { sillar: 2, azulejo: 2, hierro: 3, tablas: 1 }[BIOME[r.biome].style] || 0;
+    Artes.monta(); Rutina.entra(); Velada.ayer = { ...Velada.ayer, ...Object.fromEntries(Object.entries(Habitos.v).filter(q => q[1] > 1)) }; Habitos.clear(); VFX.clear(); Decor.room(r); this.floor = { sillar: 2, azulejo: 2, hierro: 3, tablas: 1 }[BIOME[r.biome].style] || 0;
     const list = Rooms.parse(r.foes); for (const x of EXTRAS[id] || []) if (x.foe && this.has(x.cond)) list.push(...Rooms.parse(x.foe)); const dead = this.dead[id] || {};
     Otra.foes(id, Cielo.foes(r, list)).forEach((f, i) => { if (!(Trial.on && Trial.on.kind === 'jefe') && !dead[i] && !(f[0] === 'dummy' && S.flags.w_recortada)) this.spawn(f, { idx: i, rising: 0 }); });
     const b = r.boss; if (b && !this.one('jefe_' + b.id) && (this.has(b.cond) || Trial.on)) { const e = new Enemy(b.id, b.c * T + 8, b.r * T, { asleep: true, rising: 0, alert: true, dir: -1 }); e.phase = 1; if (Trial.on ? Trial.on.plus : Otra.on) Bravo.make(e); Game.enemies.push(e); this.boss = { ...b, e, on: false }; }
@@ -56,7 +56,7 @@ const Camp = {
     p.hook = null; p.vx = p.vy = 0; p.dashT = 0; p.dead = false; p.roped = p.duel = 0; p.embargo = null; let x = 3 * T, y = 15 * T;
     if (at.side) { const g = Rooms.gap(r, at); if (at.side === 'L') { x = 10; y = g.floor * T; } else if (at.side === 'R') { x = WORLD_W - 10; y = (r.arena ? 17 : g.floor) * T; } else if (at.side === 'U') { x = (g.a + 2) * T; y = 28; } else { x = (g.a + 2) * T; y = (r.h * CH - 3) * T; p.vy = -330; } if (at.keep) p.vx = at.n < r.h - 1 ? clamp(at.keep, -CFG.player.run, CFG.player.run) : at.keep; } // en una repisa no se entra lanzado
     else if (at.obj) { const o = World.objs.find(o => o.id === at.obj); if (o) { x = o.x; y = o.y; } } else if (at.door) { const o = World.objs.find(o => o.k === 'door' && o.id === at.door); if (o) { x = o.x; y = o.y; } } else { x = at.x; y = at.y; }
-    p.x = x; p.y = y; this.safe = { x, y }; S.at = at.side ? { side: at.side, n: at.n } : at; Actors.scarf = []; Game.snapCam(); Input.wheel = 0;
+    p.x = x; p.y = y; this.safe = { x, y }; S.at = at.side ? { side: at.side, n: at.n } : at; Actors.scarf = []; Memoria.entra(r); Encuadre.clear(); Trastorno.monta(r); Velada.usada = Velada.golpe = null; Game.snapCam(); Input.wheel = 0;
     Sfx.scene(r); if (first || !from || from.zone !== r.zone || r.town) UI.place(Pueblo.name(r), [r.zone ? ZONES[r.zone] : '', Cielo.text()].filter(Boolean).join(', ')); if (id === 'seis') Pueblo.enter(); this.save(); Missions.check(); UI.goalAt = Game.time; const rc = ROOM_CINE[id]; if (rc && !this.one('cine_' + rc)) { this.set('cine_' + rc); Cine.play(rc); }
   },
   leave() { Guinos.garlic = 0; const p = Game.player; for (const s of Game.souls) { this.S.souls++; } this.S.hp = Math.max(1, Math.round(p.hp)); this.S.gun = p.gun.kind; this.S.eye = Math.round(Eye.v); },
@@ -75,8 +75,8 @@ const Camp = {
       if (side) { const n = side === 'L' || side === 'R' ? clamp(Math.floor(p.y / T / CH), 0, r.h - 1) : clamp(Math.floor(p.x / T / CW), 0, r.w - 1), e = Rooms.exits(r).find(e => e.side === side && e.n === n) || Rooms.exits(r).find(e => e.side === side), to = e && Rooms.across(r, e); if (to && to.exit) this.go(to.room.id, { side: to.exit.side, n: to.exit.n, keep: side === 'L' || side === 'R' ? p.vx : 0 }); else { p.x = clamp(p.x, 10, WORLD_W - 10); if (p.y > WORLD_H) this.unsafe(0); } }
     }
     // Verjas que se abren al cumplirse su condición
-    for (const g of w.gates) { if (!g.open && this.has(g.id)) { g.open = true; w.fill(g.c0, g.r0, g.c1, g.r1, AIR); Sfx.play('gate'); Game.shake(3); } if (g.open && g.y < 1) g.y = Math.min(1, g.y + dt * 1.4); }
-    this.hazards(dt, p); this.fight(dt, p); Cielo.storm(dt); if (Trial.on && Trial.on.kind === 'cara') Caras.tick(p); if (!Game.camp || this.room !== r) return; Guinos.tick(dt); Logros.tick(dt);
+    for (const g of w.gates) { if (!g.open && this.has(g.id)) { g.open = true; w.fill(g.c0, g.r0, g.c1, g.r1, AIR); Sfx.play('gate'); Game.shake(3); Encuadre.ensena((g.c0 + g.c1 + 1) * 8, (g.r0 + g.r1 + 1) * 8, 1.2); } if (g.open && g.y < 1) g.y = Math.min(1, g.y + dt * 1.4); }
+    this.hazards(dt, p); this.fight(dt, p); Cielo.storm(dt); Habitos.tick(dt); Rutina.tick(dt); if (Trial.on && Trial.on.kind === 'cara') Caras.tick(p); if (!Game.camp || this.room !== r) return; Guinos.tick(dt); Logros.tick(dt);
     // Suelo seguro para volver tras púas o cieno
     this.safeT = (this.safeT || 0) - dt; if (this.safeT <= 0 && p.ground && p.hurtT <= 0) { this.safeT = 0.2; const c = Math.floor(p.x / T), q = Math.floor(p.y / T); let ok = SOLID[w.at(c, q)] || w.at(c, q) === PLAT; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 0; j++) { const t = w.at(c + i, q + j); if (t === SPIKE || t === OOZE) ok = false; } if (!SOLID[w.at(c - 1, q)] && w.at(c - 1, q) !== PLAT || !SOLID[w.at(c + 1, q)] && w.at(c + 1, q) !== PLAT) ok = false; if (ok && !w.presses.some(v => p.x > v.x - 12 && p.x < v.x + v.w + 12)) this.safe = { x: p.x, y: p.y }; }
     if (this.up('ojo4') && !Eye.on && Eye.v < Eye.max / 2) Eye.v += dt * 2;
@@ -133,7 +133,7 @@ const Camp = {
   breakTile(c, r) {
     const id = Rooms.chunk(c, r), w = World, t = w.at(c, r); let n = 0; this.set('roto:' + this.room.id + ':' + id);
     for (let q = 0; q < MW * MH; q++) if (w.grid[q] === t && Rooms.chunk(q % MW, q / MW | 0) === id) { w.grid[q] = AIR; if (n < 24) Destrozos.tile(q % MW, q / MW | 0, t); if (n++ < 40) for (let i = 0; i < 3; i++) FX.add((q % MW) * T + rnd(0, 16), (q / MW | 0) * T + rnd(0, 16), rnd(-120, 120), rnd(-160, 20), rnd(0.5, 1.2), pick(BIOME[this.room.biome].rock.slice(2)), 3, 700, 0.3); }
-    Sfx.play('crack'); Sfx.play('slam'); Game.shake(7); if (!this.one('sabe_grieta')) { this.set('sabe_grieta'); Game.toast('La pared cede', ''); }
+    Sfx.play('crack'); Sfx.play('slam'); Game.shake(7); Orquesta.descubre(2); if (!this.one('sabe_grieta')) { this.set('sabe_grieta'); Game.toast('La pared cede', ''); }
   },
   blastTiles(x, y, rad) { const w = World; if (w.arena) return; for (let r = Math.floor((y - rad) / T); r <= (y + rad) / T; r++) for (let c = Math.floor((x - rad) / T); c <= (x + rad) / T; c++) if (w.at(c, r) === CRACK && Math.hypot(c * T + 8 - x, r * T + 8 - y) < rad) return this.breakTile(c, r); },
 
@@ -141,7 +141,7 @@ const Camp = {
   cond(o, i = 0) { const a = o.arg[i]; return !a || this.has(a) || this.one('jefe_' + a); },
   active(o) {
     switch (o.k) {
-      case 'meta': case 'vecindad': return false; case 'chest': return !this.one(o.id) && this.cond(o, 1); case 'lever': case 'item': return !this.one(o.id) && this.cond(o); case 'lock': return !this.one(o.id); case 'npc': return !o.off && this.cond(o);
+      case 'meta': case 'vecindad': case 'grua': case 'vagon': case 'puente': return false; case 'alarma': return !o.rota && !o.sonada && !(o.suena > 0); case 'monta': return !o.m.mov && !(o.m.wait > 0) && Math.abs(o.m.y - Game.player.y) > 40; case 'chest': return !this.one(o.id) && this.cond(o, 1); case 'lever': case 'item': return !this.one(o.id) && this.cond(o); case 'lock': return !this.one(o.id); case 'npc': return !o.off && this.cond(o);
       case 'spot': { const s = SPOTS[o.id]; return s && !o.gone && !this.one(o.id) && this.cond(o) && this.has(s.when); } case 'doc': case 'door': case 'sign': case 'rest': case 'juegos': return this.cond(o); default: return true;
     }
   },
@@ -149,7 +149,8 @@ const Camp = {
   interact(o) {
     const p = Game.player; p.vx = 0;
     switch (o.k) {
-      case 'chest': { const g = this.give(o.arg[0], o.id); this.set(o.id); Sfx.play('cofre'); VFX.burst(o.x, o.y - 14, 26, [PAL.ember[3], PAL.ember[4]], 0.2, 10); Game.toast(...g); break; }
+      case 'alarma': Artes.rompe(o); break; case 'monta': Artes.llama(o); break;
+      case 'chest': { Orquesta.descubre(); const g = this.give(o.arg[0], o.id); this.set(o.id); Sfx.play('cofre'); VFX.burst(o.x, o.y - 14, 26, [PAL.ember[3], PAL.ember[4]], 0.2, 10); Game.toast(...g); break; }
       case 'item': this.take(o.id); break;
       case 'doc': Sfx.play('papel'); if (!this.S.docs.includes(o.id)) { this.S.docs.push(o.id); this.dirty = true; Exped.read(o.id); } Menus.doc(o.id); break;
       case 'sign': Sfx.play('papel'); this.say([{ who: 'sign' }, ...(Touch.on && Touch.SIGNS[o.id] || SIGNS[o.id])]); break;
@@ -165,7 +166,7 @@ const Camp = {
   },
   take(id) { const it = ITEMS[id]; this.set(id); Sfx.play('learn'); Game.slow = 0.6; VFX.concentrate(Game.player.x, Game.player.y - 14, 0.4, PAL.ember[1]); Menus.found(it); if (it.gun) Game.player.draw(it.gun); },
   rest(o) { const p = Game.player, S = this.S; Sfx.play('descanso'); S.rest = { room: this.room.id, id: o.id }; S.at = { obj: o.id }; this.set('desc:' + this.room.id + ':' + o.id); this.refresh(); this.save(); Menus.open('rest'); },
-  refresh() { Asist.fresh(); this.S.banca = Mesa.BANK; const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
+  refresh() { this.S.prep = ''; for (const k in this.S.rotos) if (ROOMS[k] && ROOMS[k].town) delete this.S.rotos[k]; Asist.fresh(); this.S.banca = Mesa.BANK; const p = Game.player, S = this.S; p.hp = p.maxHp + (Exped.done('linde') ? 25 : 0); S.hp = p.hp; S.flasks = this.maxFlasks; S.lastStand = false; Eye.v = Math.max(Eye.v, Eye.max * 0.6); this.dead = {}; for (const g of Object.values(p.guns)) { g.refill(); if (g.state === 'open') g.slam(); } p.dashes = p.maxDash; },
   // Dejarlo estar: de vuelta a la última vela y, si ya estás en su sala, a Seis Tumbas. Así ningún atajo deja a nadie encerrado
   get exitTo() { const R = this.S.rest; return this.room.id !== R.room || R.room === 'seis' ? R : { room: 'seis', id: 'r_seis' }; },
   retreat() { const S = this.S; if (Trial.on) return Trial.close(null); if (this.one('prologo')) return; const R = this.exitTo; S.rest = { ...R }; S.deaths--; this.respawn(); this.save(); },
@@ -181,7 +182,7 @@ const Camp = {
   check(d) {
     if (!d || d.v !== 1 || typeof d.flags !== 'object' || !d.flags) return null; const F = d.flags; if (F.f_boca) F.f_presa = true; if (F.f_veta && d.seen && d.seen.estomago) F.f_ficha = true; if (F.f_nave) F.f_hora = true; if (!F.prologo) F.m_prologo = true; for (const k of ['sabe_lucia', 'lucia_verdad']) if (F[k]) { F[k.replace('lucia', 'nela')] = F[k]; } /* partidas anteriores a los Confines */ const S = { ...this.blank(), relics: 0, log: null, ...d }, num = (k, lo, hi) => { S[k] = Number.isFinite(S[k]) ? clamp(S[k], lo, hi) : this.blank()[k]; };
     num('silver', 0, 1e6); num('souls', 0, 1e6); num('hp', 1, 999); num('flasks', 0, 20); num('time', 0, 1e8); num('eye', 0, 999); num('temple', 0, TEMPLE.max); num('kills', 0, 1e7); num('deaths', 0, 1e6); S.up = (Array.isArray(S.up) ? S.up : []).filter(u => UPGRADES[u]); S.mods = (Array.isArray(S.mods) ? S.mods : []).filter(m => MODS[m]); S.docs = (Array.isArray(S.docs) ? S.docs : []).filter(k => DOCS[k]);
-    S.vuelta = clamp(S.vuelta | 0, 0, 99); S.votos = (Array.isArray(S.votos) ? S.votos : []).filter(v => VOTOS.some(q => q[0] === v)); if (S.antes && typeof S.antes.f !== 'object') delete S.antes; this.modernize(S); if (!ROOMS[S.room]) { S.room = 'seis'; S.at = null; } if (!S.rest || !ROOMS[S.rest.room]) S.rest = { room: 'seis', id: 'r_seis' }; if (!S.at || !(S.at.side || S.at.obj || S.at.door)) { S.room = S.rest.room; S.at = { obj: S.rest.id }; } if (!WEAPON[S.gun]) S.gun = 'revolver'; if (typeof S.seen !== 'object' || !S.seen) S.seen = {}; if (typeof S.heard !== 'object' || !S.heard) S.heard = {}; if (typeof S.log !== 'object' || Array.isArray(S.log)) S.log = null; /* sin registro: se apunta todo en silencio */ if (typeof S.read !== 'object' || !S.read) S.read = {}; if (typeof S.track !== 'string') S.track = 'historia'; return S;
+    S.mem = Memoria.limpia(S.mem); if (typeof S.rotos !== 'object' || !S.rotos || Array.isArray(S.rotos)) S.rotos = {}; for (const k in S.rotos) if (!ROOMS[k] || !Array.isArray(S.rotos[k])) delete S.rotos[k]; else S.rotos[k] = S.rotos[k].filter(n => typeof n === 'string').slice(0, 40); if (!Velada.PREPARA[S.prep]) S.prep = ''; S.vuelta = clamp(S.vuelta | 0, 0, 99); S.votos = (Array.isArray(S.votos) ? S.votos : []).filter(v => VOTOS.some(q => q[0] === v)); if (S.antes && typeof S.antes.f !== 'object') delete S.antes; this.modernize(S); if (!ROOMS[S.room]) { S.room = 'seis'; S.at = null; } if (!S.rest || !ROOMS[S.rest.room]) S.rest = { room: 'seis', id: 'r_seis' }; if (!S.at || !(S.at.side || S.at.obj || S.at.door)) { S.room = S.rest.room; S.at = { obj: S.rest.id }; } if (!WEAPON[S.gun]) S.gun = 'revolver'; if (typeof S.seen !== 'object' || !S.seen) S.seen = {}; if (typeof S.heard !== 'object' || !S.heard) S.heard = {}; if (typeof S.log !== 'object' || Array.isArray(S.log)) S.log = null; /* sin registro: se apunta todo en silencio */ if (typeof S.read !== 'object' || !S.read) S.read = {}; if (typeof S.track !== 'string') S.track = 'historia'; return S;
   },
   // Partidas de la versión 004: los cofres que ya no existen se convierten en plata para que nadie se lleve el doble ni se quede sin nada
   modernize(S) {

@@ -117,7 +117,7 @@ const Seis = {
     if (e.st === 'roll') { if (e.t > 0.32) { e.go('move'); e.pose = null; e.cd = Math.min(e.cd, 0.15); } if (Math.random() < dt * 30) VFX.ghost(e); return null; }
     const r = Moves.run(e, dt, p, dx, dy, ad); if (r !== undefined) return r; e.dir = dx > 0 ? 1 : -1; if (!e.ground) return null;
     if (S.dodge && p.muzzle > 0 && e.rollCd <= 0 && ad < 340 && Math.random() < S.dodge) { e.go('roll'); e.pose = 'roll'; e.rollCd = 2.4 - ph * 0.35; e.vx = (e.x < 6 * T ? 1 : e.x > WORLD_W - 6 * T ? -1 : pick([-1, 1])) * 320; Sfx.play('dash'); return null; }
-    if (e.cd <= 0) { const set = S.set[ph - 1].filter(([k, o]) => ad >= (o.min || 0) && ad <= (o.max || 1e9)), fresh = set.filter(m => m !== e.last), m = pick(fresh.length ? fresh : set.length ? set : S.set[ph - 1]); e.last = m; return Moves.start(e, m[0], m[1]); }
+    if (e.cd <= 0) { const set = S.set[ph - 1].filter(([k, o]) => ad >= (o.min || 0) && ad <= (o.max || 1e9)), fresh = set.filter(m => m !== e.last), L = fresh.length ? fresh : set.length ? set : S.set[ph - 1], m = Habitos.elige(L, q => Habitos.peso(q[0], q[1], ad)); e.last = m; Moves.start(e, m[0], m[1]); Habitos.finta(e); return 0; }
     if (dy < -40 && e.climb) e.climb(dx, dy, 420); const wall = e.x < 6 * T || e.x > WORLD_W - 6 * T; return ad > S.far ? e.dir * e.speed : ad < S.near && !wall ? (S.near > 80 ? -e.dir * e.speed : 0) : 0;
   },
 };

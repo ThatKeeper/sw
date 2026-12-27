@@ -31,13 +31,13 @@ class Enemy {
     if (K.ghost && !this.solid && !Eye.on) { VFX.puff(o.x ?? this.x, o.y ?? this.y - 14, 2, 0, [PAL.violet[3], PAL.violet[2]]); return null; }
     if (!this.alert) { this.wake(); n *= Otra.sneak; } // primer golpe por sorpresa
     if (o.eye) n *= CFG.eye.bonus; if (Game.camp && MINE.has(this.kind) && Exped.done('turno')) n *= 1.3;
-    let clean = true, head = false;
+    let clean = true, head = false; Contra.antes(this, o);
     if (this.kind === 'brute') {
       const front = o.dir && o.dir !== this.dir;
       if (this.exposed) n *= 1.5;
       else if (front && !o.blast) { clean = !!o.fine; n = o.fine ? n * 0.5 : o.melee ? 0 : n * 0.15; }
     } else if (K.guard) { const g = K.guard(this, n, o); n = g.n; clean = g.clean; head = !!g.head; if (head) n *= o.head || CFG.dmg.head; }
-    else if (!o.melee && !o.blast && o.y < this.y - this.h + 9) { head = true; n *= o.head || CFG.dmg.head; }
+    else if (!o.melee && !o.blast && o.y < this.y - this.h + 9) { head = true; n *= o.head || CFG.dmg.head; } if (n > 0) n = Contra.suma(this, n, o) * Velada.suma(this, o);
     n = Asist.bite(Otra.dmg(this, n, head ? { ...o, headshot: true } : o)); this.hp -= n; this.flash = clean ? 0.08 : 0; this.lastHead = head;
     if (this.kind === 'dummy') this.wob = 0.4;
     else if (!K.heavy) {
@@ -47,7 +47,7 @@ class Enemy {
     } else if (o.blast) { this.stun = Math.max(this.stun, 1.3); this.go('move'); }
     // Interrupción: la recortada a quemarropa y el fusil a la cabeza cortan cualquier ataque anunciado
     if (o.stop && TELLS.has(this.st) && !K.boss) { this.go('move'); this.stun = Math.max(this.stun, 1); this.cd = 1; VFX.word('¡CRAC!', this.x, this.y - this.h); Game.style('stop', 20); }
-    if (K.onHurt) K.onHurt(this, n, o, head);
+    if (K.onHurt) K.onHurt(this, n, o, head); if (clean) Contra.miembro(this, n, o, head);
     if (Game.camp && !K.boss && K.hp >= 30 && this.hp > 0 && !this.wasBroken && this.hp <= this.maxHp * Camp.execAt) { this.wasBroken = true; this.broken = CFG.exec.time; this.stun = CFG.exec.time; this.go('move'); this.vx = 0; Sfx.play('broken'); Camp.onBroken(this); }
     VFX.hurt(this, n, o, clean, head);
     if (head) { Sfx.play('head'); Game.style('head', 12); Eye.gain('head'); }
@@ -67,14 +67,13 @@ class Enemy {
   }
   // Se entera de que estás ahí y avisa a los suyos
   wake() {
-    if (this.alert) return; this.alert = true; this.cry('alerta'); this.cd = Math.max(this.cd, 0.35); VFX.alert(this);
+    if (this.alert) return; this.alert = true; Sentidos.despierta(this); this.cry('alerta'); this.cd = Math.max(this.cd, 0.35); VFX.alert(this);
     for (const e of Game.enemies) if (!e.alert && Math.hypot(e.x - this.x, e.y - this.y) < 170) { e.alert = true; e.cd = rnd(0.5, 1.2); }
   }
   // ¿Hay suelo un paso más allá?
   edge(dir, d = 10) { const c = Math.floor((this.x + dir * (this.w / 2 + d)) / T), r = Math.floor(this.y / T); for (let i = 0; i < 2; i++) { const t = World.at(c, r + i); if (SOLID[t] || t === PLAT) return false; if (t === SPIKE || t === OOZE) return true; } return true; }
   patrol(dt) { // antes de verte: ronda corta alrededor de su sitio
-    const p = Game.player, d = Math.hypot(p.x - this.x, p.y - this.y);
-    if (!p.dead && Math.abs(p.y - this.y) < 120 && (d < 70 || (d < CFG.sense * Otra.sense * Cielo.sense && World.sees(this.x, this.y - this.h + 6, p.x, p.y - 16)))) this.wake();
+    if (Sentidos.nota(this, dt)) this.wake();
     this.idle = (this.idle ?? rnd(0, 2)) - dt; if (this.idle <= 0) { this.idle = rnd(1.2, 3); this.step = Math.random() < 0.45 ? 0 : this.x > this.home + 40 ? -1 : this.x < this.home - 40 ? 1 : pick([-1, 1]); }
     if (!this.step || this.edge(this.step) || this.wall) { if (this.wall) this.step = -this.step; return 0; } this.dir = this.step; return this.step * this.speed * 0.38;
   }
@@ -82,12 +81,13 @@ class Enemy {
   meleeHit(dmg, reach, tall = 28) { const p = Game.player, dx = p.x - this.x, dy = p.y - this.y; return dx * this.dir > -10 && Math.abs(dx) < reach && Math.abs(dy) < tall ? p.hurt(dmg, this.x) : false; }
 
   update(dt) {
+    dt *= Trastorno.paso(this.x, this.y);
     if (this.asleep) return; const p = Game.player; if (this.trait === 'veloz') dt *= 1.38;
     this.flash = Math.max(0, this.flash - dt); this.drop = Math.max(0, this.drop - dt); this.cd -= dt; this.t += dt; this.hop -= dt;
     if (this.broken > 0 && (this.broken -= dt) <= 0) this.hp = Math.max(this.hp, this.maxHp * 0.4);
     if (this.burn > 0) { this.burn -= dt * (Cielo.wet ? 2.5 : 1); this.hp -= Asist.bite(9 * dt); if (Math.random() < dt * 14) FX.add(this.x + rnd(-6, 6), this.y - rnd(4, this.h), rnd(-10, 10), -40, 0.4, pick([PAL.ember[2], PAL.ember[3]]), 2, -60); if (this.hp <= 0) return this.die({ dir: 1 }); }
     if (this.wob) this.wob = Math.max(0, this.wob - dt);
-    if (this.kind === 'dummy') return;
+    if (this.kind === 'dummy') return; Contra.tick(this, dt);
     if (this.rising > 0) {
       this.rising -= dt; this.dir = p.x > this.x ? 1 : -1;
       if (Math.random() < dt * 50) FX.add(this.x + rnd(-10, 10), this.y, rnd(-30, 30), rnd(-120, -40), 0.5, pick(['#70492c', '#331f17', '#a363bb']), 2, 400);
@@ -96,14 +96,17 @@ class Enemy {
     const wasStun = this.stun > 0; this.stun = Math.max(0, this.stun - dt);
     const dx = p.x - this.x, dy = p.y - this.y, ad = Math.abs(dx);
     let want = 0;
-    if (!this.alert) want = this.patrol(dt);
+    if (this.tambaleo > 0) want = 0;
+    else if (!this.alert) want = Sentidos.calma(this, dt, p) ?? this.patrol(dt);
+    else if (this.stun <= 0 && !p.dead && Sentidos.fuera(this, dt, p, dx, dy, ad)) want = this.mando;
     else if (this.stun <= 0 && !p.dead) {
       if (wasStun && KINDS[this.kind].heavy) { this.go('move'); this.cd = 0.6; }
-      want = this[this.kind](dt, p, dx, dy, ad);
+      want = Sentidos.tactica(this, this[this.kind](dt, p, dx, dy, ad), dt, p, dx, dy, ad);
     }
+    if (this.cojo > 0 && want) want *= 0.62;
     if (want !== null) this.vx = approach(this.vx, this.stun > 0 ? 0 : want, (this.ground ? 700 : 260) * dt);
-    if (this.noGrav) this.noGrav = false; else this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * dt);
-    const push = this.vx; if (this.skipMove) this.skipMove = false; else World.move(this, dt);
+    if (this.noGrav) this.noGrav = false; else this.vy = Math.min(CFG.maxFall, this.vy + CFG.gravity * Trastorno.peso(this) * dt);
+    const push = this.vx; this.vxAntes = push; if (this.skipMove) this.skipMove = false; else World.move(this, dt);
     if (!World.arena) this.x = clamp(this.x, this.w / 2 + 2, WORLD_W - this.w / 2 - 2); // nadie sale de la sala por las puertas
     if (this.y > WORLD_H + 60 && !this.dead) this.die({ dir: 1 });
     this.anim += Math.abs(this.vx) * dt * 0.1;

@@ -46,7 +46,7 @@ const Game = {
   banner(a, b) { UI.toast(a, b); },
   freeze(t) { this.frozen = Math.max(this.frozen, Impacto.parada(t)); },
   shake(n) { if (this.shakeOn) this.shakeV = Math.min(10, Math.max(this.shakeV, n)); },
-  mouse() { const k = View.dpr / View.s; return { x: Input.mx * k + this.cam.x, y: Input.my * k + this.cam.y }; },
+  mouse() { const k = View.dpr / View.s, [x, y] = Encuadre.raton(Input.mx * k, Input.my * k); return { x: x + this.cam.x, y: y + this.cam.y }; },
 
   // Repetir la misma acción vale cada vez menos: se premia variar.
   style(kind, pts) {
@@ -66,13 +66,14 @@ const Game = {
     const n = W.pellets * (both ? 2 : 1) + (M.postas ? 3 : 0), spread = W.spread * (both ? 1.25 : 1), base = p.aim + (fanning ? rnd(-0.075, 0.075) : 0), hits = new Map(); let end;
     for (let i = 0; i < n; i++) {
       const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 2 * spread + rnd(-0.03, 0.03) : W.spread ? rnd(-W.spread, W.spread) : 0); end = this.trace(p, a, W, { fine, dmg, pierce: W.pierce, hits, mira: M.mira });
-      const dx = Math.cos(a), dy = Math.sin(a), near = Math.min(W.reach - 12, end.d); FX.line(p.sx + dx * near, p.sy + dy * near, end.x, end.y, fine ? PAL.ember[3] : PAL.bone[4], fine || W.pierce ? 3 : 1, fine ? 0.12 : 0.07);
+      if (n === 1) Contra.rebota(p, end, a, W, { fine, dmg, pierce: W.pierce, hits, mira: M.mira }); const dx = Math.cos(a), dy = Math.sin(a), near = Math.min(W.reach - 12, end.d); FX.line(p.sx + dx * near, p.sy + dy * near, end.x, end.y, fine ? PAL.ember[3] : PAL.bone[4], fine || W.pierce ? 3 : 1, fine ? 0.12 : 0.07);
       Destrozos.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.7 : 1); Entorno.ray(p.sx, p.sy, end.x, end.y, W.pierce || fine ? 2 : n > 1 ? 0.5 : 1); Impactos.splash(p.sx, p.sy, end.x, end.y);
       if (n > 1 && i !== n >> 1 && end.tile !== undefined) Impactos.hit(end.x, end.y, a, end.tile, 0.45);
       if (n === 1 || i === n >> 1) VFX.shot(p, a, end, fine || n > 1);
     }
     for (const [e, k] of hits) { Sfx.play(k.clean ? 'hit' : 'clang'); if (k.clean) this.style('hit', 3); if (fine && (up('brasa') || M.brasero) && !e.dead && !e.burn) e.burn = 2.2; if (W.push > 1.5 && !KINDS[e.kind].heavy && !e.dead) { e.vx = k.dir * 110 * W.push * Math.max(0.15, Math.abs(Math.cos(base))); e.vy = -110; e.ground = false; } }
     p.muzzle = 0.045; p.kick = 1; Sfx.play(this.gunSound(g.kind, fine)); this.shake((fine ? 1.45 : 1) * W.shake);
+    if (C) { Sentidos.ruido(p.x, p.y, g.kind === 'fusil' ? 430 : g.kind === 'recortada' ? 390 : g.kind === 'carabina' ? 310 : 290, 'tiro'); Habitos.nota(g.kind, both ? 2 : 1); }
     Feats.recoil(p, base, W, { both, burst, up: up('retroceso') }); // el retroceso también sirve para moverse
   },
   trace(p, a, W, { fine, dmg, pierce, hits, mira }) {
@@ -81,11 +82,13 @@ const Game = {
       for (const e of this.enemies) {
         if (e.dead || e.rising > 0 || e.under || e.asleep || seen.has(e) || Math.abs(x - e.x) > e.w / 2 + 2 || y > e.y + 1 || y < e.y - e.h - 2) continue;
         seen.add(e); const d = Math.hypot(x - p.sx, y - p.sy), close = W.stop && d < W.stop, headish = y < e.y - e.h + 9;
-        const far = W.pellets > 1 && d > 90 ? 0.55 : 1, K = KINDS[e.kind], M = p.gun.mods, extra = (M.plata && (K.undead || K.ghost) ? 1.3 : 1) * (M.alza && d > 160 ? 1.4 : 1) * (M.punta && (K.heavy || K.boss) ? 1.4 : 1), clean = e.damage(dmg * far * extra, { dir: side, fine, x, y, head: W.head * (mira ? 1.35 : 1), pierce, stop: close || (pierce && headish), a });
+        const far = W.pellets > 1 && d > 90 ? 0.55 : 1, K = KINDS[e.kind], M = p.gun.mods, extra = (M.plata && (K.undead || K.ghost) ? 1.3 : 1) * (M.alza && d > 160 ? 1.4 : 1) * (M.punta && (K.heavy || K.boss) ? 1.4 : 1), clean = e.damage(dmg * far * extra, { dir: side, fine, x, y, head: W.head * (mira ? 1.35 : 1), pierce, stop: close || (pierce && headish), a, arma: p.gun.kind });
         if (clean === null) continue; hits.set(e, { clean, dir: side });
         if (!(fine || pierce) || KINDS[e.kind].heavy) return true;
       }
       for (const b of World.barrels) if (b.on && Math.abs(x - b.x) < 8 && y < b.y && y > b.y - 17) { b.fuse = 0.001; return true; }
+      if (this.camp && Artes.tiro(x, y, side, W)) return true;
+      if (this.shots.length && Contra.tiraBala(x, y, this.shots) && !(fine || pierce)) return true;
       for (const b of this.shots) { if (b.kind === 'dyn' && Math.hypot(x - b.x, y - b.y) < 9) { b.fuse = 0.001; return true; } if (b.kind === 'barreno' && Math.hypot(x - b.x, y - b.y) < 13) { b.shot = true; b.fuse = 0.001; return true; } if (b.kind === 'thrown' && b.life > 0 && Math.hypot(x - b.x, y - b.y) < 12) { Coin.hit(b); return true; } }
       if (!World.arena) return false; const bell = World.bell, tg = World.target;
       if (Math.hypot(x - bell.x, y - bell.y) < bell.r + 1) { this.ringBell(side); return true; }
@@ -98,9 +101,9 @@ const Game = {
   // La aureola del guardián devuelve la bala
   bounce(e, o) { const p = this.player, a = Math.atan2(p.y - 14 - o.y, p.x - o.x) + rnd(-0.2, 0.2); if (this.shots.length < 60) this.shots.push({ kind: 'holy', x: o.x + Math.cos(a) * 14, y: o.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, life: 2, dmg: 8 }); },
   blast(x, y, rad, dmg, mine = false) { // explosión genérica: dinamita y barriles comparten reglas
-    Sfx.play('boom'); this.shake(8); VFX.explosion(x, y, rad);
+    Sfx.play('boom'); this.shake(8); VFX.explosion(x, y, rad); if (this.camp) Sentidos.ruido(x, y, 480, 'boom');
     for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - e.h / 2 - y) < rad) e.damage(dmg, { dir: e.x < x ? -1 : 1, blast: true });
-    if (!mine && Math.hypot(this.player.x - x, this.player.y - 12 - y) < rad * 0.66) this.player.hurt(20, x); if (mine) Feats.blown(x, y, rad, true);
+    if (!mine && Math.hypot(this.player.x - x, this.player.y - 12 - y) < rad * 0.66) this.player.hurt(20, x); if (mine) Feats.blown(x, y, rad, true); if (this.camp) Artes.golpe(x, y, rad * 0.7, 0, 260);
     for (const o of World.barrels) if (o.on && !o.fuse && Math.hypot(o.x - x, o.y - y) < rad) o.fuse = 0.12; if (this.camp) Camp.blastTiles(x, y, rad);
   },
   ghostBlast(x, y) { Anomalias.evento('hueco', x, y, 1.4, 0.8); Ambiente.gust(x, y, 90, 0.7); VFX.burst(x, y, 60, [PAL.violet[3], PAL.violet[4]], 0.2, 12); VFX.ringOut(x, y, 46, PAL.violet[4]); Sfx.play('boom'); this.shake(4); const p = this.player; if (Math.hypot(p.x - x, p.y - 12 - y) < 42) p.hurt(14, x); for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - 12 - y) < 42) e.damage(28, { dir: e.x < x ? -1 : 1, blast: true }); },
@@ -118,8 +121,8 @@ const Game = {
     for (const e of this.enemies) if (!(e.rising > 0) && Math.hypot(e.x - b.x, e.y - b.y) < 330) { e.stun = 1.8; e.go('move'); }
   },
   explode(b) {
-    b.on = false; b.fuse = 0; const x = b.x, y = b.y - 8, rad = 64; Destrozos.barrel(b.x, b.y);
-    Sfx.play('boom'); this.shake(9); this.freeze(0.05); VFX.explosion(x, y, rad);
+    b.on = false; b.fuse = 0; const x = b.x, y = b.y - 8, rad = 64; Destrozos.barrel(b.x, b.y); if (this.camp) Artes.golpe(x, y, 46, 0, 260);
+    Sfx.play('boom'); this.shake(9); this.freeze(0.05); VFX.explosion(x, y, rad); if (this.camp) Sentidos.ruido(x, y, 480, 'boom');
     for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - e.h / 2 - y) < rad) {
       e.damage(CFG.dmg.barrel, { dir: e.x < x ? -1 : 1, blast: true }); this.style('barrel', 16);
     }
@@ -197,7 +200,7 @@ const Game = {
   updateShots(real) {
     const p = this.player;
     for (const b of this.shots) {
-      const dt = b.mine ? real : real * Asist.slow; b.life -= dt; if (b.kind === 'barreno') { Special.tick(b, dt); continue; } if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.grav) b.vy += CFG.gravity * b.grav * dt; if (b.ax) { b.vx += b.ax * dt; b.vy += b.ay * dt; } b.x += b.vx * dt; b.y += b.vy * dt;
+      const dt = b.mine ? real : real * Asist.slow * Trastorno.paso(b.x, b.y); b.life -= dt; if (b.kind === 'barreno') { Special.tick(b, dt); continue; } if (b.home && !b.mine && !p.dead) { const a = Math.atan2(p.y - 14 - b.y, p.x - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * b.home * dt; b.vy += Math.sin(a) * b.home * dt; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; } if (b.busca) Contra.guia(b, dt); if (b.grav) b.vy += CFG.gravity * b.grav * dt; if (b.ax) { b.vx += b.ax * dt; b.vy += b.ay * dt; } b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.kind === 'pillar' || b.kind === 'spike') { // peligros anunciados que brotan en un punto fijo
         if (b.wait > 0) { if ((b.wait -= dt) <= 0) { Sfx.play(b.kind === 'pillar' ? 'rayo' : 'pua'); if (b.kind === 'pillar') this.shake(1.5); } continue; }
         if (b.kind === 'pillar' ? Math.abs(p.x - b.x) < 14 && p.y > b.y - 150 && p.y - p.h < b.y : Math.abs(p.x - b.x) < 12 && p.y > b.y - 30 && p.y - p.h < b.y) p.hurt(b.dmg, b.x + (p.x > b.x ? -1 : 1)); continue;
@@ -214,11 +217,12 @@ const Game = {
         if (Math.abs(b.x - p.x) < 11 && p.y > b.y - 6 && p.y - p.h < b.y) p.hurt(b.dmg, b.x - b.vx);
         continue;
       }
+      if (b.kind === 'lead' && !b.mine && b.from && KINDS[b.from.kind].human) { const k = World.barrels.find(k => k.on && !k.fuse && Math.abs(b.x - k.x) < 8 && b.y < k.y && b.y > k.y - 17); if (k) { k.fuse = 0.001; b.life = 0; continue; } } // ellos también saben para qué sirve un barril
       if (World.solidPx(b.x, b.y)) { b.life = 0; Luces.spark(b.x, b.y, 90, Estelas.tone(b)[1], 0.7, 0.12); const lead = b.kind === 'lead'; VFX.burst(b.x, b.y, lead ? 9 : 13, b.kind === 'acid' ? ['#7a8f3a', '#c4d66a'] : lead ? [PAL.sand[4], PAL.bone[4]] : b.kind === 'holy' || b.kind === 'coin' ? [PAL.ember[3], PAL.ember[4]] : [PAL.violet[3], PAL.violet[4]], 0.1, 6); if (b.kind === 'acid') this.pool(b.x, b.y); continue; }
       if (b.mine) {
         for (const e of this.enemies) if (!e.dead && !e.under && !e.asleep && !(e.rising > 0) && Math.abs(b.x - e.x) < e.w / 2 + 5 && b.y < e.y && b.y > e.y - e.h - 4) {
           if (b.kind === 'dyn') { b.fuse = 0.001; break; }
-          if (e.damage(CFG.dmg.parry, { dir: Math.sign(b.vx), fine: true, x: b.x, y: b.y }) === null) continue; Sfx.play('hit'); this.freeze(0.05); b.life = 0; break;
+          if (e.damage(b.golpe || CFG.dmg.parry, { dir: Math.sign(b.vx), fine: true, x: b.x, y: b.y }) === null) continue; Sfx.play('hit'); this.freeze(0.05); b.life = 0; Contra.acierta(b, e); break;
         }
         for (const k of World.barrels) if (k.on && Math.abs(b.x - k.x) < 12 && b.y < k.y && b.y > k.y - 18) { k.fuse = 0.001; b.life = 0; }
       } else if (Math.abs(b.x - p.x) < 7 && b.y < p.y && b.y > p.y - Feats.tall(p) && !p.dead) {
@@ -249,7 +253,7 @@ const Game = {
     const v = Math.abs(p.vx) - 220; this.lead = (this.lead || 0) + ((v > 0 ? Math.sign(p.vx) * Math.min(110, v * 0.3) : 0) - (this.lead || 0)) * 0.03; // con mucha carrera la cámara se adelanta
     let cx = p.x + clamp(lx, -70, 70) + this.lead - View.w / 2, cy = p.y - 24 + clamp(ly, -60, 60) - View.h / 2;
     if (this.camp && !World.arena) { // en las salas la cámara no enseña lo que hay fuera
-      if (Camp.focus) { cx = Camp.focus.x - View.w / 2; cy = Camp.focus.y - View.h / 2; } const top = Rooms.sky(World.room) ? -70 : 0;
+      const [ex, ey] = Encuadre.desvio(p); cx += ex; cy += ey; if (Camp.focus) { cx = Camp.focus.x - View.w / 2; cy = Camp.focus.y - View.h / 2; } const top = Rooms.sky(World.room) ? -70 : 0;
       return { x: View.w >= WORLD_W ? (WORLD_W - View.w) / 2 : clamp(cx, 0, WORLD_W - View.w), y: View.h >= WORLD_H ? (WORLD_H - View.h) / (top ? 1 : 2) : clamp(cy, top, WORLD_H - View.h) };
     }
     return { x: View.w >= WORLD_W ? (WORLD_W - View.w) / 2 : clamp(cx, 0, WORLD_W - View.w), y: Math.min(cy, WORLD_H - View.h) };
@@ -273,7 +277,7 @@ const Game = {
       this.time += dt; World.update(dt); // el pistolero espera junto a la zanja mientras la cámara respira
       this.cam.x = this.player.x - View.w * (View.w > 330 ? 0.56 : 0.5) + Math.sin(this.time * 0.25) * 5; this.cam.y = World.arena ? WORLD_H - View.h - 8 : clamp(this.player.y - View.h * 0.72, 0, Math.max(0, WORLD_H - View.h)); if (!World.arena) this.cam.x = clamp(this.cam.x, 0, Math.max(0, WORLD_W - View.w));
     }
-    if (this.mode === 'talk') { this.time += dt; Talk.update(dt); } if (this.mode === 'cine') { this.time += dt; Cine.update(dt); }
+    if (this.mode === 'talk') { this.time += dt; Talk.update(dt); Retrato.tick(dt); } if (this.mode === 'cine') { this.time += dt; Cine.update(dt); }
     Gfx.measure(raw); Pad.poll(dt); Touch.poll(dt); if (Fogata.on && Menus.tab === 'rest' && this.mode === 'menu') Fogata.draw(dt); if (Mesa.on && Menus.tab === 'mesa' && this.mode === 'menu') Mesa.draw(dt);
     Render.tick(dt); Render.frame(); UI.update();
   },

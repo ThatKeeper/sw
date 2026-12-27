@@ -17,6 +17,13 @@ const Feats = {
     contramarcha: ['Contramarcha', 'Dispara el fusil en mitad de un dash: el culatazo te devuelve por donde venías.', 'El fusil opina sobre la dirección en la que vas.'],
     palanca:  ['Palanca en marcha', 'Con carrera o derrapando, la carabina se amartilla sola casi al instante.', 'Una carabina se trabaja mejor sin parar de moverse.'],
     acopio:   ['Bala de rasante', 'Haz una rasante o un derrape con el revólver o la escopeta abiertos: el tirón asienta una bala fina.', 'Con el tambor abierto, el polvo del camino hace cosas raras.'],
+    agarre:   ['Uñas', 'En el aire, empuja contra una pared y las botas se agarran un rato. Salta para despedirte de ella. La misma pared cansa.', 'Las paredes no son de fiar. Pero algo sujetan.'],
+    recogida: ['Recogida', 'Si caes de muy alto, llega al suelo con {KeyS} y una dirección: ruedas en vez de clavarte, y sales con carrera.', 'De las caídas largas no se levanta uno. Se sale rodando.'],
+    contra:   ['Contra', 'Da el culatazo justo cuando te llega un golpe marcado en ámbar. Lo paras en seco, y lo siguiente que le hagas a ése vale el doble.', 'El que pega primero enseña la mandíbula.'],
+    devuelta: ['Devuelta limpia', 'Culatazo en el último instante contra una bala: vuelve más deprisa, más fuerte y busca a quien la mandó.', 'Hay balas con remite.'],
+    carambola: ['Carambola', 'Las balas rebotan en el hierro, y en la piedra si les entran de refilón. Dale a alguien de rebote.', 'El camino recto lo está mirando todo el mundo.'],
+    estampado: ['Estampado', 'Manda a alguien por los aires contra una pared, o contra otro. El segundo golpe lo pone la pared.', 'Los sitios estrechos también pegan.'],
+    relevo:   ['Relevo', 'El arma que abre no es la que cierra: la carabina señala, el fusil abolla la chapa, el lazo levanta. Cambia y remata con otra.', 'Cuatro armas son una sola, si no te paras a pensar.'],
     barreno:  ['Salto de pólvora', 'Tus propias explosiones te lanzan sin hacerte daño. Clava un barreno y ponte encima.', 'Si vas a volar una cosa, vuela con ella.'],
   },
   told: {},
@@ -27,7 +34,7 @@ const Feats = {
     UI.news('Maña nueva', this.LIST[id][0], Keys.text(this.LIST[id][1]));
   },
   pose(p, a, t) { p.trick = { a, t, max: t }; },
-  reset(p) { p.dive = null; p.trick = null; p.slide = 0; p.wave = 0; p.bump = 0; p.wallN = 0; p.wallSide = 0; p.steer = 0; },
+  reset(p) { p.dive = null; p.trick = null; p.slide = 0; p.wave = 0; p.bump = 0; p.wallN = 0; p.wallSide = 0; p.steer = 0; Soltura.reset(p); },
   sign(p, dir) { return Math.sign(p.vx) || dir || p.face; },
 
   tick(p, dt) {
@@ -58,6 +65,7 @@ const Feats = {
     if (base && p.wave > 0) { go(s * Math.max(Math.abs(p.vx), P.dashSpeed) + s * M.wave, -P.jump * M.waveJump); p.wave = 0; p.dashes = Math.min(p.maxDash, p.dashes + M.refund); this.pose(p, 'wave', 0.36); Sfx.play('rasante'); VFX.streaks(p.x, p.y - 4, s > 0 ? Math.PI : 0, 0.22, 10, 140, PAL.sand[4], 0.24); VFX.puff(p.x, p.y, 7, -s); this.did('rasante', 14); return true; }
     if (base && p.bump > 0) { const k = p.bumpK; go(p.vx, -P.jump * (1.2 + k * 0.18)); p.bump = 0; p.cut = false; p.airJumps = Game.skills.jump ? 1 : 0; this.pose(p, 'boost', 0.34); Sfx.play('jump2'); VFX.jump(p, true); VFX.streaks(p.x, p.y, Math.PI / 2, 0.5, 8, 80, PAL.ember[3], 0.2); this.did('rebote', 16); return true; }
     if (!base) { const e = this.under(p); if (e) { go(p.vx, -P.jump * 0.96); p.dive = null; p.dashes = Math.min(p.maxDash, p.dashes + 1); p.airJumps = Math.max(p.airJumps, Game.skills.jump ? 1 : 0); this.pose(p, 'stomp', 0.28); e.damage(9, { dir: p.face, melee: true, x: e.x, y: e.y - e.h }); e.stun = Math.max(e.stun || 0, KINDS[e.kind].boss ? 0 : 0.45); Sfx.play('thud'); Game.freeze(0.04); VFX.burst(e.x, e.y - e.h, 18, [PAL.sand[4], PAL.bone[4]], 0.12, 8, 1.4); this.did('pisoton', 16); return true; } }
+    if (!base && Soltura.jump(p, dir)) return true;
     if (!base && p.dashDown && p.dashT > 0 && this.floor(p, 30)) return true; // salto adelantado: espera a tocar tierra
     const dashed = p.dashT > 0 || p.dashEnd > 0; if (dashed && p.dashX && (base || p.airJumps > 0)) { // salto en mitad de un dash
       const v = Math.max(Math.abs(p.vx), CFG.player.dashSpeed * 0.94); if (!base) p.airJumps--; go(p.dashX * (v + (base ? M.flow : 0)), -P.jump * (base ? 1 : 0.94)); this.pose(p, 'boost', 0.3); VFX.jump(p, !base); Sfx.play(base ? 'jump' : 'jump2'); VFX.streaks(p.x, p.y - 12, p.dashX > 0 ? Math.PI : 0, 0.25, 6, 90, PAL.bone[4], 0.18, false); if (base) this.did('inercia', 8); return true;

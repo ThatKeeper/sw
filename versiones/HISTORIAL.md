@@ -19,3 +19,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [013-motor-visual](013-motor-visual/CAMBIOS.md) | 2026-12-27 14:52 | Motor visual: luz, sombras, materiales, posproceso, destrucción y ambiente |
 | [014-rendimiento](014-rendimiento/CAMBIOS.md) | 2026-12-27 15:22 | Rendimiento: sombreadores, explosiones y entrada a salas |
 | [015-ambiente-vivo](015-ambiente-vivo/CAMBIOS.md) | 2026-12-27 16:33 | Clima, entorno que responde, sombras de objetos, pegada y anomalías |
+| [016-expansion-de-sistemas](016-expansion-de-sistemas/CAMBIOS.md) | 2026-12-27 17:22 | Expansión de sistemas: cuerpo, combate, sentidos, mundo que responde y sonido por capas |

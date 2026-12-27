@@ -5,7 +5,7 @@ Scripts clásicos en orden de dependencia, sin módulos ni compilación. Cada ar
 | Capa | Archivos | Qué hace |
 |---|---|---|
 | Datos | `js/data/*`, `js/config.js` | Salas, biomas, textos, gente, misiones, mejoras, ajustes |
-| Reglas | `world`, `rooms`, `revolver`, `weapons`, `manas`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
+| Reglas | `world`, `rooms`, `revolver`, `weapons`, `manas`, `soltura`, `contra`, `sentidos`, `trastorno`, `player`, `enemies`, `foes`, `foes-confines`, `foes-linea`, `bosses`, `boss-ventura`, `boss-seis`, `especiales`, `game` | Simulación a 1/120 s, sin dibujar |
 | Campaña | `js/campaign/*` | `Camp` (estado, salas, guardado), `Eye` (Ojo Muerto), `Talk` y `Folk` (diálogos), `Menus` |
 | Arte | `js/art/*`, `render.js` | Sprites horneados, decorado, objetos, luz, HUD |
 | Motor visual | `js/gfx/*` | Luz, sombras, materiales, posproceso, partículas, destrucción y ambiente. Ver [GRAFICOS.md](GRAFICOS.md) |
@@ -74,6 +74,26 @@ Cada sala se hornea al entrar y se guardan las cuatro últimas. Las listas de ef
 `js/manas.js` (`Feats`) guarda las combinaciones de dash, salto y armas; el jugador y las armas solo le avisan de lo que pasa. Sus números están en `CFG.moves`. La carrera ganada se conserva encima de la velocidad normal y se gasta sola. Hay un dash (`dashCharges`), dos con la segunda espuela o con el modo asistido (`dashMax`); en el aire se recupera más despacio que en el suelo.
 
 El móvil es el mismo juego con `js/ui/tactil.js` delante. `manifest.webmanifest` y `sw.js` lo hacen instalable: `sw.js` lleva la lista de archivos y su huella, así que **tras tocar `index.html`, `css`, `js` o `assets` hay que pasar `node herramientas/generar-offline.js`**; si no, los teléfonos seguirían con la versión anterior y `tests/offline.test.js` falla. Solo se registra en https (o con `?sw` en local).
+
+## Expansión: cuerpo, sentidos y mundo
+Ningún sistema de estos tiene bucle propio: se cuelgan de `player`, `enemies`, `game`, `Camp` o `Render`.
+
+| Archivo | Nombre | Qué hace |
+|---|---|---|
+| `soltura.js` | `Soltura` | Agarre a la pared, salto de apoyo, caída pesada, rozamiento del suelo y órdenes guardadas unas centésimas |
+| `contra.js` | `Contra` | Parar golpes, devolver, balas contra balas, rebotes, partes del cuerpo, combinaciones de armas y choque con la pared |
+| `sentidos.js` | `PERSONA`, `Sentidos`, `Habitos`, `Memoria` | Carácter de cada enemigo, vista, oído y rastro; lo que los jefes aprenden de ti (`Camp.S.mem`) |
+| `trastorno.js` | `Trastorno` | Zonas donde cambian el peso y el paso |
+| `orquesta.js` | `Orquesta` | Eco por sitio, capas de tensión, silencios y lejanías, sobre `Sfx` y `Assets` |
+| `campaign/mecanismos.js` | `ARTES`, `Artes` | Montacargas, grúas, vagonetas, puentes y alarmas. Una línea en `ARTES` pone uno en una sala |
+| `campaign/rutina.js` | `Rutina` | Vueltas de los vecinos y huida a cubierto |
+| `campaign/encuadre.js` | `Encuadre`, `Retrato` | Cámara según lo que pasa y caras del diálogo |
+| `campaign/velada.js` | `Velada` | Preparativos de la fogata (`Camp.S.prep`), hasta el siguiente descanso |
+| `data/sucesos.js` | `SUCESOS` | Rastros permanentes de lo que hiciste. Una entrada: sala, sitio, condición y texto |
+| `gfx/porte.js` | `Porte` | Inercia del cuerpo, armas a la espalda y postura |
+| `gfx/huellas.js` | `Huellas`, `Secretos` | Pisadas, que también siguen los enemigos, y señales de las paredes flojas |
+
+Lo que rompes se guarda en `Camp.S.rotos`. En los pueblos se repone al descansar.
 
 ## Assets grabados
 `herramientas/exportar-assets.js` abre el juego con los assets apagados, recorre poses, objetos y sonidos y los graba. `Sprites.get`, `Scenery.item`, `Things.put2`, `Decor.back`, `Sfx.play`, `Sfx.foe` y `Sfx.talk` piden primero el archivo y solo si no está lo generan.

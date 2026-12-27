@@ -22,7 +22,7 @@ const Talk = {
     s = Keys.text(s); let who = NPC[this.who] && this.who !== 'sign' ? NPC[this.who].name : '', kind = 'npc'; const m = s.match(/^@(\w+)\|(.*)$/s); if (m) { who = NPC[m[1]].name; s = m[2]; }
     if (s[0] === '>') { who = 'Sexto'; kind = 'me'; s = s.slice(1); } else if (s[0] === '*') { who = this.who === 'sign' ? 'Letrero' : ''; kind = 'narr'; s = s.slice(1); }
     if (kind === 'npc' && !who) kind = 'narr'; this.full = s; this.shown = 0; const b = $('talk'); b.dataset.kind = kind; UI.paint('talkWho', who, 28, kind === 'me' ? PAL.crimson[4] : PAL.ember[3], kind === 'me' ? PAL.crimson[2] : PAL.sand[2]); $('talkWho').hidden = !who;
-    $('talkAsk').replaceChildren(); $('talkText').textContent = ''; $('talkText').setAttribute('aria-label', s); $('talkMore').hidden = false; this.asking = null; this.portrait(kind === 'npc' ? this.who : kind === 'me' ? 'me' : null); this.dress(kind === 'me' ? 'me' : kind === 'npc' ? (m ? m[1] : this.who) : null);
+    $('talkAsk').replaceChildren(); $('talkText').textContent = ''; $('talkText').setAttribute('aria-label', s); $('talkMore').hidden = false; this.asking = null; this.portrait(kind === 'npc' ? this.who : kind === 'me' ? 'me' : null); Retrato.abre(kind, s); this.dress(kind === 'me' ? 'me' : kind === 'npc' ? (m ? m[1] : this.who) : null);
   },
   ask(list) {
     this.asking = list.filter(o => !o[2] || Camp.has(o[2])); $('talkMore').hidden = true; if (this.shown < this.full.length) { this.shown = this.full.length; $('talkText').textContent = this.full; }

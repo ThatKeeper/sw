@@ -49,7 +49,7 @@ const Render = {
   // Reloj visual: sigue avanzando durante el microparón de los impactos
   tick(dt) {
     const m = Game.mode, fight = m === 'play' && Game.fighting; if (m === 'pause' || m === 'dead' || m === 'debug') return;
-    this.warm(); this.t += dt; this.dt = dt; this.mood = approach(this.mood, fight ? 1 : 0, dt * (fight ? ART.moodIn : ART.moodOut)); VFX.update(dt); Actors.tick(dt, Game.player);
+    this.warm(); this.t += dt; this.dt = dt; this.mood = approach(this.mood, fight ? 1 : 0, dt * (fight ? ART.moodIn : ART.moodOut)); VFX.update(dt); Actors.tick(dt, Game.player); Encuadre.tick(dt); Orquesta.tick(dt); Huellas.tick(dt); Secretos.tick(dt); if (Game.mode === 'play') Trastorno.tick(dt);
     const k = Eye.on || Eye.firing > 0 ? CFG.eye.world : 1, q = dt * k; Gfx.tick(dt); Clima.tick(q); Luces.tick(q); Compo.tick(q); Ambiente.tick(q); Entorno.tick(q); Anomalias.tick(q); Impacto.tick(dt); Motas.tick(q); Destrozos.tick(q); Estelas.tick(q); Tiron.tick(dt);
   },
 
@@ -89,7 +89,7 @@ const Render = {
     const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(cam.x + w, WORLD_W * A) - sx, hh = Math.min(cam.y + h, Scenery.canvas.height) - sy;
     G.translate(-cam.x, -cam.y);
     if (hh > 0 && sw > 0) for (const c of [Scenery.canvas, Scenery.stain[0]]) G.drawImage(c, sx, sy, sw, hh, sx, sy, sw, hh);
-    if (!Gfx.now.luz || !Compo.on) Light.draw(G, this.t, inside); Ambiente.back(G, inside); Entorno.draw(G, inside); Anomalias.fondo(G, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); Impactos.draw(G, inside); Clima.suelos(G, inside); Destrozos.draw(G, inside); Motas.draw(G, false, inside); VFX.draw(G, true);
+    if (!Gfx.now.luz || !Compo.on) Light.draw(G, this.t, inside); Ambiente.back(G, inside); Entorno.draw(G, inside); Anomalias.fondo(G, inside); if (World.arena) Scenery.props(G, Game.time, inside); if (Game.camp) Things.draw(G, Game.time, inside); Impactos.draw(G, inside); if (Game.camp) { Huellas.draw(G, inside); Secretos.draw(G, inside); } Clima.suelos(G, inside); Destrozos.draw(G, inside); Motas.draw(G, false, inside); VFX.draw(G, true);
     const lit = Compo.on && Gfx.now.luz > 0, dim = k => { if (lit || !Game.camp && !title || !Decor.biome || Secret.bright) return; G.setTransform(1, 0, 0, 1, 0, 0); Gloom.draw(G, cam, w, h, k); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }; dim(0.85); if (Game.camp && !title && !lit) { G.setTransform(1, 0, 0, 1, 0, 0); Cielo.veil(G, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); }
     Compo.layer('D');
     // Personajes y efectos
@@ -97,16 +97,17 @@ const Render = {
     Actors.player(p); Ambiente.life(G, inside); Anomalias.aireo(G, inside);
     // Con luz, el polvo del aire y la ceniza se iluminan; lo que arde va en su propia capa, que es la que resplandece
     if (Compo.on) { G.setTransform(1, 0, 0, 1, 0, 0); this.air(cam, w, h); Ambiente.flakes(G, cam, w, h); G.setTransform(1, 0, 0, 1, -cam.x, -cam.y); Compo.layer('A'); if (!title) Actors.souls(); }
-    if (!title) { Estelas.ribbons(G); Actors.shots(); } Actors.particles(inside); Motas.draw(G, true, inside); Ambiente.sparks(G, inside); Anomalias.brillo(G); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
+    if (!title) { Estelas.ribbons(G); Actors.shots(); } Actors.particles(inside); Motas.draw(G, true, inside); Ambiente.sparks(G, inside); Anomalias.brillo(G); if (Game.camp) Trastorno.draw(G, inside); if (Game.camp) Things.front(G, Game.time, inside); dim(0.3); if (Game.camp && !title) Actors.marks(this.t); VFX.draw(G, false);
     // Pantalla: aire, viñeta e interfaz
     G.setTransform(1, 0, 0, 1, 0, 0); Ambiente.front(G, cam, w, h); if (gl) { Compo.layer('F'); if (Compo.on) Compo.frame(cam, this.t); } else { this.air(cam, w, h); Ambiente.flakes(G, cam, w, h); } if (Game.camp || Cielo.hissW) Cielo.air(G, cam, w, h); if (!Compo.on) Anomalias.plano(G, cam, w, h); Impacto.draw(G, cam, w, h); VFX.drawFocus(G, cam, w, h);
+    const zoom = Encuadre.z > 1 && Game.camp && !title; if (Game.camp && mode === 'talk') Retrato.marca(G, cam, Game.time); if (zoom) { if (mode === 'play') { if (!document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Asist.draw(G, cam); } Encuadre.aplica(G, w, h); }
     G.globalAlpha = Math.min(1, (0.5 + this.mood * 0.4) * (ART.vig ?? 1)); G.drawImage(this.edge[0], 0, 0); G.globalAlpha = 1;
     if (!title && mode !== 'dead') {
       if (p.hurtT > 0 || p.hp < 30) { G.globalAlpha = p.hurtT > 0 ? 1 : 0.55 + Math.sin(this.t * 5) * 0.25; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if (Eye.on || Eye.firing) { G.globalAlpha = 0.55; G.drawImage(this.edge[1], 0, 0); G.globalAlpha = 1; }
       if ((mode === 'play' || mode === 'debug') && !document.body.dataset.bare && !document.body.dataset.mudo) Hud.show(w, h);
     }
-    if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); Cues.draw(G, cam, w, h, this.dt || 0.016); Asist.draw(G, cam); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
+    if (title) Title.fx(G, w, h, this.dt || 0.016); if (mode === 'play') { if (!zoom) { if (Game.camp && !document.body.dataset.bare) Hud.world(G, cam, w, h); Hud.markers(G, cam, w, h); } Cues.draw(G, cam, w, h, this.dt || 0.016); if (!zoom) Asist.draw(G, cam); Wheel.on ? Wheel.draw(G, w, h) : Hud.crosshair(G, this.t); }
     if (Game.camp && Camp.shade > 0) { G.globalAlpha = Camp.shade; R(G, 0, 0, w, h, PAL.ink); G.globalAlpha = 1; }
     if (Secret.boxes || Secret.solids || Secret.info) Secret.draw(G, cam, w, h, this.dt || 0.016);
     screenG.drawImage(artC, 0, 0, View.cv.width, View.cv.height); if (Hud.over) screenG.drawImage(Hud.over, 0, 0, View.cv.width, View.cv.height);

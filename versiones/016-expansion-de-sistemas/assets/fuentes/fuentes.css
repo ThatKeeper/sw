@@ -1,0 +1,22 @@
+/* Tipografías del juego. Rye rotula, IM Fell English narra y cada personaje tiene la suya (js/data/voces.js). */
+@font-face { font-family: Rye; src: url(rye.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(im-fell-english.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-almendra"; src: url(almendra.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-courgette"; src: url(courgette.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-fondamento"; src: url(fondamento.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-grenze-gotisch"; src: url(grenze-gotisch.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-jim-nightshade"; src: url(jim-nightshade.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-josefin-slab"; src: url(josefin-slab.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-kalam"; src: url(kalam.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-macondo"; src: url(macondo.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-merienda"; src: url(merienda.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-metamorphous"; src: url(metamorphous.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-new-rocker"; src: url(new-rocker.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-patrick-hand"; src: url(patrick-hand.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-permanent-marker"; src: url(permanent-marker.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-playfair-display"; src: url(playfair-display.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-sedgwick-ave"; src: url(sedgwick-ave.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-smokum"; src: url(smokum.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-special-elite"; src: url(special-elite.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-uncial-antiqua"; src: url(uncial-antiqua.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "v-zilla-slab"; src: url(zilla-slab.woff2) format("woff2"); font-display: swap; }

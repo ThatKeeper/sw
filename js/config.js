@@ -16,6 +16,9 @@ const CFG = {
     flow: 34, wave: 62, waveJump: 0.68, refund: 0.35, cap: 540, show: 300, grace: 0.12, late: 0.07, window: 0.13,
     airDrag: 130, landDrag: 640,                 // cuánto se gasta la inercia empujando en su dirección
     slide: 235, slideDrag: 230,
+    grip: 62, gripSlip: 230, gripTime: 1.5,      // agarre a una pared: velocidad al empezar, al cansarse, y cuánto aguantan las botas
+    apoyo: 205, apoyoIn: 95, apoyoUp: 292,       // salto desde la pared: hacia fuera, trepando y hacia arriba (siempre menos que la coz)
+    hardFall: 176, hardTime: 0.2, buffer: 0.16,  // caída que se nota, lo que cuesta encajarla y margen de las pulsaciones adelantadas
     wall: 13, kick: 235, kickUp: 312, fade: [1, 0.7, 0.4, 0], // la misma pared, sin tocar suelo ni otra pared, cede cada vez menos
     diveAt: 45, diveV: 660, diveMax: 900,
     nudge: 5, step: 7,                           // píxeles que se perdonan al rozar una esquina por debajo o por el lado

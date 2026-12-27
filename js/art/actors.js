@@ -9,7 +9,7 @@ const Actors = {
     this.t += dt; this.v.t = Game.time; this.v.land = Math.max(0, this.v.land - dt);
     for (const e of Game.enemies) if (e.sq > 0) e.sq -= dt;
     // Pañuelo: cadena de puntos arrastrada por el cuello
-    const q = Hero.pose(p, this.v), ax = p.x * A + p.face * (Hero.lean(q) - 5), ay = p.y * A - 39 + Hero.lift(q), S = this.scarf, n = Math.min(dt, 0.033) * 60;
+    Porte.tick(dt, p); const q = Hero.pose(p, this.v), ax = p.x * A + p.face * (Hero.lean(q) - 5), ay = p.y * A - 39 + Hero.lift(q), S = this.scarf, n = Math.min(dt, 0.033) * 60;
     while (S.length < 8) S.push({ x: ax - S.length * 5, y: ay, px: ax, py: ay });
     if (Math.hypot(S[0].x - ax, S[0].y - ay) > 160) for (const s of S) { s.x = s.px = ax; s.y = s.py = ay; }
     S[0].x = ax; S[0].y = ay;
@@ -35,15 +35,15 @@ const Actors = {
     Estelas.player(p, body);
     if (p.inv > 0 && p.inv < 0.55 && p.hurtT <= 0 && p.dashT <= 0 && Math.floor(p.inv * 22) % 2) return;
     if (!p.dead) for (const [w, c, up] of [[7, PAL.ink, 0], [5, Panuelos.tones[0], 0], [3, Panuelos.tones[1], 1]]) for (let i = 1; i < this.scarf.length; i++) { const a = this.scarf[i - 1], b = this.scarf[i]; L(G, a.x, a.y - up, b.x, b.y - up, Math.max(1, w - Math.floor(i * 0.35)), c); }
-    const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
-    if (flash) for (const [a, b] of CROSS) this.put(body, x + a, y + b, { flat: PAL.ink, sq });
-    this.put(body, x, y, { sq, flat: flash }); Impacto.pose(body, x, y, { sq }, p); Anomalias.huella(body);
+    Porte.detras(p, q, x, y); const sq = this.v.land > 0 ? 0.1 : p.hurtT > 0.12 ? 0.12 : 0, flash = p.flash > 0 ? PAL.bone[4] : null;
+    if (flash) for (const [a, b] of CROSS) Porte.put(body, x + a, y + b, { flat: PAL.ink, sq }, q);
+    Porte.put(body, x, y, { sq, flat: flash }, q); Porte.correas(p, q, x, y); Impacto.pose(body, x, y, { sq }, p); Anomalias.huella(body);
     if (p.dead || p.spin > 0) { p.hand = null; return; }
     // Brazos y arma en vivo, con su propio contorno
     armG.setTransform(1, 0, 0, 1, 0, 0); armG.clearRect(0, 0, 200, 170); armG.translate(100, 130);
     const h = Hero.arms(armG, p, this.v, q); p.hand = { x: p.x + h.gx * p.face / A, y: p.y + h.gy / A };
     armSG.globalCompositeOperation = 'source-over'; armSG.clearRect(0, 0, 200, 170); armSG.drawImage(armC, 0, 0); armSG.globalCompositeOperation = 'source-in'; armSG.fillStyle = PAL.ink; armSG.fillRect(0, 0, 200, 170);
-    G.save(); G.translate(Math.round(x), Math.round(y)); if (p.face < 0) G.scale(-1, 1);
+    G.save(); G.translate(Math.round(x), Math.round(y)); if (p.face < 0) G.scale(-1, 1); Porte.brazos(G, p, q);
     for (const [a, b] of CROSS) G.drawImage(armS, a / 2 - 100, b / 2 - 130); G.drawImage(armC, -100, -130);
     if (p.whipT > 0) { // media luna del culatazo
       const k = Math.max(0, 1 - p.whipT / 0.13), r = p.ram > 0 ? 54 : 46; if (p.whipDown) { G.translate(-30, -22); G.rotate(Math.PI / 2); } const a1 = -1.6 + k * 2.5, a0 = a1 - 1.5, arc = m => { const u = [], n = 8; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; u.push(6 + Math.cos(a) * (r + m), -32 + Math.sin(a) * (r + m)); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n, d = r - i * 1.8 - m; u.push(6 + Math.cos(a) * d, -32 + Math.sin(a) * d); } return u; };

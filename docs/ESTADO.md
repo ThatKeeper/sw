@@ -35,7 +35,7 @@
 | `navegador/prologo` | Cinemática inicial, los cinco, la carreta, la captura, el despertar, la vuelta al escondite, todas las cinemáticas, los dos finales y las portadas |
 | `navegador/jefes` | Cada jefe durante un minuto simulado: arranca, cambia de fase, hace daño, no se sale y cae |
 | `navegador/trucos` | Petaca, los cuatro clics derechos, la moneda y la tienda |
-| `navegador/movimiento` | Las quince mañas: velocidades, distancias, daño y que el salto normal no ha cambiado |
+| `navegador/movimiento` | Las veintidós mañas: velocidades, distancias, daño y que el salto normal no ha cambiado |
 | `navegador/movil` | Cada control con toques reales de varios dedos, las cuatro recargas y que todo cabe en cinco pantallas |
 | `navegador/asistido` | Cada ayuda, encendida y apagada: daño, trampas, salud, velocidades, dash, saltos, levantarse, recarga, puntería, petaca, mapa y partidas con el antiguo «Recibir menos daño» |
 | `navegador/instalado`, `offline` | Se instala, abre sin red ni servidor, y la lista de archivos guardados está al día |
@@ -45,6 +45,7 @@
 | `navegador/novedades` | Portada, assets, expedientes, encargos, partidas antiguas, menú radial, voces y el modo de pruebas |
 | `navegador/graficos` | Los cuatro perfiles, que cada opción cambie la imagen, que romper cacharros no toque el mapa, reservas en un tiroteo largo, ajuste automático y pérdida de la tarjeta gráfica. `GRAFICOS=2` delante de cualquier otra prueba la repite con el perfil Alto |
 | `navegador/revancha` | Los 14 jefes en versión normal y brava, todos seguidos, caer a mitad, dejarlo y volver a la portada |
+| `navegador/expansion` | Sentidos, mecanismos, rutinas del pueblo, cámara de diálogo, orquesta, trastornos, secretos, velada, sucesos y lo roto que sigue roto. El sonido se comprueba por sus valores, no de oído |
 | `navegador/salas` | Repite el camino guardado de cada sala de maña y comprueba que entra en el tiempo de oro. Con `buscar` encuentra uno nuevo si cambias la sala |
 | `navegador/vuelta` | Qué se conserva y qué no, cada voto, los rasgos, las horas y el tiempo en todas las salas con cielo, las señales, el pueblo, los once juegos, los guiños, las muescas y el cronómetro |
 | `api`, `navegador/cuentas` | Registro, entrada, límite de intentos, recuperación, conflictos entre equipos y borrar la cuenta, contra un Postgres que arranca la propia prueba |
@@ -74,5 +75,8 @@ Un bot con puntería casi perfecta, solo el revólver y tres mejoras de vida gan
 3. Un lector de pantalla lee los menús, no la partida, que es un lienzo. En el móvil, los botones tapan parte del lado derecho; se pueden encoger y aclarar en Opciones.
 4. La fluidez en teléfonos no está medida en uno real. En la máquina de pruebas, sin tarjeta gráfica, el código propio gasta unos 2 ms por fotograma; lo demás es copiar imágenes, que en un teléfono hace la gráfica.
 5. Los perfiles Medio, Alto y Ultra no están medidos en una tarjeta gráfica de verdad. Sin ella van a unos 8 fotogramas por segundo, y por eso de fábrica se elige Bajo.
-6. Con `GRAFICOS=2` y sin tarjeta gráfica, `navegador/interfaz` puede fallar en «la tecla nueva abre el tambor»: a 8 fotogramas por segundo no le dan tiempo sus esperas.
+6. `navegador/interfaz` puede fallar en «la tecla nueva abre el tambor» si la máquina va cargada: con `GRAFICOS=2` y sin tarjeta gráfica, o con otras pruebas a la vez. No le dan tiempo sus esperas. A solas pasa.
 7. Las cajas de atrezo no sostienen a nadie. Van más oscuras que las que sí, pero alguien puede intentar subirse.
+8. La música por capas, el eco y los silencios no se han escuchado: las pruebas solo miran sus valores.
+9. Los aldeanos andan por su planta y entran por puertas cercanas. No suben escaleras ni cambian de sala paso a paso.
+10. Las zonas de trastorno cambian el peso y el paso, pero no guardan premios propios.

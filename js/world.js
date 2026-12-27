@@ -11,8 +11,8 @@ const World = {
   spawns: [[6, 22], [14, 22], [22, 22], [30, 22], [38, 24], [51, 22], [12, 18], [38, 18], [63, 17], [71, 17]]
     .map(([c, r]) => ({ x: c * T + 8, y: r * T })),
   fill(c0, r0, c1, r1, v) { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) this.grid[r * MW + c] = v; },
-  room: null, arena: true, ghost: false, objs: [],
-  resize(w, h) { MW = w; MH = h; WORLD_W = w * T; WORLD_H = h * T; if (this.grid.length !== w * h) this.grid = new Uint8Array(w * h); this.grid.fill(AIR); },
+  room: null, arena: true, ghost: false, objs: [], moviles: [],
+  resize(w, h) { this.moviles = []; MW = w; MH = h; WORLD_W = w * T; WORLD_H = h * T; if (this.grid.length !== w * h) this.grid = new Uint8Array(w * h); this.grid.fill(AIR); },
   at(c, r) { return c < 0 || c >= MW || r < 0 || r >= MH ? Rooms.outside(this.room, c, r) : this.grid[r * MW + c]; },
   solid(c, r) { return SOLID[this.at(c, r)]; },
   isPlat(c, r) { const t = this.at(c, r); return t === PLAT || (t === GHOST && this.ghost); },
@@ -43,7 +43,7 @@ const World = {
 
   update(dt) {
     for (const k of this.barrels) if (k.on && k.fuse > 0 && (k.fuse -= dt) <= 0) Game.explode(k);
-    if (!this.arena) return; const b = this.bell;
+    if (Game.camp) Artes.tick(dt); if (!this.arena) return; const b = this.bell;
     b.cd = Math.max(0, b.cd - dt); b.swing *= Math.pow(0.35, dt);
     if (this.target.hit) this.gateY = Math.min(48, this.gateY + 60 * dt);
   },
@@ -73,7 +73,7 @@ const World = {
         e.vx = 0;
       } else e.x = nx;
     }
-    const ny = e.y + e.vy * dt; e.ground = false; e.onPlat = false;
+    const ny = e.y + e.vy * dt, y0 = e.y; e.ground = false; e.onPlat = false;
     if (e.vy >= 0) {
       const r = Math.floor(ny / T), top = r * T; let land = false, plat = true;
       for (let c = Math.floor((e.x - hw) / T); c <= Math.floor((e.x + hw) / T); c++) {
@@ -84,6 +84,7 @@ const World = {
     } else if (this.boxHits(e.x - hw, ny - e.h, e.x + hw, e.y - 0.01)) {
       e.y = (Math.floor((ny - e.h) / T) + 1) * T + e.h + 0.01; e.vy = 0;
     } else e.y = ny;
+    if (this.moviles.length) Artes.pisa(e, y0);
   },
   // Recorre una línea; step(x, y) puede devolver true para detenerla.
   ray(x, y, dx, dy, max, step) {
