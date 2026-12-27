@@ -19,12 +19,15 @@ static func _arranca():
 		video = ["Vídeo", "pantalla"], graf = ["Gráficos", "fuego"], audio = ["Sonido", "sonido"], tactil = ["Táctil", "mano"],
 		controles = ["Controles", "tecla"], juego = ["Juego", "tambor"], asist = ["Asistido", "herradura"], acceso = ["Accesibilidad", "ojo"],
 	 }
-	LIST = [["fs", "video", "Pantalla completa", "on", false, "full", "El navegador la activa con la primera tecla o clic de cada visita."], [
+	LIST = [["fs", "video", "Pantalla completa", "on", false, "full", "También con F11 o Alt e Intro."]] + JS.lista(Equipo.VIDEO) + [[
 		"rs", "graf", "Resolución", "sel", 1, [[1, "La de la pantalla"], [0.75, "Tres cuartos"], [0.5, "La mitad"]],
 		"Bajarla alivia al equipo. El dibujo se ve menos nítido.",
 	], [
-		"fp", "video", "Fotogramas", "sel", 0, [[0, "Sincronizados con la pantalla"], [60, "Hasta 60"], [30, "Hasta 30"]],
-		"La sincronización vertical la pone siempre el navegador.",
+		"fp", "video", "Fotogramas", "sel", 0,
+		[
+			[0, "Sin tope"], [240, "Hasta 240"], [165, "Hasta 165"], [144, "Hasta 144"], [120, "Hasta 120"], [90, "Hasta 90"], [60, "Hasta 60"], [30, "Hasta 30"],
+		],
+		"Un tope bajo gasta menos batería y calienta menos.",
 	], [
 		"hs", "video", "Tamaño del indicador", "sel", 1, [[0.85, "Pequeño"], [1, "Normal"], [1.25, "Grande"], [1.5, "Muy grande"]],
 		"Arma, salud y Ojo Muerto durante la partida.",
@@ -73,10 +76,7 @@ static func _arranca():
 	], ["u", "audio", "Interfaz", "vol", 80, "uiv"], [
 		"tz", "tactil", "Tamaño de los botones", "sel", 1, [[0.85, "Pequeños"], [1, "Normales"], [1.12, "Grandes"], [1.25, "Muy grandes"]],
 		"Crecen desde la esquina.",
-	], ["to", "tactil", "Opacidad de los botones", "vol", 78, "topac"], ["tl", "tactil", "Cambiar de manos", "on", false, "tleft", "La palanca a la derecha y los botones a la izquierda."], ["tb", "tactil", "Vibración", "on", true, "tbuzz", "Un toque corto en cada botón. El iPhone no deja que una página vibre."], [
-		"tf", "tactil", "Pantalla completa al jugar", "on", true, "tfull",
-		"En iPhone hay que añadir el juego a la pantalla de inicio desde el menú de compartir.",
-	], ["ps", "controles", "Velocidad de la mira con mando", "vol", 50, "psens", "El ratón apunta donde está el cursor y no necesita ajuste."], ["rb", "controles", "Vibración del mando", "on", true, "rumble"], [
+	], ["to", "tactil", "Opacidad de los botones", "vol", 78, "topac"], ["tl", "tactil", "Cambiar de manos", "on", false, "tleft", "La palanca a la derecha y los botones a la izquierda."], ["tb", "tactil", "Vibración", "on", true, "tbuzz", "Un toque corto en cada botón."]] + JS.lista(Equipo.TACTIL) + [["ps", "controles", "Velocidad de la mira con mando", "vol", 50, "psens", "El ratón apunta donde está el cursor y no necesita ajuste."], ["rb", "controles", "Vibración del mando", "on", true, "rumble"]] + JS.lista(Equipo.MANDO) + JS.lista(Equipo.JUEGO) + [[
 		"ai", "juego", "Ayuda al apuntar", "sel", 0, [[0, "Ninguna"], [1, "Suave"], [2, "Fuerte"]],
 		"Corrige el tiro hacia el enemigo más centrado. Con mando siempre hay algo de ayuda.",
 	], ["gu", "juego", "Guía de recarga", "sel", 2, [[2, "Dibujos y texto"], [1, "Solo dibujos"], [0, "Oculta"]]], ["ob", "juego", "Encargo en pantalla", "sel", 1, [[2, "Siempre"], [1, "Al cambiar y al llegar"], [0, "Nunca"]]], [
@@ -89,10 +89,10 @@ static func _arranca():
 
 
 static func row(k = null):
-	return JS.busca(LIST, func(r = null): return JS.eq(JS.at(r, 0), k))
+	return JS.busca(LIST, func(r = null): return JS.eq(JS.g(r, 0), k))
 
 static func id(r = null):
-	return JS.at(r, 7) if JS.t(JS.at(r, 7)) else (JS.at(r, 5) if JS.es_txt(JS.at(r, 5)) else "opt-" + JS.s(JS.at(r, 0)))
+	return JS.g(r, 7) if JS.t(JS.g(r, 7)) else (JS.g(r, 5) if JS.es_txt(JS.g(r, 5)) else "opt-" + JS.s(JS.g(r, 0)))
 
 static func dame(k = null):
 	return now.get(JS.k(k))
@@ -101,7 +101,7 @@ static func dame(k = null):
 static func read():
 	for r in LIST:
 		var q = Dom.id(Opciones.id(r))
-		now[JS.k(JS.at(r, 0))] = q.checked if JS.eq(JS.at(r, 3), "on") else JS.num(q.value)
+		now[JS.k(JS.g(r, 0))] = q.checked if JS.eq(JS.g(r, 3), "on") else JS.num(q.value)
 
 # Perfiles: un botón pone todos los valores de la pestaña; tocar uno suelto lo convierte en Personalizado
 static func profile(i = null):
@@ -131,7 +131,7 @@ static func marks():
 	_o.textContent = ("Personalizado" if n < 0 else JS.at([
 		"Lo esencial, como siempre se vio. Para equipos modestos.", "Luz viva, sombras y resplandor.",
 		"Relieve, materiales, niebla, reflejos y escenas con foco.", "Todo al máximo. Pide una buena tarjeta gráfica.",
-	], n)) + ((" Este navegador no deja usar los efectos avanzados." if JS.t(Composicion.dead) else "") if JS.t(Composicion.context()) else " Este equipo no tiene WebGL 2: se usa la luz pintada.")
+	], n)) + ((" Este equipo no puede con los efectos avanzados." if JS.t(Composicion.dead) else "") if JS.t(Composicion.context()) else " Este equipo no tiene WebGL 2: se usa la luz pintada.")
 
 static func apply():
 	Opciones.read()
@@ -165,7 +165,7 @@ static func apply():
 	Pistas.arrows = o.get("ar")
 	Mando.sens = 0.4 + o.get("ps", NAN) / 50.0
 	Tactil.buzz = o.get("tb")
-	Tactil.full = o.get("tf")
+	Tactil.full = false
 	S.setProperty("--to", 0.25 + o.get("to", NAN) / 133.0)
 	if Tactil.size != o.get("tz") or Tactil.flip != o.get("tl"):
 		Tactil.size = o.get("tz")
@@ -180,7 +180,7 @@ static func apply():
 	FX.keep = o.get("fx")
 	Perfiles.apply(o)
 	Opciones.marks()
-	Juego.fpsMax = o.get("fp")
+	Equipo.aplica(o)
 	var dust = floori(46 * JS.num(o.get("fx")) + 0.5)
 	if Vista.res != o.get("rs") or Vista.hud != o.get("hs") or MArtPalette.ART.dust != dust:
 		Vista.res = o.get("rs")
@@ -203,15 +203,15 @@ static func load():
 	Opciones.build()
 	for r in LIST:
 		var q = Dom.id(Opciones.id(r))
-		var v = o.get(JS.k(JS.at(r, 0)))
+		var v = o.get(JS.k(JS.g(r, 0)))
 		if v == null:
 			continue
-		if JS.eq(JS.at(r, 3), "on"):
+		if JS.eq(JS.g(r, 3), "on"):
 			q.checked = not not v
 		else:
 			q.value = v
 			if JS.eq(q.value, ""):
-				q.value = JS.at(r, 4)
+				q.value = JS.g(r, 4)
 	var ok = func(c = null): return MUiControles.ACTIONS.any(func(a = null): return JS.eq(JS.at(a, 0), c))
 	for _d in [["km", Teclas.map], ["kp", Teclas.pad]]:
 		var k = JS.at(_d, 0)
@@ -240,10 +240,10 @@ static func save():
 static func reset():
 	for r in LIST:
 		var q = Dom.id(Opciones.id(r))
-		if JS.eq(JS.at(r, 3), "on"):
-			q.checked = JS.at(r, 4)
+		if JS.eq(JS.g(r, 3), "on"):
+			q.checked = JS.g(r, 4)
 		else:
-			q.value = JS.at(r, 4)
+			q.value = JS.g(r, 4)
 	Teclas.reset()
 	Opciones.keys()
 	Opciones.full(false)
@@ -259,9 +259,10 @@ static func build():
 		for k in JS.claves(P):
 			var _o = Opciones.row(k)
 			JS.put(_o, 4, JS.g(P, k))
+		Equipo.fabrica(LIST)
 	var box = Dom.id("optBody")
 	var _f = func(t = null):
-		var f = JS.v(MUiKit.el, ["fieldset", ""] + LIST.filter(func(r = null): return JS.eq(JS.at(r, 1), t)).map(func(r = null): return Opciones.control(r)))
+		var f = JS.v(MUiKit.el, ["fieldset", ""] + LIST.filter(func(r = null): return JS.eq(JS.g(r, 1), t)).map(func(r = null): return Opciones.control(r)))
 		f.dataset.tab = t
 		f.setAttribute("aria-label", JS.at(TABS.get(t), 0))
 		return f
@@ -277,6 +278,7 @@ static func build():
 		Opciones.keys()
 		Opciones.save()
 	box.querySelector("[data-tab=controles]").append(MUiKit.el("div", "keyhead", MUiKit.el("span", "", "Acción"), MUiKit.el("span", "", "Teclado y ratón"), MUiKit.el("span", "", "Mando")), JS.asigna(MUiKit.el("div", "keylist"), [{ id = "keylist" }]), Kit.btn("side", "Restablecer los controles", _f_id2, { icon = "atras" }))
+	Equipo.monta(box)
 	Opciones.keys()
 	Opciones.show(tab)
 
@@ -373,7 +375,7 @@ static func full(on = null):
 	var q = Dom.id("full")
 	var _f_no = func():
 		q.checked = not not Dom.fullscreenElement
-		Interfaz.say("Este navegador no permite la pantalla completa")
+		Interfaz.say("Este equipo no permite la pantalla completa")
 	var no = _f_no
 	if on and not Dom.fullscreenElement:
 		if JS.t(Dom.documentElement.requestFullscreen):
@@ -400,9 +402,9 @@ static func keys():
 		b[0] = Kit.btn("key", Teclas.name(Teclas.phys(c)), func(_x = null): return Opciones.ask(c, b[0], false), { snd = "uiOk" })
 		var i = Teclas.button(c)
 		var m = [null]
-		m[0] = Kit.btn("key", JS.at(Teclas.PADS, i) if JS.ge(i, 0) else "Ninguno", func(_x2 = null): return Opciones.ask(c, m[0], true), { snd = "uiOk" })
+		m[0] = Kit.btn("key", Botones.nombre(i) if JS.ge(i, 0) else "Ninguno", func(_x2 = null): return Opciones.ask(c, m[0], true), { snd = "uiOk" })
 		b[0].setAttribute("aria-label", JS.s(n) + ": " + Teclas.name(Teclas.phys(c)) + ". Cambiar tecla")
-		m[0].setAttribute("aria-label", JS.s(n) + ", mando: " + (JS.at(Teclas.PADS, i) if JS.ge(i, 0) else "ninguno") + ". Cambiar botón")
+		m[0].setAttribute("aria-label", JS.s(n) + ", mando: " + JS.s(Botones.nombre(i) if JS.ge(i, 0) else "ninguno") + ". Cambiar botón")
 		b[0].dataset.k = c
 		m[0].dataset.p = c
 		out.append(MUiKit.el("div", "keyrow", MUiKit.el("span", "", n), b[0], m[0]))
@@ -412,7 +414,7 @@ static func keys():
 static func ask(c = null, b = null, pad = null):
 	if pad and not JS.t(Mando.gp):
 		var _o = Dom.id("optNote")
-		_o.textContent = "Conecta un mando y pulsa uno de sus botones para que el navegador lo vea."
+		_o.textContent = "Conecta un mando y pulsa uno de sus botones."
 		return Sonido.play("uiNo")
 	Opciones.stop()
 	b.classList.add("ask")

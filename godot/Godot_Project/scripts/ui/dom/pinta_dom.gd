@@ -5,11 +5,20 @@ extends RefCounted
 
 static var vuelta := 0
 static var _orden := 0
-static var _filtro := Vector2.ONE ## color, brillo
+static var _filtro := Vector2.ONE ## color, brillo: lo hace un material, que alcanza también a los dibujos
+static var _telas := {}
+static func _tela() -> RID:
+	if _filtro == Vector2.ONE: return RID()
+	if not _telas.has(_filtro):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/apagado.gdshader")
+		m.set_shader_parameter("q", _filtro)
+		_telas[_filtro] = m
+	return _telas[_filtro].get_rid()
 
 static func propio(e: El, raiz: bool) -> bool:
 	var c := e.cs
-	return raiz or c.opacidad < 1.0 or c.transform != null or not c.anima.is_empty() or not c.transita.is_empty() or c.rueda or c.recorta or (c.position != "static" and c.zeta != 0) or c.position in ["absolute", "fixed"]
+	return raiz or c.opacidad < 1.0 or c.transform != null or not c.anima.is_empty() or not c.transita.is_empty() or c.rueda or c.recorta or (c.filtro and not c.filtro.begins_with("drop")) or (c.position != "static" and c.zeta != 0) or c.position in ["absolute", "fixed"]
 
 static func _nuevo(p: RID) -> RID:
 	var r := RenderingServer.canvas_item_create()
@@ -23,10 +32,13 @@ static func pinta(e: El, rid: RID, o: Vector2, raiz := false) -> void:
 	var c := e.cs
 	if c.display == "none": return
 	var p := o + Vector2(e.x, e.y)
+	var f := _filtro
+	if c.filtro and not c.filtro.begins_with("drop"): _filtro *= _lee_filtro(c.filtro)
 	if propio(e, raiz):
 		if not e.rid.is_valid(): e.rid = _nuevo(rid)
 		else: RenderingServer.canvas_item_set_parent(e.rid, rid)
 		RenderingServer.canvas_item_clear(e.rid)
+		RenderingServer.canvas_item_set_material(e.rid, _tela())
 		_orden += 1
 		RenderingServer.canvas_item_set_draw_index(e.rid, _orden + c.zeta * 100000)
 		e.vuelta = vuelta
@@ -35,8 +47,6 @@ static func pinta(e: El, rid: RID, o: Vector2, raiz := false) -> void:
 		rid = e.rid
 		p = Vector2.ZERO
 		mueve(e)
-	var f := _filtro
-	if c.filtro and not c.filtro.begins_with("drop"): _filtro *= _lee_filtro(c.filtro)
 	if not c.oculta: _caja(e, rid, p)
 	var dentro := rid
 	var q := p
@@ -46,10 +56,11 @@ static func pinta(e: El, rid: RID, o: Vector2, raiz := false) -> void:
 			e.rid_corre = _nuevo(e.rid_dentro)
 			e.rid_barra = _nuevo(e.rid)
 			RenderingServer.canvas_item_set_draw_index(e.rid_barra, 1 << 24)
-			RenderingServer.canvas_item_set_clip(e.rid_dentro, true)
 		RenderingServer.canvas_item_clear(e.rid_dentro)
 		RenderingServer.canvas_item_clear(e.rid_corre)
+		RenderingServer.canvas_item_set_clip(e.rid_dentro, true) # vaciar un dibujo le quita también el recorte
 		RenderingServer.canvas_item_set_custom_rect(e.rid_dentro, true, Rect2(c.borde[3], c.borde[0], maxf(0, e.w - c.borde[1] - c.borde[3]), maxf(0, e.h - c.borde[0] - c.borde[2])))
+		RenderingServer.canvas_item_set_material(e.rid_corre, _tela())
 		dentro = e.rid_corre
 		corre(e)
 	if not c.oculta or e.tag != "canvas": _texto(e, dentro, q)
@@ -65,10 +76,7 @@ static func _lee_filtro(t: String) -> Vector2:
 		if p.begins_with("saturate"): r.x = n
 		elif p.begins_with("brightness"): r.y = n
 	return r
-static func _col(c: Color) -> Color:
-	if _filtro == Vector2.ONE: return c
-	var l := c.r * 0.213 + c.g * 0.715 + c.b * 0.072
-	return Color((l + (c.r - l) * _filtro.x) * _filtro.y, (l + (c.g - l) * _filtro.x) * _filtro.y, (l + (c.b - l) * _filtro.x) * _filtro.y, c.a)
+static func _col(c: Color) -> Color: return c
 
 static func corre(e: El) -> void:
 	if not e.rid_corre.is_valid(): return
@@ -209,7 +217,7 @@ static func _caja(e: El, rid: RID, p: Vector2) -> void:
 		"canvas", "img":
 			var t := e.textura()
 			var Z := Rect2(I.position + Vector2(c.relleno[3], c.relleno[0]), I.size - Vector2(c.relleno[1] + c.relleno[3], c.relleno[0] + c.relleno[2]))
-			if t: RenderingServer.canvas_item_add_texture_rect(rid, Z, t.get_rid(), false, Color(_filtro.y, _filtro.y, _filtro.y))
+			if t: RenderingServer.canvas_item_add_texture_rect(rid, Z, t.get_rid(), false, Color.WHITE)
 		"input": _control(e, rid, R)
 		"select":
 			var f := c.fuente()
@@ -255,7 +263,7 @@ static func _borde(rid: RID, R: Rect2, c: Computo) -> void:
 
 static func _capa(rid: RID, R: Rect2, q: Dictionary) -> void:
 	if R.size.x < 1 or R.size.y < 1: return
-	var m := Color(_filtro.y, _filtro.y, _filtro.y)
+	var m := Color.WHITE
 	if q.tipo == "img":
 		var t: Texture2D = q.img.textura() if q.img else null
 		if t: RenderingServer.canvas_item_add_texture_rect(rid, R, t.get_rid(), true, m)

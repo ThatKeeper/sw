@@ -42,9 +42,9 @@ static func label(code = null):
 	if Mando.on:
 		var b = Teclas.button(code)
 		if b != null:
-			return JS.at(PADS, b)
+			return Botones.nombre(b)
 		if JS.eq(code, "Escape"):
-			return "Inicio"
+			return Botones.nombre(9)
 	if Tactil.on and Tactil.label(code):
 		return Tactil.label(code)
 	if JS.eq(code, "Truco"):
@@ -97,6 +97,7 @@ static func reset():
 static func paint():
 	for k in Dom.querySelectorAll("kbd[data-key]"):
 		k.textContent = Teclas.label(k.dataset.get("key"))
+		Botones.pon(k)
 
 # Sustituye «R», «clic derecho»… en los textos del juego por la tecla que toque
 static func text(s = null):

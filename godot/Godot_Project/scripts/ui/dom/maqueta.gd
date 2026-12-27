@@ -7,6 +7,12 @@ static var _max := {}
 static var _min := {}
 static var _abs: Array = [] ## pila de listas: absolutas pendientes de su contenedor
 
+static var _corridas := {} ## con desplazamiento: el tope se mira al acabar, porque a media cuenta la caja mide otra cosa
+static func acaba() -> void:
+	for e in _corridas:
+		e.scrollTop = e.scrollTop
+		e.scrollLeft = e.scrollLeft
+	_corridas.clear()
 static func empieza() -> void:
 	_max.clear()
 	_min.clear()
@@ -99,12 +105,18 @@ static func _nat_dentro(e: El, mx: bool) -> float:
 	return tope
 static func _nat_hijo(q: El, c: Computo, mx: bool) -> float:
 	if q.tag == "#": return _nat_linea(q, c, mx)
-	if _en_linea(q) and q.cs.display == "inline" and q.tag != "canvas": return _nat_linea(q, c, mx)
+	if _en_linea(q) and q.cs.display == "inline" and q.tag != "canvas" and not c.display.ends_with("flex") and c.display != "grid": return _nat_linea(q, c, mx)
 	return _natural(q, mx) + _mg(q.cs, 1, 0.0) + _mg(q.cs, 3, 0.0)
 static func _nat_linea(q: El, c: Computo, mx: bool) -> float:
 	if q.tag == "#":
 		var t := _junta(q.txt)
-		if mx or c.sin_corte: return Letras.ancho_t(c, t.strip_edges() if q.padre() and q.padre().children_.size() == 1 else t)
+		if mx or c.sin_corte:
+			t = t.strip_edges() if q.padre() and q.padre().children_.size() == 1 else t
+			var u := Letras.ancho_t(c, t)
+			if c.sin_corte or not t.contains(" "): return u
+			var suma := 0.0 # palabra a palabra, como luego se parte
+			for p in t.split(" "): suma += Letras.ancho_t(c, p) if p else 0.0
+			return maxf(u, suma + t.count(" ") * Letras.ancho_t(c, " "))
 		var r := 0.0
 		for p in t.split(" ", false): r = maxf(r, Letras.ancho_t(c, p))
 		return r
@@ -191,8 +203,7 @@ static func coloca(e: El, aw: float, ah: float, fw := -1.0, fh := -1.0, llena :=
 			dw = maxf(dw, q.x + q.w + (c.relleno[1] if q.cs.position != "absolute" else 0.0))
 			if q.cs.position != "fixed": e.alto_dentro = maxf(e.alto_dentro, q.y + q.h)
 	e.ancho_dentro = dw
-	if e.scrollTop > 0.0 and e.scrollTop > e.alto_dentro - h: e.scrollTop = e.scrollTop
-	if e.scrollLeft > 0.0 and e.scrollLeft > dw - w: e.scrollLeft = e.scrollLeft
+	if e.scrollTop > 0.0 or e.scrollLeft > 0.0: _corridas[e] = true
 
 static func _baja(e: El, d: float) -> void:
 	for l in e.lineas: l[3] += d
@@ -653,7 +664,7 @@ static func _flex_f(_e: El, L: Array, iw: float, ih: float, ox: float, oy: float
 				var hh := _tope_h(k, alto - mt - mb, ih)
 				if absf(hh - q.h) > 0.5: coloca(q, iw, ih, W[j], hh)
 				q.y = oy + y + mt
-			elif k.margen[0] == null and k.margen[2] == null: q.y = oy + y + (alto - q.h) / 2.0
+			elif k.margen[0] == null and k.margen[2] == null: q.y = oy + y + maxf(0.0, (alto - q.h) / 2.0)
 			elif k.margen[0] == null: q.y = oy + y + alto - q.h - mb
 			elif a == "center": q.y = oy + y + (alto - q.h - mt - mb) / 2.0 + mt
 			elif a in ["flex-end", "end"]: q.y = oy + y + alto - q.h - mb
@@ -768,7 +779,7 @@ static func _flex_c(_e: El, L: Array, iw: float, ih: float, ox: float, oy: float
 		var ml := _mg(k, 3, iw)
 		var mr := _mg(k, 1, iw)
 		var a := _ali(c, q)
-		if k.margen[3] == null and k.margen[1] == null: q.x = ox + (iw - q.w) / 2.0
+		if k.margen[3] == null and k.margen[1] == null: q.x = ox + maxf(0.0, (iw - q.w) / 2.0)
 		elif k.margen[3] == null: q.x = ox + iw - q.w - mr
 		elif a == "center": q.x = ox + (iw - q.w - ml - mr) / 2.0 + ml
 		elif a in ["flex-end", "end"]: q.x = ox + iw - q.w - mr

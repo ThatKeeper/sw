@@ -39,10 +39,35 @@ static func _abre(r: String):
 	if int(cab.formato) > FORMATO: return null # de una versión posterior del juego: no se toca
 	return migra(int(cab.formato), datos)
 
-## Pone al día datos escritos por versiones anteriores del formato
+## Pone al día datos escritos por versiones anteriores del formato, de una en una. El contenido de la partida se pone al día aparte, en Campana.read
 static func migra(v: int, datos: String) -> String:
-	if v < 2: datos = Marshalls.base64_to_utf8(datos) if datos.is_valid_identifier() == false and not datos.begins_with("{") and not datos.begins_with("[") and Marshalls.base64_to_utf8(datos) != "" else datos
+	while v < FORMATO:
+		match v:
+			1: datos = Marshalls.base64_to_utf8(datos) # la primera versión guardaba el texto en base 64
+		v += 1
 	return datos
+
+## Copias que se pueden recuperar, de la más nueva a la más vieja
+static func copias(k) -> Array:
+	var r := _ruta(str(k))
+	var l := []
+	for i in COPIAS:
+		var q := r + ".%d" % (i + 1)
+		var v = _abre(q)
+		if v != null and v != lee(k): l.append({ i = i + 1, fecha = _fecha(q), datos = v })
+	return l
+static func _fecha(q: String) -> float:
+	var cab = JSON.parse_string(FileAccess.get_file_as_string(q).get_slice("\n", 0))
+	return Time.get_unix_time_from_datetime_string(cab.fecha) if cab is Dictionary and cab.get("fecha") is String else float(FileAccess.get_modified_time(q))
+static func restaura(k, i: int) -> bool:
+	k = str(k)
+	var r := _ruta(k)
+	var v = _abre(r + ".%d" % i)
+	if v == null: return false
+	if _abre(r) != null: _rueda(r) # lo de ahora pasa a ser una copia más
+	_mem.erase(k)
+	guarda(k, v)
+	return lee(k) == v
 
 static func guarda(k, v):
 	k = str(k)
@@ -64,11 +89,12 @@ static func guarda(k, v):
 		return
 	falla = ""
 	if _partida(k) and _abre(r) != null and _toca_copia(r): _rueda(r)
+	elif FileAccess.file_exists(r) and _abre(r) == null: DirAccess.rename_absolute(r, r + ".ilegible") # dañada o de otra versión: se aparta, no se pisa
 	DirAccess.rename_absolute(r + ".nuevo", r)
 
 ## Una copia cada pocos minutos: si no, cinco guardados seguidos las gastarían todas
 static func _toca_copia(r: String) -> bool:
-	return not FileAccess.file_exists(r + ".1") or Time.get_unix_time_from_system() - FileAccess.get_modified_time(r + ".1") > 240
+	return not FileAccess.file_exists(r + ".1") or Time.get_unix_time_from_system() - _fecha(r + ".1") > 240
 static func _rueda(r: String):
 	for i in range(COPIAS - 1, 0, -1):
 		if FileAccess.file_exists(r + ".%d" % i): DirAccess.rename_absolute(r + ".%d" % i, r + ".%d" % (i + 1))

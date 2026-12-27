@@ -41,6 +41,7 @@ function lee(css, media) { let i = 0; while (i < css.length) { const a = css.ind
   else if (cab.startsWith('@')) continue; else { const D = {}, I = {}; for (const [o, imp] of decl(cue)) Object.assign(imp ? I : D, o); for (const s of parte(cab, ',')) { if (/::-(webkit|moz)/.test(s)) continue; const S = selector(s), p = peso(S); reglas.push({ s: S, d: D, ...(Object.keys(I).length ? { i: I } : {}), ...(media ? { m: media } : {}), p: p[0] * 10000 + p[1] * 100 + p[2], n: n++ }); } } } }
 const decl = t => parte(t, ';').map(d => { const k = d.indexOf(':'); return abre(d.slice(0, k).trim(), d.slice(k + 1).trim().replace(/\s+/g, ' ')); });
 for (const f of ['base', 'pantallas', 'fogata', 'hud', 'tactil']) lee(fs.readFileSync(path.join(R, 'css', f + '.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), '');
+lee(fs.readFileSync(path.join(__dirname, 'godot.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), ''); // añadidos de esta edición
 reglas.sort((a, b) => a.p - b.p || a.n - b.n); fs.mkdirSync(OUT, { recursive: true });
 const attrs = new Set(); JSON.stringify(reglas, (k, v) => { if (k === 'attr') v.forEach(a => attrs.add(a[0])); return v; });
 fs.writeFileSync(path.join(OUT, 'estilos.json'), '{"attrs":' + JSON.stringify([...attrs]) + ',\n"reglas":[\n' + reglas.map(r => JSON.stringify(r)).join(',\n') + '\n],\n"cuadros":' + JSON.stringify(cuadros, null, 1) + '}\n');

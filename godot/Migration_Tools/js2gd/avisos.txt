@@ -1,4 +1,4 @@
-ui/ajustes.js:102 función desconocida: removeEventListener('click', eat, true), 400); } Opts.grab('Mouse' + e.button); } }, true)
+ui/ajustes.js:103 función desconocida: removeEventListener('click', eat, true), 400); } Opts.grab('Mouse' + e.button); } }, true)
 ui.js:95 nombre desconocido: Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f =
 ui.js:95 nombre desconocido: Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f => document.fon
 ui.js:95 new desconocido: new Promise(r => setTimeout(r, 2000))]);   await Promise.race([Assets.load(), new Promise(
@@ -15,6 +15,6 @@ ui/controles.js:39 nombre desconocido: Boolean) || X || Y || RX || RY) { if (!th
 ui/tactil.js:43 nombre desconocido: history.state?.dw) history.pushState({ dw: 1 }, ''); } else this.drop(); Keys.paint(); UI.
 ui/tactil.js:43 nombre desconocido: history.pushState({ dw: 1 }, ''); } else this.drop(); Keys.paint(); UI.cache = {}; if (doc
 ui/tactil.js:53 nombre desconocido: history.pushState({ dw: 1 }, ''); if (Game.mode !== 'title') onKey({ code: 'Escape', preve
-ui/ajustes.js:69 catch con cuerpo: try { localStorage.setItem(this.KEY, JSON.stringify(o)); $('optNote').textContent = 'Guard
+ui/ajustes.js:70 catch con cuerpo: try { localStorage.setItem(this.KEY, JSON.stringify(o)); $('optNote').textContent = 'Guard
 ui/mapa.js:64 new desconocido: new AbortController()).signal });     let pinch = 0, flip = null; box.addEventListener('to
 secreto.js:6 catch con cuerpo: try { return !!localStorage.getItem(this.KEY); } catch { return this.mem; } },   key(e) { 

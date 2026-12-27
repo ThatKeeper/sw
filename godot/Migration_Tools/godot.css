@@ -1,0 +1,13 @@
+/* Lo que solo existe en la edición de Godot: copias de seguridad, botones de mando dibujados y colocación de los botones táctiles */
+.copias { display: flex; flex-wrap: wrap; gap: .4rem; padding: .1rem 0 .3rem .6rem; }
+.copias small { width: 100%; color: var(--dim); }
+kbd.boton { padding: 0; border: 0; background: none; box-shadow: none; vertical-align: middle; line-height: 1; }
+kbd.boton canvas { display: block; margin: 0 auto; height: 1.9em; image-rendering: pixelated; }
+.keygroup li { align-items: center; }
+.dispone { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem 0; }
+#coloca { position: fixed; inset: 0; z-index: 60; display: none; background: #0b0608e0; touch-action: none; }
+#coloca.on { display: block; }
+#coloca > canvas { position: absolute; image-rendering: pixelated; }
+#coloca > canvas.sel { outline: 2px solid #f5a623; }
+#coloca .mandos { position: absolute; left: 50%; top: 1.2rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; width: 46rem; max-width: 60%; }
+#coloca p { width: 100%; text-align: center; margin: 0; color: var(--bone); font: 1.05rem/1.35 var(--f-body); }

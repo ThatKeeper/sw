@@ -236,7 +236,7 @@ static func view(room = null, w = 112, h = 72):
 	for i in 8:
 		MArtPixel.R(g, 0, h * i / 8.0, w, h / 8.0 + 1, JS.at(sky, i) if B.get("sky") else JS.at(B.get("bg"), min(2, i >> 2))[0] if B.get("bg") != null else "#1b120e")
 	for i2 in [0, 1]:
-		var im = Recursos.sheets.get((("fondo:" + JS.s(key)) + "-") + JS.s(i2))
+		var im = Recursos.back((JS.s(key) + "-") + JS.s(i2))
 		if not im:
 			continue
 		var s = 0.42 if B.get("sky") else 0.3

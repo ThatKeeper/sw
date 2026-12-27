@@ -251,6 +251,7 @@ static func _coloca(r: El) -> void:
 		Maqueta._abs = [[]]
 		Maqueta.coloca(r, innerWidth, innerHeight, -1, -1, true)
 	Maqueta._cierra(documentElement)
+	Maqueta.acaba()
 	PintaDom.vuelta += 1
 	PintaDom._orden = 0
 	PintaDom.pinta(r, raiz, Vector2.ZERO, true)
@@ -429,6 +430,11 @@ static func raton(p: Vector2, q: String, ev: Evento) -> void:
 				if b and b.contains(o): pulsa(b) if not b.disabled else null
 				elif b == null: o.dispatchEvent(_copia(ev, "click"))
 			_arrastra = null
+## Al levantar el dedo no queda nada «debajo del cursor»
+static func sin_raton() -> void:
+	var a := encima
+	encima = []
+	for y in a: toca(y)
 static var _arrastra: El = null
 static var _desde := Vector2.ZERO
 static var _tirado := false
@@ -485,7 +491,7 @@ static func tecla(ev: Evento, letra: String) -> bool:
 # ---- Ventana ----
 static func pantalla_completa(si: bool) -> void:
 	if OS.has_feature("mobile"): return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if si else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_mode(Equipo.modo_completo() if si else DisplayServer.WINDOW_MODE_WINDOWED)
 	fullscreenElement = documentElement if si else null
 	documentElement.dispatchEvent(Evento.new("fullscreenchange", { bubbles = true }))
 static func exitFullscreen(): pantalla_completa(false); return null

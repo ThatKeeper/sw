@@ -82,6 +82,7 @@ static func meter(v = null, max_ = null, tone = "bronce"):
 static func kbd(code = null):
 	var k = MUiKit.el("kbd", "", Teclas.label(code))
 	k.dataset.key = code
+	Botones.pon(k)
 	return k
 
 static func stat(icon = null, tone = null, txt = null):

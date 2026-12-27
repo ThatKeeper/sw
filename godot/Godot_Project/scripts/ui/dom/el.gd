@@ -439,6 +439,15 @@ func propia() -> Transform2D:
 	var t := Transform2D(0, Vector2(x, y))
 	if cs and (cs.transform or anim or trans): t = t * PintaDom.giro(self)
 	return t
+## La caja sin contar los giros ni las entradas en marcha
+func caja_quieta() -> Dictionary:
+	_coloca()
+	var t := Vector2(x, y)
+	var p := padre()
+	while p:
+		t += Vector2(p.x - p.scrollLeft, p.y - p.scrollTop)
+		p = p.padre()
+	return { left = t.x, top = t.y, width = w, height = h }
 func getBoundingClientRect() -> Dictionary:
 	_coloca()
 	var r := caja()

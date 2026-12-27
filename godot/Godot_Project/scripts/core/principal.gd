@@ -32,12 +32,15 @@ func _ready() -> void:
 	Sonido._arranca()
 	Vista.screenG.hacia(_escena.get_canvas_item())
 
+var _alto := 0.0 ## para probar: puntos de alto
 func _mide() -> void:
 	var t := Vector2(get_window().size)
 	if t.x < 8 or t.y < 8: return
 	escala = 1.0
-	if Navegador.tactil:
-		escala = maxf(1.0, minf(t.x, t.y) / 400.0)
+	if Navegador.tactil: # como un teléfono en el navegador: unos 400 puntos de alto en el móvil y hasta 760 en una tableta
+		var pulgadas := minf(t.x, t.y) / maxf(72.0, DisplayServer.screen_get_dpi()) if _alto <= 0.0 else 0.0
+		escala = maxf(1.0, minf(t.x, t.y) / (_alto if _alto > 0.0 else clampf(pulgadas * 150.0, 400.0, 760.0)))
+	Equipo.bordes(escala)
 	_interfaz.scale = Vector2.ONE * escala
 	Dom.ventana_mide(t.x / escala, t.y / escala, escala)
 	if _en_marcha:
@@ -66,10 +69,12 @@ func _arranca() -> void:
 		_paso += 1
 	if _paso < ArranqueDatos.PASOS: return
 	var t0 := Time.get_ticks_msec()
+	Equipo.arranca()
 	MUi.boot()
 	Sonido.init()
 	print_verbose("arranque: %d ms" % (Time.get_ticks_msec() - t0))
 	_en_marcha = true
+	JS.setTimeout(Equipo.avisa, 1500)
 	listo.emit()
 
 ## Se va del juego. Todo lo guardado ya está en disco (cada escritura cierra su archivo), así que termina el proceso de golpe:

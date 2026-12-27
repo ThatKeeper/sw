@@ -10,10 +10,10 @@ static func _arranca():
 	Opciones._arranca()
 	JS.addEventListener("mousedown", _f, true)
 	Dom.addEventListener("fullscreenchange", _f_2)
-	_paso_19165()
+	_paso_19091()
 
 
-static func _paso_19165():
+static func _paso_19091():
 	for k in ["pointerdown", "keydown"]:
 		JS.addEventListener(k, _f_4)
 

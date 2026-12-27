@@ -21,7 +21,7 @@ const COMPAT = {
   Vista: { s: FLT, w: INT, h: INT, sx: FLT, sy: FLT, W: FLT, H: FLT, res: FLT, hud: FLT, off: FLT, ox: FLT, oy: FLT, cv: El, g: L, fit: fn(NUL) },
 };
 // singletons escritos a mano: nombre en JS -> clase en Godot
-const HECHOS = { Input: 'Entrada', Sfx: 'Sonido', Assets: 'Recursos', Orquesta: 'Orquesta', Compo: 'Composicion', Cloud: 'Nube', Perfil: 'Perfil', Cues: 'Pistas', View: 'Vista', Reel: 'Carrete', document: 'Dom' };
+const HECHOS = { Input: 'Entrada', Sfx: 'Sonido', Assets: 'Recursos', Orquesta: 'Orquesta', Compo: 'Composicion', Cloud: 'Nube', Perfil: 'Perfil', Equipo: 'Equipo', Botones: 'Botones', Cues: 'Pistas', View: 'Vista', Reel: 'Carrete', document: 'Dom' };
 const N = fn(NUL), En = nul(obj('Enemy')), Q = T(K.DICT);
 const TIPOS = {
   Sonido: { from: En, ctx: BOOL, quiet: BOOL, heat: FLT, theme: STR, menu: STR, names: arr(STR), step: INT, vol: FLT, musicVol: FLT, out: ANY, init: N, buses: N, foe: N, noise: N, place: N, play: N, scene: N, setVol: N, talk: N, tone: N, ambience: N, menuTheme: N },
@@ -59,7 +59,23 @@ module.exports = {
     'campaign/dialogo.js': [[/typeof script === 'string' \? SCRIPTS\[script\]/, "script === 'censo' ? Pueblo.census() : typeof script === 'string' ? SCRIPTS[script]"]], // el censo se escribe al leerlo
     'ui/cuadernos.js': [[/\(m\.reward \|\| \[\]\)\.map\(r => \{ const \[k, v\]/, "(m.reward || []).map(r => { const [k, v = '']"]],
     // En la web, abrir el mapa dentro de una sala de maña rompía: ninguna puerta lleva a ella. Se marca la última hoguera
-    'ui/mapa.js': [[/here\(\) \{ const r = Camp\.room,/, 'here() { const r = Camp.room.trial ? ROOMS[Camp.S.rest.room] : Camp.room,'], [/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
+    // Opciones propias de un programa instalado: ventana, sincronización, idioma, mandos, disposición táctil y copias de seguridad
+    'ui/ajustes.js': [
+      [/'El navegador la activa con la primera tecla o clic de cada visita\.'\],/, "'También con F11 o Alt e Intro.'],\n    ...Equipo.VIDEO,"],
+      [/\[\[0, 'Sincronizados con la pantalla'\], \[60, 'Hasta 60'\], \[30, 'Hasta 30'\]\], 'La sincronización vertical la pone siempre el navegador\.'/, "[[0, 'Sin tope'], [240, 'Hasta 240'], [165, 'Hasta 165'], [144, 'Hasta 144'], [120, 'Hasta 120'], [90, 'Hasta 90'], [60, 'Hasta 60'], [30, 'Hasta 30']], 'Un tope bajo gasta menos batería y calienta menos.'"],
+      [/ El iPhone no deja que una página vibre\./, ''], [/, \['tf', 'tactil'.*?\],$/m, ', ...Equipo.TACTIL,'],
+      [/\['ai', 'juego'/, "...Equipo.MANDO, ...Equipo.JUEGO, ['ai', 'juego'"],
+      [/ Touch\.full = o\.tf;/, ' Touch.full = false;'], [/ Game\.fpsMax = o\.fp;/, ' Equipo.aplica(o);'],
+      [/Keys\.PADS\[i\]/g, 'Botones.nombre(i)'], [/ para que el navegador lo vea/, ''], [/El navegador no deja guardar las opciones/, 'No se han podido guardar las opciones'], [/Este navegador no permite la pantalla completa/, 'Este equipo no permite la pantalla completa'],
+      [/' Este navegador no deja usar los efectos avanzados\.'/, "' Este equipo no puede con los efectos avanzados.'"],
+      [/(this\.row\(k\)\[4\] = P\[k\];)/, '$1 Equipo.fabrica(this.LIST);'], [/( this\.keys\(\); this\.show\(this\.tab\);)/, ' Equipo.monta(box);$1'],
+    ],
+    'ui/controles.js': [[/return this\.PADS\[b\]; if \(code === 'Escape'\) return 'Inicio';/, "return Botones.nombre(b); if (code === 'Escape') return Botones.nombre(9);"], [/k\.textContent = this\.label\(k\.dataset\.key\);/, 'k.textContent = this.label(k.dataset.key); Botones.pon(k);'], [/Math\.abs\(v\) < 0\.28/, 'Math.abs(v) < Equipo.muerta']],
+    'ui/kit.js': [[/k\.dataset\.key = code; return k;/, 'k.dataset.key = code; Botones.pon(k); return k;']],
+    'ui/tactil.js': [[/const s = getComputedStyle\(this\.probe\), n = k => parseFloat\(s\[k\]\) \|\| 0;/, 'const n = k => Equipo.borde(k);'], [/const n = Math\.hypot\(this\.x, this\.y\), on = n > 0\.28/, 'const n = Math.hypot(this.x, this.y), on = n > Equipo.palanca'], [/far > this\.U \* 0\.3/, 'far > this.U * Equipo.arrastre']],
+    'portada.js': [[/return el\('div', 'slotrow', big, x\);/, "return Equipo.ranura(n, el('div', 'slotrow', big, x));"]],
+    'ui/materiales.js': [[/Assets\.sheets\['fondo:' \+ key \+ '-' \+ i\]/, "Assets.back(key + '-' + i)"]], // los fondos se cargan al pedirlos
+    'ui/mapa.js': [[/B = box\.getBoundingClientRect\(\), Q = q\.getBoundingClientRect\(\)/, 'B = box.caja_quieta(), Q = q.caja_quieta()'], [/here\(\) \{ const r = Camp\.room,/, 'here() { const r = Camp.room.trial ? ROOMS[Camp.S.rest.room] : Camp.room,'], [/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
     'bosses.js': [[/^  (cuervo|horror|custodio)\((dt[^)]*)\)/gm, '  $1Suyo($2)']],
     'boss-ventura.js': [[/^  ventura\((dt[^)]*)\)/gm, '  venturaSuyo($1)']],
     'bravos.js': [[/return f\.call\(e, dt, p, dx, dy, ad\)/, 'return e[f](dt, p, dx, dy, ad)'], [/^for \(const k of \['cuervo'.*$/m, 'Object.assign(Enemy.prototype, {\n' + ['cuervo', 'horror', 'custodio', 'ventura'].map(k => `  ${k}(dt, p, dx, dy, ad) { return this.plus ? Bravo.own(this, '${k}Suyo', dt, p, dx, dy, ad) : this.${k}Suyo(dt, p, dx, dy, ad); },`).join('\n') + '\n});']],

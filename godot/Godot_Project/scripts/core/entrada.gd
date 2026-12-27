@@ -89,6 +89,9 @@ static func suceso(e: InputEvent, escala: float) -> void:
 	if e is InputEventKey:
 		var c := codigo(e)
 		if c == "": return
+		if e.pressed and not e.echo and (c == "F11" or (c in ["Enter", "NumpadEnter"] and e.alt_pressed)):
+			Opciones.full(Dom.fullscreenElement == null)
+			return
 		if e.pressed:
 			var ev := Evento.new("keydown", { bubbles = true, isTrusted = true, code = c, key = nombre(e), repeat = e.echo, ctrlKey = e.ctrl_pressed, shiftKey = e.shift_pressed, altKey = e.alt_pressed, metaKey = e.meta_pressed })
 			(Dom.activeElement if Dom.activeElement else Dom.body).dispatchEvent(ev)
@@ -96,12 +99,18 @@ static func suceso(e: InputEvent, escala: float) -> void:
 			if _escribiendo() and not c in ["Escape", "ArrowUp", "ArrowDown"]:
 				Dom.tecla(ev, char(e.unicode) if e.unicode else "")
 				return
+			if Colocador.abierto():
+				if c == "Escape": Colocador.atras()
+				return
 			Mando.use(false)
 			Tactil.use(false)
 			if not onKey(ev): Dom.tecla(ev, "")
 		else:
 			Dom.ventana.dispatchEvent(Evento.new("keyup", { code = c, key = nombre(e) }))
 			release(Teclas.of(c))
+		return
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:
+		_dedo(e, e.position / escala, listo)
 		return
 	if e is InputEventMouse:
 		if e.device == InputEvent.DEVICE_ID_EMULATION: return
@@ -142,6 +151,53 @@ static func suceso(e: InputEvent, escala: float) -> void:
 			my = p.y
 			press(Teclas.of("Mouse" + str(ev.button)))
 
+# ---- Dedos ----
+static var _dedos := {} ## número -> { x, y, juego }
+static var _guia := -1 ## el dedo que hace de ratón en los menús
+static func _lista(ids: Array) -> Array:
+	return ids.map(func(i): return { identifier = i, clientX = _dedos[i].x, clientY = _dedos[i].y })
+static func _dedo(e: InputEvent, p: Vector2, listo: bool) -> void:
+	var i: int = e.index
+	var nuevo: bool = e is InputEventScreenTouch and e.pressed
+	var fin: bool = e is InputEventScreenTouch and not e.pressed
+	if nuevo:
+		Mando.use(false)
+		if listo and not Tactil.on: Tactil.use(true)
+		var en := Dom.bajo(p)
+		_dedos[i] = { x = p.x, y = p.y, juego = listo and Juego.mode == "play" and (en == null or en == Tactil.box or Tactil.box.contains(en) or not en.closest("button, input, select, .screen")), en = en }
+	elif not _dedos.has(i): return
+	var d: Dictionary = _dedos[i]
+	d.x = p.x
+	d.y = p.y
+	var ev := Evento.new("touchstart" if nuevo else ("touchcancel" if e.is_canceled() else "touchend") if fin else "touchmove", { bubbles = true, isTrusted = true, clientX = p.x, clientY = p.y })
+	ev.changedTouches = _lista([i])
+	ev.touches = _lista(_dedos.keys().filter(func(k): return k != i or not fin))
+	if fin: _dedos.erase(i)
+	if d.juego:
+		match ev.type:
+			"touchstart": Tactil.start(ev)
+			"touchmove": Tactil.move(ev)
+			_: Tactil.end(ev)
+		return
+	if d.en: d.en.dispatchEvent(ev)
+	# Fuera de la partida el primer dedo toca, arrastra y desplaza
+	if nuevo and _guia < 0: _guia = i
+	if _guia != i: return
+	if _dedos.size() > 1: return # dos dedos en el mapa: acercar, no arrastrar
+	var q := Evento.new("", { clientX = p.x, clientY = p.y, isTrusted = true, pointerType = "touch", pointerId = i, buttons = 0 if fin else 1 })
+	if not nuevo and not fin:
+		q.movementX = e.relative.x
+		q.movementY = e.relative.y
+		Dom.raton(p, "mousemove", q)
+		return
+	if nuevo:
+		Dom.raton(p, "mousedown", q)
+		if listo and Juego.mode == "cine" and (Dom.pulsado == null or Dom.pulsado.tag != "button"): Cine.next()
+	else:
+		_guia = -1
+		Dom.raton(p, "mouseup", q)
+		Dom.sin_raton()
+
 ## La ventana pierde el foco o la app pasa a segundo plano: se guarda y se pausa
 static func se_va(oculta: bool) -> void:
 	if not Dom.body.classList.contains("ready"): return
@@ -157,4 +213,5 @@ static func vuelve() -> void:
 	Dom.documentElement.dispatchEvent(Evento.new("visibilitychange"))
 ## El botón «atrás» de Android hace lo mismo que Escape
 static func atras() -> void:
+	if Colocador.abierto(): return Colocador.atras()
 	onKey({ code = "Escape", repeat = false, target = Dom.activeElement })

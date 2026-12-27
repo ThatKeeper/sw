@@ -125,7 +125,7 @@ static func slots():
 		x[0] = Kit.btn("danger", "Borrar", _f_x, { snd = "" })
 		x[0].classList.add("del")
 		x[0].setAttribute("aria-label", "Borrar la partida de la ranura " + JS.s(n))
-		return MUiKit.el("div", "slotrow", big, x[0])
+		return Equipo.ranura(n, MUiKit.el("div", "slotrow", big, x[0]))
 	var row = _f_row
 	JS.v(Dom.id("slots").replaceChildren, [1, 2, 3].map(func(n2 = null): return row.call(n2, Campana.read(n2))) + ([row.call("pruebas", Campana.read("pruebas"), "Partida de pruebas")] if Secret.on else []))
 

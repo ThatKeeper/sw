@@ -2,7 +2,7 @@ class_name Navegador
 extends RefCounted
 ## Lo que el juego quiere saber del aparato en el que está.
 
-static var tactil := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+static var tactil := "--tactil" in OS.get_cmdline_user_args() or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 static var maxTouchPoints := 5 if tactil else 0
 static var hardwareConcurrency := OS.get_processor_count()
 static var connection = null
@@ -18,7 +18,9 @@ static func vibrate(ms = 0):
 static func getGamepads(): return mandos()
 
 const BOTONES := [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -1, -2, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_GUIDE]
+static var _de_prueba = null ## un mando fingido, para las pruebas
 static func mandos() -> Array:
+	if _de_prueba != null: return [_de_prueba]
 	var r := []
 	for i in Input.get_connected_joypads():
 		var b := []

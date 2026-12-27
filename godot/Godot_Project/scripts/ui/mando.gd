@@ -58,7 +58,7 @@ static func poll(dt = null):
 				Entrada.release(c)
 			Mando.held = null
 		return
-	var dead = func(v = null): return 0 if abs(JS.num(v)) < 0.28 else v
+	var dead = func(v = null): return 0 if JS.lt(abs(JS.num(v)), Equipo.muerta) else v
 	var X = dead.call(JS.g(JS.g(p, "axes"), 0) if JS.t(JS.g(JS.g(p, "axes"), 0)) else 0)
 	var Y = dead.call(JS.g(JS.g(p, "axes"), 1) if JS.t(JS.g(JS.g(p, "axes"), 1)) else 0)
 	var RX = dead.call(JS.g(JS.g(p, "axes"), 2) if JS.t(JS.g(JS.g(p, "axes"), 2)) else 0)

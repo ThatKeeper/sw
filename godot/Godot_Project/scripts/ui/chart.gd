@@ -478,10 +478,10 @@ static func view():
 	var box2 = MUiKit.el("div", "mapbox", pan)
 	var _f_spot = func():
 		var q = cur[0] if cur[0] != null else pan
-		var B = box2.getBoundingClientRect()
-		var Q = JS.metodo(q, "getBoundingClientRect", [])
-		box2.scrollLeft += JS.num(JS.mas(JS.g(Q, "left"), JS.num(JS.g(Q, "width")) / 2.0)) - B.get("left", NAN) - B.get("width", NAN) / 2.0
-		box2.scrollTop += JS.num(JS.mas(JS.g(Q, "top"), JS.num(JS.g(Q, "height")) / 2.0)) - JS.num(B.get("top")) - B.get("height", NAN) / 2.0
+		var B = box2.caja_quieta()
+		var Q = JS.metodo(q, "caja_quieta", [])
+		box2.scrollLeft += JS.num(JS.mas(JS.g(Q, "left"), JS.num(JS.g(Q, "width")) / 2.0)) - JS.num(JS.g(B, "left")) - JS.num(JS.g(B, "width")) / 2.0
+		box2.scrollTop += JS.num(JS.mas(JS.g(Q, "top"), JS.num(JS.g(Q, "height")) / 2.0)) - JS.num(JS.g(B, "top")) - JS.num(JS.g(B, "height")) / 2.0
 	var spot = _f_spot
 	var _f_zoom = func(z = null):
 		Chart.zoom = z

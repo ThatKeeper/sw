@@ -280,53 +280,49 @@ static func screen():
 	JS.metodo(JS.metodo(JS.metodo(r, "call", [Dom.documentElement, { navigationUI = "hide" }]), "then", [_f_navigationUI]), "catch", [func(): pass])
 
 static func measure():
-	var s = JS.getComputedStyle(probe)
-	var _f_n = func(k = null):
-		var _t = JS.decimal(JS.g(s, k))
-		return _t if _t else 0
-	var n = _f_n
+	var n = func(k = null): return Equipo.borde(k)
 	Tactil.in_ = { l = n.call("paddingLeft"), r = n.call("paddingRight"), t = n.call("paddingTop"), b = n.call("paddingBottom") }
 	Tactil.W = Dom.innerWidth
 	Tactil.H = Dom.innerHeight
-	var wide = W - in_.get("l", NAN) - in_.get("r", NAN)
+	var wide = W - JS.num(in_.get("l")) - JS.num(in_.get("r"))
 	Tactil.U = min(MWorld.clamp(H * 0.17, 46, 92), wide / 11.2) * size
 	var U2 = U
 	var f = flip
-	var L = in_.get("l", NAN) + 6
-	var R_ = in_.get("r", NAN) + 6
-	var T_ = in_.get("t", NAN) + 6
-	var B_ = max(6, in_.get("b", NAN) * 0.6)
-	for k2 in PLACE:
-		var _d = PLACE.get(k2)
+	var L = JS.mas(in_.get("l"), 6)
+	var R_ = JS.mas(in_.get("r"), 6)
+	var T_ = JS.mas(in_.get("t"), 6)
+	var B_ = max(6, JS.num(in_.get("b")) * 0.6)
+	for k in PLACE:
+		var _d = PLACE.get(k)
 		var x2 = JS.at(_d, 0)
 		var y2 = JS.at(_d, 1)
 		var r = JS.at(_d, 2)
-		var b = B.get(k2)
+		var b = B.get(k)
 		var left = JS.lt(x2, 0) != f
 		var dx = abs(JS.num(x2)) * U2
-		b.x = L + dx if left else W - R_ - dx
-		b.y = T_ - JS.num(y2) * U2 if JS.lt(y2, 0) else H - B_ - JS.num(y2) * U2
+		b.x = JS.mas(L, dx) if left else W - JS.num(R_) - dx
+		b.y = JS.num(T_) - JS.num(y2) * U2 if JS.lt(y2, 0) else H - B_ - JS.num(y2) * U2
 		b.r = JS.num(r) * U2
 		var d = b.get("r", NAN) * 60 / 26.0
-		b.get("c").style.cssText = "width:" + JS.s(d) + "px;height:" + JS.s(d) + "px;left:" + JS.s(b.get("x", NAN) - d / 2.0) + "px;top:" + JS.s(b.get("y", NAN) - d / 2.0) + "px"
-	Tactil.home = { x = W - R_ - 1.5 * U2 if f else L + 1.5 * U2, y = H - B_ - 1.4 * U2 }
+		b.get("c").style.cssText = "width:" + JS.s(d) + "px;height:" + JS.s(d) + "px;left:" + JS.s(JS.num(b.get("x")) - d / 2.0) + "px;top:" + JS.s(b.get("y", NAN) - d / 2.0) + "px"
+	Tactil.home = { x = W - JS.num(R_) - 1.5 * U2 if f else JS.mas(L, 1.5 * U2), y = H - B_ - 1.4 * U2 }
 	for _d2 in [[base, 2.3], [pomo, 1.05]]:
 		var c = _d2[0]
-		var k3 = _d2[1]
-		c.style.height = JS.s(k3 * U2) + "px"
+		var k2 = _d2[1]
+		c.style.height = JS.s(k2 * U2) + "px"
 		c.style.width = c.style.height
 	Tactil.knob()
 	var S = Dom.documentElement.style
 	S.setProperty("--tu", JS.s(U2) + "px")
-	S.setProperty("--pc", JS.s(R_ + 5.1 * U2 + (W - L - 2.7 * U2 - R_ - 5.1 * U2) / 2.0 if f else (L + 2.7 * U2 + W - R_ - 5.1 * U2) / 2.0) + "px")
-	for k4 in in_:
-		S.setProperty("--in-" + k4, JS.s(in_.get(k4)) + "px")
+	S.setProperty("--pc", JS.s(JS.mas(JS.mas(R_, 5.1 * U2), (W - JS.num(L) - 2.7 * U2 - JS.num(R_) - 5.1 * U2) / 2.0) if f else (JS.num(JS.mas(JS.mas(L, 2.7 * U2), W)) - JS.num(R_) - 5.1 * U2) / 2.0) + "px")
+	for k3 in in_:
+		S.setProperty("--in-" + k3, JS.s(in_.get(k3)) + "px")
 
 static func knob():
 	var s = stick if stick != null else home
 	var U2 = U
-	base.style.transform = "translate(" + JS.s(s.get("x", NAN) - U2 * 1.15) + "px, " + JS.s(s.get("y", NAN) - U2 * 1.15) + "px)"
-	pomo.style.transform = "translate(" + JS.s(s.get("x", NAN) + x * U2 * 0.75 - U2 * 0.525) + "px, " + JS.s(s.get("y", NAN) + y * U2 * 0.75 - U2 * 0.525) + "px)"
+	base.style.transform = "translate(" + JS.s(JS.num(s.get("x")) - U2 * 1.15) + "px, " + JS.s(s.get("y", NAN) - U2 * 1.15) + "px)"
+	pomo.style.transform = "translate(" + JS.s(JS.num(JS.mas(s.get("x"), x * U2 * 0.75)) - U2 * 0.525) + "px, " + JS.s(s.get("y", NAN) + y * U2 * 0.75 - U2 * 0.525) + "px)"
 	box.classList.toggle("go", not not stick != null)
 
 # --- Dedos ---
@@ -338,7 +334,7 @@ static func hit(x2 = null, y2 = null, slack = 1.18):
 		var b = B.get(k)
 		if b.get("off"):
 			continue
-		var d = JS.hypot(x2 - b.get("x", NAN), y2 - b.get("y", NAN)) / b.get("r", NAN)
+		var d = JS.hypot(x2 - JS.num(b.get("x")), y2 - b.get("y", NAN)) / b.get("r", NAN)
 		if d < slack and (not best != null or d < best.get("d", NAN)):
 			best = { b = b, d = d }
 	return best.get("b") if best != null else best
@@ -377,7 +373,7 @@ static func start(e = null):
 		if mine and not stick != null and JS.gt(y2, H * 0.3) and not (Ojo.on and Ojo.under(Tactil.world(x2, y2)) != null):
 			var U2 = U
 			var m = U2 * 0.9
-			Tactil.stick = { x = MWorld.clamp(x2, in_.get("l", NAN) + m, W - in_.get("r", NAN) - m), y = MWorld.clamp(y2, m, H - m * 0.8), id = JS.g(t2, "identifier") }
+			Tactil.stick = { x = MWorld.clamp(x2, JS.mas(in_.get("l"), m), W - JS.num(in_.get("r")) - m), y = MWorld.clamp(y2, m, H - m * 0.8), id = JS.g(t2, "identifier") }
 			f2.stick = true
 			Tactil.steer(x2, y2)
 			continue
@@ -407,7 +403,7 @@ static func move(e = null):
 		var dy = f.get("y", NAN) - f.get("y0", NAN)
 		var far = JS.hypot(dx, dy)
 		if f.get("free") or f.get("b") != null and f.get("b").get("k") == "fuego":
-			if far > U * 0.3 or aim != null and JS.eq(aim.get("f"), f):
+			if far > U * JS.num(Equipo.arrastre) or aim != null and JS.eq(aim.get("f"), f):
 				Tactil.aim = { f = f, a = atan2(dy, dx) }
 			continue
 		if f.get("b") != null and "salto dash culata".contains(f.get("b").get("k")):
@@ -477,7 +473,7 @@ static func steer(x2 = null, y2 = null):
 # La palanca pulsa como una cruceta de ocho direcciones
 static func keys():
 	var n = JS.hypot(x, y)
-	var on2 = n > 0.28
+	var on2 = JS.gt(n, Equipo.palanca)
 	var X = x / n if on2 else 0
 	var Y = y / n if on2 else 0
 	var want = { KeyA = X < -0.38, KeyD = X > 0.38, KeyS = Y > 0.5 and n > 0.5, KeyW = Y < -0.5 and JS.gt(JS.g(B.get("dash"), "down"), 0) }
@@ -796,8 +792,8 @@ static func hud(g = null, t = null, w = null, h = null):
 	var p = Juego.player
 	var u = JS.num(Vista.dpr) / Vista.s * MArtPixel.A / Vista.hud
 	var f = flip
-	var l = in_.get("l", NAN) * u
-	var r = in_.get("r", NAN) * u
+	var l = JS.num(in_.get("l")) * u
+	var r = JS.num(in_.get("r")) * u
 	var _f_go = func(x2 = null, y2 = null, fn = null):
 		g.save()
 		g.translate(floori(x2 + 0.5), y2)
