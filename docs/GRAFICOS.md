@@ -37,6 +37,15 @@ El juego sigue dibujando con Canvas 2D. Si la tarjeta gráfica lo permite, `Comp
 - Cada opción debe cambiar la imagen: lo mide `tests/navegador/graficos.js`.
 - `Compo.fail` apaga lo avanzado y el juego sigue en 2D. Si se pierde la tarjeta gráfica y vuelve, se rehace solo.
 
+## Qué cuesta y cómo se ahorra
+Medido sin tarjeta gráfica, que sirve para comparar entre sí y no como fluidez real. El código propio ronda los 3 ms por fotograma; lo caro son los sombreadores.
+- Relieve y rincones de las paredes (`muros`) y su sombra al sol (`tapasol`) se calculan una vez por sala, a cuatro puntos por casilla.
+- Cada luz tantea tres puntos de su sombra: solo la penumbra hace la cuenta entera.
+- La composición no calcula el fondo ni el decorado que quedan tapados.
+- El agua se dibuja solo alrededor de las charcas.
+- Los sombreadores se encargan todos a la vez, para no compilar a mitad de partida.
+- Las líneas de tensión se pintan en memoria 24 veces por segundo, y el cielo comparte cálculo entre regiones.
+
 ## Añadir
 - **Una luz**: `Luces.spark(x, y, radio, color, fuerza, segundos)` si es un instante; dentro de `Luces.gather` si es fija.
 - **Un material**: fila en `Materia.FISICO` y su respuesta al disparo en `Impactos`.

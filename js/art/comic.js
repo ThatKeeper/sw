@@ -38,9 +38,18 @@ const VFX = {
     this.add(big ? 0.48 : 0.4, (g, k) => { const s = k < 0.1 ? 1.25 : 1, w = c.width * s, h = c.height * s; if (k > 0.8 && Math.floor(k * 40) % 2) return; g.drawImage(c, Math.round(x * A - w / 2 + dx), Math.round(y * A - h - 20 - Math.min(1, k * 5) * 12), w, h); });
   },
   concentrate(x, y, life, col = PAL.ink) { if (ART.focusLines && !this.calm) this.focus = { x: x * A, y: y * A, t: 0, life, col, seed: vr() * 99 }; },
-  drawFocus(g, cam, w, h) { // cuñas desde el borde; el centro queda siempre despejado
-    const f = this.focus; if (!f) return; const x = f.x - cam.x, y = f.y - cam.y, m = Math.hypot(w, h), s = seeded(f.seed * 100 + Math.floor(f.t * 24)); if (x < -60 || y < -60 || x > w + 60 || y > h + 60) return;
-    for (let i = 0; i < 44; i++) { const a = i / 44 * TAU + s() * 0.12, d = h * (0.4 + s() * 0.22), q = 0.008 + s() * 0.02; P(g, f.col, [x + Math.cos(a) * d, y + Math.sin(a) * d, x + Math.cos(a - q) * m, y + Math.sin(a - q) * m, x + Math.cos(a + q) * m, y + Math.sin(a + q) * m]); }
+  // Cuñas desde el borde; el centro queda siempre despejado. Cambian 24 veces por segundo: se pintan en memoria, de una vez y solo lo que
+  // cae en pantalla, y entre cambio y cambio se mueve el dibujo hecho. A rectángulos sueltos eran más de diez mil por fotograma
+  drawFocus(g, cam, w, h) {
+    const f = this.focus; if (!f) return; const M = 48, W = w + M * 2, H = h + M * 2, X = Math.round(f.x - cam.x), Y = Math.round(f.y - cam.y), n = Math.floor(f.t * 24); if (X < -60 || Y < -60 || X > w + 60 || Y > h + 60) return;
+    let c = this.cone; if (!c || c.W !== W || c.H !== H) { const [cv, q] = mkCanvas(W, H), im = q.createImageData(W, H); c = this.cone = { W, H, cv, q, im, px: new Uint32Array(im.data.buffer) }; }
+    if (c.f !== f || c.n !== n || Math.abs(X - c.X) > M || Math.abs(Y - c.Y) > M) { c.f = f; c.n = n; c.X = X; c.Y = Y; this.cones(c, f, X + M, Y + M, w, h, n); } g.drawImage(c.cv, X - c.X - M, Y - c.Y - M);
+  },
+  cones(c, f, x, y, w, h, n) {
+    const { W, H, px } = c, m = Math.hypot(w, h) + 100, s = seeded(f.seed * 100 + n), [r, gg, b] = rgb(f.col), ink = (255 << 24 | b << 16 | gg << 8 | r) >>> 0; px.fill(0);
+    for (let i = 0; i < 44; i++) { const a = i / 44 * TAU + s() * 0.12, d = h * (0.4 + s() * 0.22), q = 0.008 + s() * 0.02; const p = [x + Math.cos(a) * d, y + Math.sin(a) * d, x + Math.cos(a - q) * m, y + Math.sin(a - q) * m, x + Math.cos(a + q) * m, y + Math.sin(a + q) * m];
+      for (let j = Math.max(0, Math.round(Math.min(p[1], p[3], p[5]))), e = Math.min(H, Math.max(p[1], p[3], p[5])); j < e; j++) { const v = j + 0.5; let lo = 1e9, hi = -1e9; for (let k = 0; k < 6; k += 2) { const l = (k + 2) % 6, y0 = p[k + 1], y1 = p[l + 1]; if (y0 <= v !== y1 <= v) { const t = p[k] + (v - y0) / (y1 - y0) * (p[l] - p[k]); if (t < lo) lo = t; if (t > hi) hi = t; } } if (hi < lo) continue; const A0 = Math.round(lo), B0 = Math.max(A0 + 1, Math.round(hi)); if (B0 > 0 && A0 < W) px.fill(ink, j * W + Math.max(0, A0), j * W + Math.min(W, B0)); } }
+    c.q.putImageData(c.im, 0, 0);
   },
 
   // --- Avisos del juego ---

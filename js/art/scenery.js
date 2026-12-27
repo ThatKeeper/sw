@@ -5,16 +5,22 @@ const SW = 2048; // ancho de las capas, que se repiten en horizontal
 
 const Scenery = {
   // Un sol tapado por la humareda de los hornos, con rayos de buril; el mismo dibujo sirve para los dos registros con distinta tinta
-  sky(w, h, pal, heat, sun = false) {
-    const [c, g] = mkCanvas(w, h), im = g.createImageData(w, h), d = im.data, cols = pal.map(rgb), sx = w * 0.66, sy = h * 0.27, H = h * 0.66;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const dx = x - sx, dy = y - sy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), u = y / H;
-      let v = Math.pow(Math.min(1, u), 0.95) * 6.3 + 0.5 + Math.max(0, 1 - r / (h * 0.5)) * (2.4 + heat);
-      const ray = Math.sin(a * 64 + Math.sin(r * 0.02) * 0.6); if (r > 60) v += (ray > 0.55 ? 0.55 + heat * 0.35 : 0) * Math.max(0, 1 - r / (h * 0.95));
+  // El dibujo del cielo es el mismo para todas las regiones y solo cambian las tintas: se calcula una vez por tamaño de pantalla
+  skyBase(w, h) {
+    const b = this.skyMap; if (b && b.w === w && b.h === h) return b; const v0 = new Float32Array(w * h), v1 = new Float32Array(w * h), sx = w * 0.66, sy = h * 0.27, H = h * 0.66;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const dx = x - sx, dy = y - sy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), u = y / H, sun = Math.max(0, 1 - r / (h * 0.5)), t = BAYER[(y & 3) * 4 + (x & 3)] / 16;
+      let v = Math.pow(Math.min(1, u), 0.95) * 6.3 + 0.5 + sun * 2.4, k = sun;
+      if (r > 60 && Math.sin(a * 64 + Math.sin(r * 0.02) * 0.6) > 0.55) { const f = Math.max(0, 1 - r / (h * 0.95)); v += 0.55 * f; k += 0.35 * f; }
       const cl = Math.sin(x * 0.006 + Math.sin(y * 0.031) * 2.2) + Math.sin(x * 0.017 + y * 0.05) * 0.6 + Math.sin(y * 0.11 + x * 0.002) * 0.9; // nubes a rayas
       if (cl > 0.9 && u < 0.85) v -= Math.min(1.5, (cl - 0.9) * 1.5) * ((y >> 1) % 3 ? 1 : 0.35);
-      const p = cols[clamp(Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] / 16), 0, 7)], i = (y * w + x) * 4; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255;
+      v0[i] = v + t; v1[i] = k;
     }
+    return this.skyMap = { w, h, v0, v1 };
+  },
+  sky(w, h, pal, heat, sun = false) {
+    const [c, g] = mkCanvas(w, h), im = g.createImageData(w, h), px = new Uint32Array(im.data.buffer), { v0, v1 } = this.skyBase(w, h), cols = pal.map(q => { const [r, gg, b] = rgb(q); return (255 << 24 | b << 16 | gg << 8 | r) >>> 0; }), sx = w * 0.66, sy = h * 0.27;
+    for (let i = 0; i < px.length; i++) { const v = v0[i] + v1[i] * heat; px[i] = cols[v < 0 ? 0 : v >= 7 ? 7 : v | 0]; }
     g.putImageData(im, 0, 0);
     if (sun) { star(g, pal[6], sx, sy, 54, 84, 26, 3); D(g, sx, sy, 52, pal[7]); D(g, sx, sy, 47, '#ffffff'); return c; }
     const hot = heat ? PAL.ember : [0, 0, PAL.sand[3], PAL.sand[4], PAL.sand[5]];

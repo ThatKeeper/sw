@@ -9,16 +9,18 @@ const Compo = {
     if (gl) { c.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.on = false; }); c.addEventListener('webglcontextrestored', () => { this.lost = false; this.wipe(); }); this.setup(gl); } return this.gl = gl;
   },
   setup(gl) { this.half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); gl.getExtension('OES_texture_float_linear'); },
-  wipe() { this.prog = {}; this.tex = {}; this.rt = {}; this.vao = this.lvao = this.lbuf = null; this.inked = false; this.w = this.h = 0; this.gridV = -1; Luces.map = null; if (this.gl) this.setup(this.gl); },
-  sleep() { this.on = false; const gl = this.gl; if (!gl || this.lost) return; for (const k in this.rt) this.drop(this.rt[k]); for (const k in this.tex) gl.deleteTexture(this.tex[k]); this.rt = {}; this.tex = {}; this.inked = false; this.w = 0; this.gridV = -1; Luces.map = null; this.cv.width = this.cv.height = 4; },
+  wipe() { this.prog = {}; this.jobs = null; this.muros = this.tapasol = ''; this.tex = {}; this.rt = {}; this.vao = this.lvao = this.lbuf = null; this.inked = false; this.w = this.h = 0; this.gridV = -1; Luces.map = null; if (this.gl) this.setup(this.gl); },
+  sleep() { this.on = false; const gl = this.gl; if (!gl || this.lost) return; for (const k in this.rt) this.drop(this.rt[k]); for (const k in this.tex) gl.deleteTexture(this.tex[k]); this.rt = {}; this.tex = {}; this.muros = this.tapasol = ''; this.inked = false; this.w = 0; this.gridV = -1; Luces.map = null; this.cv.width = this.cv.height = 4; },
   // ¿Se compone este fotograma con WebGL?
   begin() { this.on = Gfx.on && !this.dead && !this.lost && !!this.context(); if (this.on) { const w = artC.width, h = artC.height; if (w !== this.w || h !== this.h) this.size(w, h); this.t0 = performance.now(); } return this.on; },
   fail(e) { this.dead = true; this.on = false; this.why = String(e && e.message || e); console.warn('Gráficos avanzados desactivados: ' + this.why); },
 
   // ---- Piezas de WebGL ----
+  // Encarga todos los sombreadores a la vez y sin esperar: el controlador los compila en paralelo y no hay tirón al llegar a la primera charca
+  order() { const gl = this.gl, S = Sombreadores, sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }; gl.getExtension('KHR_parallel_shader_compile'); this.jobs = {};
+    for (const k in S) { if (k === 'vs' || k === 'comun' || k === 'luzV') continue; const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, k === 'luz' ? S.luzV : S.vs), f = sh(gl.FRAGMENT_SHADER, S.comun + S[k]); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); this.jobs[k] = { p, v, f }; } },
   program(k) {
-    const P = this.prog[k]; if (P) return P; const gl = this.gl, S = Sombreadores, sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + gl.getShaderInfoLog(s)); return s; };
-    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, k === 'luz' ? S.luzV : S.vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, S.comun + S[k])); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + gl.getProgramInfoLog(p));
+    const P = this.prog[k]; if (P) return P; const gl = this.gl; if (!this.jobs) this.order(); const { p, v, f } = this.jobs[k]; if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + (gl.getShaderInfoLog(f) || gl.getShaderInfoLog(v) || gl.getProgramInfoLog(p)));
     const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = [gl.getUniformLocation(p, a.name), a.type, a.size]; } return this.prog[k] = { p, u };
   },
   texture(lin) { const gl = this.gl, t = gl.createTexture(), f = lin ? gl.LINEAR : gl.NEAREST; gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; },
@@ -35,12 +37,13 @@ const Compo = {
     for (const q in U) { const a = u[q], v = U[q]; if (!a) continue; const [l, t] = a; switch (t) { case gl.SAMPLER_2D: gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(l, n++); break; case gl.INT: gl.uniform1i(l, +v); break; case gl.FLOAT: gl.uniform1f(l, v); break; case gl.FLOAT_VEC2: gl.uniform2fv(l, v); break; case gl.FLOAT_VEC3: gl.uniform3fv(l, v); break; case gl.FLOAT_VEC4: gl.uniform4fv(l, v); } }
     if (draw) draw(gl); else gl.drawArrays(gl.TRIANGLES, 0, 3);
   },
-  size(w, h) { this.w = w; this.h = h; this.cv.width = w; this.cv.height = h; const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); },
+  size(w, h) { for (const k of 'BDAF') if (this.tex[k]) { this.gl.deleteTexture(this.tex[k]); delete this.tex[k]; } this.w = w; this.h = h; this.cv.width = w; this.cv.height = h; const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); },
 
   // ---- Recogida ----
   // Sube a la tarjeta lo dibujado hasta ahora y deja el lienzo limpio para la capa siguiente
   layer(k) {
-    if (!this.on) return; const gl = this.gl; try { const t = this.tex[k] || (this.tex[k] = this.texture(true)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, artC); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
+    if (!this.on) return; const gl = this.gl; try { gl.activeTexture(gl.TEXTURE0); let t = this.tex[k]; if (t) gl.bindTexture(gl.TEXTURE_2D, t); else { t = this.tex[k] = this.texture(true); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.w, this.h); } // memoria fija: subir la capa no la reserva de nuevo
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, artC); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
     catch (e) { return this.fail(e); } if (k !== 'F') { G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, this.w, this.h); G.restore(); }
   },
   grid() {
@@ -63,10 +66,13 @@ const Compo = {
     this.grid(); gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); const black = tex.black || (tex.black = this.texture(true)); if (!this.inked) { gl.bindTexture(gl.TEXTURE_2D, black); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); this.inked = true; }
     // 1. Siluetas borrosas: relieve inflado, sombra y contacto de los personajes
     const s0 = this.target('sil', w / 3, h / 3, { hdr: false }), s1 = this.target('sil2', w / 3, h / 3, { hdr: false }); this.pass('silueta', s0, { uD: tex.D, uA: tex.A, uInv: inv(s0) }); this.pass('borrar', s1, { uS: s0.t[0], uInv: inv(s0), uDir: [1 / s0.w, 0] }); this.pass('borrar', s0, { uS: s1.t[0], uInv: inv(s0), uDir: [0, 1 / s0.h] });
+    // Lo que depende solo de las paredes, una vez por sala
+    const room = Materia.version + ',' + MW + ',' + MH; if ((N.nm || N.ao) && this.muros !== room) { this.pass('muros', this.target('muros', MW * 4, MH * 4), { uGrid: tex.grid, uWorld: world }); this.muros = room; } const mur = this.rt.muros ? this.rt.muros.t[0] : black;
     // 2. Luces
     let L0 = black, L1 = black, gi = black; if (N.luz) {
+      const a = Math.round(Math.atan2(E.sunAt[1] - h * 0.95, E.sunAt[0] - w * 0.5) * 100) / 100, dir = [Math.cos(a), Math.sin(a)], sk = room + ',' + a + ',' + N.sh; let tapa = black; if (E.sun > 0.02 && N.sh) { const M = this.target('tapasol', MW * 4, MH * 4, { hdr: false }); if (this.tapasol !== sk) { this.pass('tapasol', M, { uGrid: tex.grid, uWorld: world, uDir: dir, uSteps: N.sh > 1 ? 14 : 8 }); this.tapasol = sk; } tapa = M.t[0]; }
       const L = this.target('luz', w * N.scale, h * N.scale, { n: 2 }), n = (Luces.gather(cam, w, h, t), Luces.pack(cam)); this.lit = n; this.shadows(); gl.bindFramebuffer(gl.FRAMEBUFFER, L.f); gl.viewport(0, 0, L.w, L.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      if (E.sun > 0.02) this.pass('sol', L, { uGrid: tex.grid, uCam: cm, uWorld: world, uSunAt: E.sunAt, uSize: size, uSun: E.sunCol.map(v => v * E.sun * 0.62), uScale: L.w / w, uSteps: N.sh > 1 ? 14 : N.sh ? 8 : 0 });
+      if (E.sun > 0.02) this.pass('sol', L, { uTapa: tapa, uCam: cm, uWorld: world, uDir: dir, uSun: E.sunCol.map(v => v * E.sun * 0.62), uScale: L.w / w });
       if (n) this.pass('luz', L, { uSize: size, uMap: tex.map, uRays: Luces.n || 1, uT: t, uTaps: [1, 3, 5, 9][N.sh] }, () => this.lights(n)); gl.disable(gl.BLEND); L0 = L.t[0]; L1 = L.t[1];
       if (N.gi) { const a = this.target('gi', w / 8, h / 8), b = this.target('gi2', w / 8, h / 8); this.pass('rebote', a, { uL: L0, uD: tex.D, uA: tex.A, uInv: inv(a) }); for (const k of [1, 2.2]) { this.pass('borrar', b, { uS: a.t[0], uInv: inv(a), uDir: [k / a.w, 0] }); this.pass('borrar', a, { uS: b.t[0], uInv: inv(a), uDir: [0, k / a.h] }); } gi = a.t[0]; }
     }
@@ -74,11 +80,13 @@ const Compo = {
     let fog = black; if (N.fo) { const F = this.target('niebla', w / 4, h / 4), col = rgb(Decor.biome ? Decor.biome.fog : PAL.sand[2]).map(v => Math.pow(v / 255, 1.6)), g = new Float32Array(16); this.gusts.forEach((q, i) => g.set([q.x, q.y, q.r * (0.5 + q.t * 0.7), Math.max(0, 1 - q.t / 2.4) * 1.3], i * 4)); this.pass('niebla', F, { uL: L0, uGrid: tex.grid, uInv: inv(F), uCam: cm, uWorld: world, uScale: F.w / w, uT: t, uDen: Math.min(0.85, X[5] * 0.62 + (E.fogW || 0) * 0.25), uWind: 1 + Ambiente.wind * 1.6, uCol: col, uAmb: E.amb, uGust: g, uOct: N.fo > 1 ? 5 : 2 }); fog = F.t[0]; }
     // 4. Composición con materiales
     const talk = N.df ? Gfx.focus : 0, S = this.target('escena', w, h, { lin: true }), amb = N.luz ? E.amb.map((v, i) => v * (1 - Math.min(0.26, E.sun * 0.34))) : [1, 1, 1];
-    this.pass('compo', S, { uB: tex.B, uD: tex.D, uA: tex.A, uF: tex.F, uL0: L0, uL1: L1, uGi: gi, uSil: s0.t[0], uGrid: tex.grid, uFog: fog, uSize: size, uCam: cm, uWorld: world, uAmb: amb, uSun: E.sunCol.map(v => v * E.sun), uMat: Materia.table(), uT: t, uHot: Materia.hot ? 1 : 0, uBand: N.luz > 2 ? 14 : 9, uDofBg: N.df > 1 && !Game.fighting ? 0.85 : 0, uLowF: 0.62, uWall: E.sun || Decor.biome && Decor.biome.sky ? 0.2 : 0.62, uLit: N.luz ? 1 : 0, uNm: N.nm, uMt: N.mt, uAo: N.ao, uGiOn: N.gi, uSh: N.sh, uFo: N.fo }); let cur = S;
+    this.pass('compo', S, { uB: tex.B, uD: tex.D, uA: tex.A, uF: tex.F, uL0: L0, uL1: L1, uGi: gi, uSil: s0.t[0], uGrid: tex.grid, uFog: fog, uMur: mur, uSize: size, uCam: cm, uWorld: world, uAmb: amb, uSun: E.sunCol.map(v => v * E.sun), uMat: Materia.table(), uT: t, uHot: Materia.hot ? 1 : 0, uBand: N.luz > 2 ? 14 : 9, uDofBg: N.df > 1 && !Game.fighting ? 0.85 : 0, uLowF: 0.62, uWall: E.sun || Decor.biome && Decor.biome.sky ? 0.2 : 0.62, uLit: N.luz ? 1 : 0, uNm: N.nm, uMt: N.mt, uAo: N.ao, uGiOn: N.gi, uSh: N.sh, uFo: N.fo }); let cur = S;
     // 5. Agua, suelos pulidos y charcos
     if (N.rf) {
       const pools = Materia.pools.filter(q => q.x1 > cam.x - 80 && q.x0 < cam.x + w + 80 && q.y < cam.y + h + 90 && q.y1 > cam.y).slice(0, 7); if (World.flood > 0) pools.push({ x0: 2 * Q, x1: WORLD_W * A - 2 * Q, y: 15 * Q - 5 * World.flood, y1: 17 * Q }); const gloss = N.rf > 1 ? Materia.FISICO[Materia.suelo][3] : 0, wet = N.rf > 1 ? E.wet : 0;
-      if (pools.length || gloss > 0.1 || wet) { const W = this.target('agua', w, h), a = new Float32Array(32); pools.forEach((q, i) => a.set([q.x0, q.x1, q.y, q.y1], i * 4)); const c = Luces.tint(Materia.hot ? PAL.ember[2] : Decor.biome && Decor.biome.vein ? Decor.biome.vein[4] : PAL.violet[4]); this.pass('agua', W, { uS: cur.t[0], uL0: L0, uGrid: tex.grid, uSize: size, uCam: cm, uWorld: world, uPool: a, uPools: pools.length, uWetOn: gloss > 0.1 || wet, uT: t, uHot: Materia.hot ? 1 : 0, uGloss: gloss, uWet: wet, uCau: c }); cur = W; }
+      if (pools.length || gloss > 0.1 || wet) { const W = this.target('agua', w, h), a = new Float32Array(32); pools.forEach((q, i) => a.set([q.x0, q.x1, q.y, q.y1], i * 4)); const some = !(gloss > 0.1 || wet); // solo agua: se copia la escena y se dibuja nada más que alrededor de las charcas
+        if (some) { let x0 = w, x1 = 0, y0 = h, y1 = 0; for (const q of pools) { x0 = Math.min(x0, q.x0 - cam.x - 72); x1 = Math.max(x1, q.x1 - cam.x + 72); y0 = Math.min(y0, q.y - cam.y - 97); y1 = Math.max(y1, Math.max(q.y1, q.y + 162) - cam.y); } x0 = clamp(Math.floor(x0), 0, w); y0 = clamp(Math.floor(y0), 0, h); x1 = clamp(Math.ceil(x1), x0, w); y1 = clamp(Math.ceil(y1), y0, h); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, cur.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, W.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0); }
+        const c = Luces.tint(Materia.hot ? PAL.ember[2] : Decor.biome && Decor.biome.vein ? Decor.biome.vein[4] : PAL.violet[4]); this.pass('agua', W, { uS: cur.t[0], uL0: L0, uGrid: tex.grid, uSize: size, uCam: cm, uWorld: world, uPool: a, uPools: pools.length, uWetOn: gloss > 0.1 || wet, uT: t, uHot: Materia.hot ? 1 : 0, uGloss: gloss, uWet: wet, uCau: c }); gl.disable(gl.SCISSOR_TEST); cur = W; }
     }
     // 6. Resplandor en cascada
     let glow = black; if (N.bl > 0) {

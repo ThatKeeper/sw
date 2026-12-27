@@ -17,3 +17,4 @@ Cada carpeta es una copia completa: abre su `index.html` para jugarla. Para volv
 | [011-otra-vuelta](011-otra-vuelta/CAMBIOS.md) | 2026-12-24 00:47 | Otra vuelta, revancha de jefes, salas de maña, cielo, pueblo, cantina, muescas, guiños y cuentas |
 | [012-un-dash](012-un-dash/CAMBIOS.md) | 2026-12-24 01:15 | Un solo dash, entradas con suelo y el rebote detrás de Cuervo |
 | [013-motor-visual](013-motor-visual/CAMBIOS.md) | 2026-12-27 14:52 | Motor visual: luz, sombras, materiales, posproceso, destrucción y ambiente |
+| [014-rendimiento](014-rendimiento/CAMBIOS.md) | 2026-12-27 15:22 | Rendimiento: sombreadores, explosiones y entrada a salas |

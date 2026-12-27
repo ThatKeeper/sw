@@ -1,0 +1,6 @@
+Todas las tipografías de esta carpeta son libres. Los textos completos están en licencias/.
+
+SIL Open Font License 1.1 (https://openfontlicense.org): Rye, IM Fell English, Almendra, Courgette, Fondamento,
+Grenze Gotisch, Jim Nightshade, Josefin Slab, Kalam, Macondo, Merienda, Metamorphous, New Rocker, Patrick Hand,
+Playfair Display, Sedgwick Ave, Uncial Antiqua, Zilla Slab.
+Apache License 2.0: Permanent Marker, Smokum, Special Elite.
