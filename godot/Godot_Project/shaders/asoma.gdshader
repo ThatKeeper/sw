@@ -10,7 +10,7 @@ void fragment() {
 	float r = q.b * 256.0;
 	vec2 p = floor(q.rg * r * 2.0);
 	float v = 1.0 - length(p - vec2(r)) / r;
-	ivec2 i = ivec2(p) & 3;
+	ivec2 i = ivec2(p) % 4;
 	float k = v <= 0.0 ? 0.0 : min(4.0, floor(v * 5.0 + B[i.y * 4 + i.x] / 16.0)) / 4.0;
 	vec4 c = texture(TEXTURE, UV);
 	COLOR = vec4(min(min(c.rgb * por, 1.0) + mas, 1.0), c.a * k * q.a);

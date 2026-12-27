@@ -267,7 +267,7 @@ resolve(n) { return this.W.resolve(n); }
       if (isM) return sp ? this.a(`JS.v(${o}.${mn(nm)}, ${this.spreadArr(A)})`) : this.a(`${o}.${mn(nm)}(${this.args(A, names.length === 1 ? fn : null).join(', ')})`); if (this.cfg.hazte && names.length === 1 && !this.W.S.has(this.W.ps(names[0], nm))) this.warn(n, 'método que no existe'); return sp ? this.a(`JS.v(${o}.${mn(nm)}, ${this.spreadArr(A)})`) : this.a(`${o}.${mn(nm)}.call(${this.args(A).join(', ')})`);
     }
     const r = this.builtin(n, c, A, sp, t); if (r) return r;
-    if (only(t, K.DICT | K.NUL)) { const o = this.P(this.ex(oN), 20), f = `${o}${isId(nm) ? '.' + nm : `[${q(nm)}]`}`; return sp ? this.a(`JS.v(${f}, ${this.spreadArr(A)})`) : this.a(`${f}.call(${this.args(A).join(', ')})`); }
+    if (only(t, K.DICT | K.NUL)) { const o = this.P(this.ex(oN), 20), f = `${o}${isId(nm) ? '.' + nm : `[${q(nm)}]`}`; return sp || A.length > (this.W.caben[nm] ?? 99) ? this.a(`JS.v(${f}, ${sp ? this.spreadArr(A) : '[' + this.args(A).join(', ') + ']'})`) : this.a(`${f}.call(${this.args(A).join(', ')})`); }
     return this.js('metodo', this.v(oN), q(nm), sp ? this.spreadArr(A) : '[' + this.args(A).join(', ') + ']');
   }
   fnLit(a) { return a && /Function/.test(a.type); }

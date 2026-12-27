@@ -22,6 +22,7 @@ class Mundo {
   load(root, list) {
     for (const f of list) {
       const src = fs.readFileSync(path.join(root, f), 'utf8'), com = [], ast = acorn.parse(src, { ecmaVersion: 2024, onComment: (b, text, s, e) => com.push({ text, s, e, b }) });
+      const W0 = this.caben || (this.caben = {}); (function anda(n) { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(anda); if (n.type === 'Property' && n.value && /Function/.test(n.value.type)) { const k = n.key.name || n.key.value, c = n.value.params.some(p => p.type === 'RestElement') ? 99 : n.value.params.length; W0[k] = Math.min(W0[k] ?? 99, c); } for (const k in n) if (k !== 'type' && k !== 'b' && k !== 't') anda(n[k]); })(ast); // cuántos argumentos caben en cada función guardada con ese nombre
       this.files.push({ f, src, ast, com, mod: this.cfg.mod(f) });
     }
     for (const F of this.files) this.tops(F);

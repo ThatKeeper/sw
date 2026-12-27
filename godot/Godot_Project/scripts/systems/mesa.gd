@@ -82,7 +82,7 @@ static func begin(id2 = null, n = null):
 	Mesa.t = 0
 	Perfil.add("juega:" + JS.s(id2))
 	Logros.did("juega", id2)
-	g.start.call(Mesa)
+	JS.v(g.start, [Mesa])
 	Campana.save()
 	Menus.render()
 
@@ -101,7 +101,7 @@ static func play():
 			if over != null:
 				return
 			var r = c2.getBoundingClientRect()
-			g.tap.call(float(JS.g(e, "clientX") - r.get("left", NAN)) / r.get("width", NAN) * W, float(JS.g(e, "clientY") - JS.num(r.get("top"))) / r.get("height", NAN) * H, Mesa)
+			JS.v(g.tap, [float(JS.g(e, "clientX") - r.get("left", NAN)) / r.get("width", NAN) * W, float(JS.g(e, "clientY") - JS.num(r.get("top"))) / r.get("height", NAN) * H, Mesa])
 		c2.onpointerdown = _f
 	Mesa.box = MUiKit.el("div", "acts")
 	Mesa.say = MUiKit.el("p", "crupier")
@@ -218,9 +218,9 @@ static func draw(dt = null):
 	var H2 = H
 	Mesa.cloth(g2, W2, H2)
 	if not over != null and g.get("step"):
-		g.step.call(dt, Mesa)
+		JS.v(g.step, [dt, Mesa])
 	if g != null:
-		g.draw.call(g2, t, Mesa)
+		JS.v(g.draw, [g2, t, Mesa])
 
 static func cloth(g2 = null, W2 = null, H2 = null):
 	if not bg:

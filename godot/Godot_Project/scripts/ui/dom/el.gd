@@ -124,8 +124,8 @@ var href: Variant:
 	set(v): attrs["href"] = v
 var value: Variant:
 	get:
-		if tag == "select" and vale == "" and children_.size(): return children[0].value
-		if tag == "option" and vale == "": return attrs.get("value", textContent)
+		if tag == "select" and vale is String and vale == "" and children_.size(): return children[0].value
+		if tag == "option" and vale is String and vale == "": return attrs.get("value", textContent)
 		return vale
 	set(v):
 		v = JS.s(v) if tag != "option" else v

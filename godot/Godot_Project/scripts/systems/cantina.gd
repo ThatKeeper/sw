@@ -430,7 +430,7 @@ static func _MCampaignCantina_JUEGOS_trilero_acts(M = null):
 			],
 			["Cobrar", func(): return M.end(MCampaignCantina.JUEGOS.trilero.get("mul"), "Te levantas a tiempo."), { icon = "moneda" }],
 		]
-	return JS.mapea(["La izquierda", "La del medio", "La derecha"], func(t = null, i = null): return [t, func(): return MCampaignCantina.JUEGOS.trilero.pick.call(i, M), { dis = MCampaignCantina.JUEGOS.trilero.get("st") != "ask", icon = "mano" }])
+	return JS.mapea(["La izquierda", "La del medio", "La derecha"], func(t = null, i = null): return [t, func(): return JS.v(MCampaignCantina.JUEGOS.trilero.pick, [i, M]), { dis = MCampaignCantina.JUEGOS.trilero.get("st") != "ask", icon = "mano" }])
 
 static func _MCampaignCantina_JUEGOS_trilero_pick(i = null, M = null):
 	if MCampaignCantina.JUEGOS.trilero.get("st") != "ask":
@@ -453,7 +453,7 @@ static func _MCampaignCantina_JUEGOS_trilero_pick(i = null, M = null):
 		M.end(0, "Nada. La bala estaba en otra, o en su manga.")
 
 static func _MCampaignCantina_JUEGOS_trilero_tap(x = null, y = null, M = null):
-	MCampaignCantina.JUEGOS.trilero.pick.call(MWorld.clamp(floori((x - 45) / 70.0), 0, 2), M)
+	JS.v(MCampaignCantina.JUEGOS.trilero.pick, [MWorld.clamp(floori((x - 45) / 70.0), 0, 2), M])
 
 static func _lift(i = null):
 	return max(0, sin(min(1, MCampaignCantina.JUEGOS.trilero.get("t", NAN) / 0.9) * PI)) * 22 * int(i == MCampaignCantina.JUEGOS.trilero.get("ball")) if MCampaignCantina.JUEGOS.trilero.get("st") == "show" else 20 if MCampaignCantina.JUEGOS.trilero.get("st") == "won" and i == MCampaignCantina.JUEGOS.trilero.get("up") or MCampaignCantina.JUEGOS.trilero.get("st") == "lost" else 0
@@ -508,12 +508,12 @@ static func _MCampaignCantina_JUEGOS_botellas_step(dt = null, M = null):
 
 static func _MCampaignCantina_JUEGOS_botellas_acts(M = null):
 	return [[
-		"Disparar", func(): return MCampaignCantina.JUEGOS.botellas.fire.call(M),
+		"Disparar", func(): return JS.v(MCampaignCantina.JUEGOS.botellas.fire, [M]),
 		{ icon = "bala", kind = "main", dis = not MCampaignCantina.JUEGOS.botellas.get("ammo") },
 	]]
 
 static func _MCampaignCantina_JUEGOS_botellas_tap(x = null, y = null, M = null):
-	MCampaignCantina.JUEGOS.botellas.fire.call(M)
+	JS.v(MCampaignCantina.JUEGOS.botellas.fire, [M])
 
 static func _MCampaignCantina_JUEGOS_botellas_fire(M = null):
 	if not MCampaignCantina.JUEGOS.botellas.get("ammo"):
@@ -707,7 +707,7 @@ static func _MCampaignCantina_JUEGOS_pianola_acts(M = null):
 	var n = MCampaignCantina.JUEGOS.pianola.get("s").size() - (1 if MCampaignCantina.JUEGOS.pianola.get("st") == "you" or MCampaignCantina.JUEGOS.pianola.get("st") == "play" else 0)
 	var _f = func(t = null, i = null):
 		return [
-			t, func(): return MCampaignCantina.JUEGOS.pianola.press.call(i, M),
+			t, func(): return JS.v(MCampaignCantina.JUEGOS.pianola.press, [i, M]),
 			{
 				id = "k" + JS.s(i), icon = "sonido", tone = JS.at(["rojo", "bronce", "oliva", "violeta"], i),
 				dis = MCampaignCantina.JUEGOS.pianola.get("st") == "play",
@@ -717,7 +717,7 @@ static func _MCampaignCantina_JUEGOS_pianola_acts(M = null):
 
 static func _MCampaignCantina_JUEGOS_pianola_tap(x = null, y = null, M = null):
 	if y > 60:
-		MCampaignCantina.JUEGOS.pianola.press.call(MWorld.clamp(floori((x - 50) / 50.0), 0, 3), M)
+		JS.v(MCampaignCantina.JUEGOS.pianola.press, [MWorld.clamp(floori((x - 50) / 50.0), 0, 3), M])
 
 static func _MCampaignCantina_JUEGOS_pianola_draw(g = null, t = null, _x = null):
 	MArtPixel.R(g, 40, 26, 220, 104, MArtPalette.PAL.ink)
@@ -987,8 +987,8 @@ static func _f(up = null):
 static func _MCampaignCantina_JUEGOS_escalera_acts(M = null):
 	var f = _f
 	return [
-		["Más alta", func(): return MCampaignCantina.JUEGOS.escalera.go.call(true, M), f.call(true)],
-		["Más baja", func(): return MCampaignCantina.JUEGOS.escalera.go.call(false, M), f.call(false)],
+		["Más alta", func(): return JS.v(MCampaignCantina.JUEGOS.escalera.go, [true, M]), f.call(true)],
+		["Más baja", func(): return JS.v(MCampaignCantina.JUEGOS.escalera.go, [false, M]), f.call(false)],
 		[
 			"Cobrar", func(): return M.end(MCampaignCantina.JUEGOS.escalera.get("mul"), "Te levantas con lo puesto y algo más."),
 			{ icon = "moneda", off = "" if MCampaignCantina.JUEGOS.escalera.get("n") else "Acierta una primero" },

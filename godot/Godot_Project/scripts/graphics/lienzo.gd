@@ -3,7 +3,18 @@ extends RefCounted
 ## Lienzo de píxeles: el mismo juego de órdenes que usaba el arte original (rectángulos y recortes), pintado sobre una Image.
 ## Los sprites, decorados y retratos se hornean aquí. Lo que cambia en cada fotograma se dibuja con LienzoPantalla.
 
-var canvas: El
+var _c: WeakRef ## la pieza guarda el lienzo, y no al revés: si no, ninguno de los dos se soltaría nunca
+var canvas: El:
+	get:
+		var c = _c.get_ref() if _c else null
+		if c == null: # alguien se quedó solo con el pincel
+			c = El.new("canvas")
+			c._lienzo = self
+			if img:
+				c._w = img.get_width()
+				c._h = img.get_height()
+			_c = weakref(c)
+		return c
 var img: Image
 var fillStyle = "#000000"
 var strokeStyle = "#000000"
@@ -45,7 +56,7 @@ static func _lee(t: String) -> Color:
 	return Color.from_string(t, Color.BLACK)
 
 func _init(c: El = null) -> void:
-	canvas = c
+	if c: _c = weakref(c)
 
 func talla(w: int, h: int) -> void:
 	img = Image.create_empty(maxi(1, w), maxi(1, h), false, Image.FORMAT_RGBA8)

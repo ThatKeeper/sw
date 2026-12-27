@@ -274,7 +274,7 @@ func damage(n2 = null, o = null):
 func die(o = null):
 	var K = MEnemies.KINDS.get(JS.k(kind))
 	# hay quien no muere a la primera
-	if K.get("onDie") and K.onDie.call(self, o) == false:
+	if K.get("onDie") and JS.v(K.onDie, [self, o]) == false:
 		return
 	self.dead = true
 	self.cry("muerte")

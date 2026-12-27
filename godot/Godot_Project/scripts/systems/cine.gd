@@ -99,7 +99,7 @@ static func update(dt = null):
 	var g2 = g
 	g2.setTransform(1, 0, 0, 1, 0, 0)
 	g2.globalAlpha = 1
-	s.art.call(g2, t, MWorld.clamp(float(t) / s.get("d", NAN), 0, 1))
+	JS.v(s.art, [g2, t, MWorld.clamp(float(t) / s.get("d", NAN), 0, 1)])
 	g2.globalAlpha = 1
 	if t < 0.7:
 		Kine.dark(g2, 1 - t / 0.7)

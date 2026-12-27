@@ -53,7 +53,7 @@ static func update(dt = null):
 static func draw(g = null, back = null):
 	for f in list:
 		if (not not f.get("back")) == back:
-			f.draw.call(g, f.get("t", NAN) / f.get("life", NAN), f)
+			JS.v(f.draw, [g, f.get("t", NAN) / f.get("life", NAN), f])
 
 
 # Estallido en tres tintas: contorno negro, color y núcleo. Cambia de dibujo cada fotograma de animación.

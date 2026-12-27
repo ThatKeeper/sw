@@ -62,6 +62,13 @@ static func suelta(e: El) -> void:
 	if pulsado and e.contains(pulsado): pulsado = null
 	encima = encima.filter(func(q): return not e.contains(q))
 	_desapunta(e)
+	_idos.append([e, JS.ahora()])
+## Un botón cuyo «onclick» se nombra a sí mismo no se soltaría nunca. A los pocos segundos de salir de la pantalla se le quita lo que escuchaba
+static var _idos: Array = []
+static func _olvida(e: El) -> void:
+	e.oyentes = {}
+	e._suyo = {}
+	for c in e.children_: _olvida(c)
 static func _desapunta(e: El) -> void:
 	if e.attrs.has("id"):
 		var i = e.attrs.id
@@ -260,6 +267,9 @@ static func _limpia(r: El) -> void:
 ## Cada fotograma: relojes, estilos y animaciones
 static func cuadro() -> void:
 	al_dia()
+	while _idos.size() and JS.ahora() - _idos[0][1] > 5000.0:
+		var ido: El = _idos.pop_front()[0]
+		if not ido.isConnected: _olvida(ido)
 	var fin := []
 	for e in _animadas:
 		var viva := false

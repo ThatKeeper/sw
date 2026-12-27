@@ -635,8 +635,7 @@ static func metodo(o, n, a: Array):
 		TYPE_NIL: return null
 		TYPE_OBJECT:
 			var m = REN.get(n, n)
-			if o.has_method(m): return o.callv(m, a)
-			if o is GDScript: return Callable(o, m).callv(a)
+			if o.has_method(m) or o is GDScript: return v_(Callable(o, m), a) # en la web sobran argumentos sin que pase nada
 			var f = o.get(m)
 			return v_(f, a) if f is Callable else null
 		TYPE_CALLABLE:
