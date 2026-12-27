@@ -1,0 +1,10 @@
+Godot_Project/.godot/
+Godot_Project/android/
+Builds/**/*.exe
+Builds/**/*.pck
+Builds/**/*.zip
+Builds/**/*.apk
+Builds/**/*.aab
+Builds/**/*.x86_64
+Builds/**/*.so
+*.keystore

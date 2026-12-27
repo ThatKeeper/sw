@@ -1,0 +1,72 @@
+// QUÉ SE TRADUCE Y CÓMO SE LLAMA. Lo que toca al navegador (sonido, teclado, WebGL, carga de archivos) está escrito a mano en Godot.
+const { K, T, INT, FLT, STR, BOOL, NUL, ANY, arr, obj, cls, join } = require('./analisis');
+const Eq = 0, nul = t => join(t, NUL), fn = ret => T(K.FN, { ret }), El = obj('El'), L = obj('Lienzo');
+// carpeta de Godot para cada archivo original
+const DIR = [
+  [/^data\/salas-|^rooms\.js|^data\/biomas/, 'data/salas'], [/^data\//, 'data/historia'], [/^config\.js|^art\/palette/, 'data/ajustes'], [/^(revolver|weapons|especiales)\.js/, 'scripts/weapons'], [/^player\.js/, 'scripts/player'], [/^(manas|soltura)\.js/, 'scripts/movement'], [/^contra\.js/, 'scripts/combat'],
+  [/^(enemies|foes|foes-.*)\.js/, 'scripts/enemies'], [/^(bosses|boss-.*|bravos)\.js/, 'scripts/enemies/jefes'], [/^sentidos\.js/, 'scripts/ai'], [/^(world|trastorno)\.js/, 'scripts/world'], [/^(game|asistido)\.js/, 'scripts/core'],
+  [/^campaign\/(cielo|pueblo|mecanismos|rutina|encuadre|guinos|prologo)/, 'scripts/world'], [/^campaign\/(dialogo|menus|cantina|velada|logros|revancha|otravida|caras)/, 'scripts/systems'], [/^campaign\//, 'scripts/systems'], [/^gfx\//, 'scripts/graphics'], [/^art\/|^render\.js/, 'scripts/art'], [/^ui|^portada|^secreto/, 'scripts/ui'],
+];
+const MANO = ['assets.js', 'audio.js', 'audio-campana.js', 'voces.js', 'orquesta.js', 'ui/sonidos.js', 'input.js', 'gfx/compositor.js', 'gfx/sombreadores.js', 'cuenta.js', 'art/view.js'];
+const COMPAT = {
+  Lienzo: { canvas: El, fillStyle: STR, strokeStyle: STR, globalAlpha: FLT, lineWidth: FLT, globalCompositeOperation: STR, imageSmoothingEnabled: BOOL, font: STR, textAlign: STR, textBaseline: STR, filter: STR, letterSpacing: STR, measureText: fn(T(K.DICT)), getImageData: fn(obj('Pixeles')), createImageData: fn(obj('Pixeles')), createLinearGradient: fn(obj('Degradado')), createRadialGradient: fn(obj('Degradado')), createPattern: fn(ANY), getTransform: fn(ANY) },
+  Pixeles: { data: arr(INT), width: INT, height: INT },
+  Degradado: { addColorStop: fn(NUL) },
+  El: { ox: INT, oy: INT, flat: T(K.DICT, { e: El }), getContext: fn(L), width: INT, height: INT, style: obj('Estilo'), dataset: T(K.DICT, { e: STR }), classList: obj('Clases'), value: ANY, checked: BOOL, type: STR, id: STR, tagName: STR, className: STR, textContent: STR, innerHTML: STR, title: STR, hidden: BOOL, disabled: BOOL, tabIndex: INT, scrollTop: FLT, scrollHeight: FLT, scrollLeft: FLT, scrollWidth: FLT, clientHeight: FLT, clientWidth: FLT, offsetWidth: FLT, offsetHeight: FLT, offsetTop: FLT, offsetLeft: FLT, offsetParent: nul(El), parentElement: nul(El), parentNode: nul(El), firstChild: nul(El), firstElementChild: nul(El), lastElementChild: nul(El), nextElementSibling: nul(El), previousElementSibling: nul(El), children: arr(El), childNodes: arr(El), options: arr(El), selectedIndex: INT, isConnected: BOOL, naturalWidth: INT,
+    querySelector: fn(nul(El)), querySelectorAll: fn(arr(El)), closest: fn(nul(El)), matches: fn(BOOL), contains: fn(BOOL), getBoundingClientRect: fn(T(K.DICT, { e: FLT })), getAttribute: fn(nul(STR)), hasAttribute: fn(BOOL), cloneNode: fn(El), toDataURL: fn(STR), getClientRects: fn(arr(ANY)) },
+  Dom: { body: El, documentElement: El, head: El, activeElement: nul(El), hidden: BOOL, fullscreenElement: nul(El), createElement: fn(El), createTextNode: fn(El), getElementById: fn(El), querySelector: fn(nul(El)), querySelectorAll: fn(arr(El)), hasFocus: fn(BOOL), exitFullscreen: fn(ANY), fonts: ANY, readyState: STR },
+  Fecha: { getMinutes: fn(INT), getHours: fn(INT), getMonth: fn(INT), getDate: fn(INT), getFullYear: fn(INT), getTime: fn(FLT), toLocaleDateString: fn(STR), toLocaleTimeString: fn(STR) },
+  Clases: { contains: fn(BOOL), toggle: fn(BOOL) }, Estilo: { getPropertyValue: fn(STR) },
+  Entrada: { mx: FLT, my: FLT, wheel: FLT, down: T(K.DICT, { e: BOOL }), hit: T(K.DICT, { e: BOOL }), up: T(K.DICT, { e: BOOL }), take: fn(BOOL), takeUp: fn(BOOL), held: fn(BOOL), press: fn(NUL), release: fn(NUL), flush: fn(NUL), clear: fn(NUL) },
+  Vista: { s: FLT, w: INT, h: INT, sx: FLT, sy: FLT, W: FLT, H: FLT, res: FLT, hud: FLT, off: FLT, ox: FLT, oy: FLT, cv: El, g: L, fit: fn(NUL) },
+};
+// singletons escritos a mano: nombre en JS -> clase en Godot
+const HECHOS = { Input: 'Entrada', Sfx: 'Sonido', Assets: 'Recursos', Orquesta: 'Orquesta', Compo: 'Composicion', Cloud: 'Nube', Perfil: 'Perfil', Cues: 'Pistas', View: 'Vista', Reel: 'Carrete', document: 'Dom' };
+const N = fn(NUL), En = nul(obj('Enemy')), Q = T(K.DICT);
+const TIPOS = {
+  Sonido: { from: En, ctx: BOOL, quiet: BOOL, heat: FLT, theme: STR, menu: STR, names: arr(STR), step: INT, vol: FLT, musicVol: FLT, out: ANY, init: N, buses: N, foe: N, noise: N, place: N, play: N, scene: N, setVol: N, talk: N, tone: N, ambience: N, menuTheme: N },
+  Recursos: { back: fn(BOOL), deck: nul(Q), frame: fn(nul(Q)), hush: fn(NUL), load: N, off: BOOL, sheets: Q },
+  Orquesta: { descubre: N, eco: BOOL, entra: N, tick: N },
+  Composicion: { on: BOOL, begin: N, end: N, lit: BOOL },
+  Nube: { name: STR, tail: STR, view: fn(arr(El)), uid: fn(STR), back: N, boot: N, focus: N, gone: N, open: N, start: N, tick: N, touch: N },
+  Perfil: { n: fn(INT), add: fn(INT), mark: fn(BOOL), save: N, load: N, d: Q, dirty: BOOL }, Carrete: { frame: fn(ANY) },
+};
+const FVOX = T(K.DICT, { e: Q });
+const mano = {}; for (const [a, b] of Object.entries(HECHOS)) mano[a] = cls(b);
+Object.assign(mano, { innerWidth: FLT, innerHeight: FLT, devicePixelRatio: FLT, navigator: cls('Navegador'), location: cls('Lugar'), screen: cls('Pantalla'), artC: El, G: L, screenG: L, THEMES: T(K.DICT, { e: Q }), FOE_VOX: FVOX });
+const ref = { ...HECHOS, innerWidth: 'Dom.innerWidth', innerHeight: 'Dom.innerHeight', devicePixelRatio: 'Dom.devicePixelRatio', navigator: 'Navegador', location: 'Lugar', screen: 'Pantalla', artC: 'Vista.artC', G: 'Vista.G', screenG: 'Vista.screenG', FOE_VOX: 'Voces.FOE_VOX', THEMES: 'Orquesta.THEMES', onKey: 'Entrada.onKey' };
+const RENOMBRA = { Player: 'Jugador', Enemy: 'Enemigo', World: 'Mundo', Game: 'Juego', Camp: 'Campana', Render: 'Pintor', UI: 'Interfaz', Kit: 'Kit', Icons: 'Iconos', Light: 'Luz', Light2D: 'Luz2', Materials: 'Materiales', Sprites: 'Sprites', Rooms: 'Salas', Menus: 'Menus', Talk: 'Dialogo', Title: 'Portada', Touch: 'Tactil', Pad: 'Mando', Keys: 'Teclas', Opts: 'Opciones', Gfx: 'Perfiles', Particles: 'Particulas', Words: 'Rotulos', Hero: 'Forastero', Beasts: 'Bestiario', Folk: 'Vecinos', Moves: 'Movimientos', Nav: 'Navegacion', Eye: 'Ojo', Map: 'Mapa' };
+module.exports = {
+  MANO, HECHOS, mano, ref, COMPAT,
+  manoClase: new Set([...Object.values(HECHOS), ...Object.keys(COMPAT), 'Navegador', 'Lugar', 'Pantalla', 'Nube', 'Perfil', 'Pistas']),
+  mod: f => 'M' + f.replace(/\.js$/, '').split(/[\/-]/).map(s => s[0].toUpperCase() + s.slice(1)).join(''),
+  ruta: f => (DIR.find(d => d[0].test(f)) || [0, 'scripts/core'])[1],
+  archivo: f => f.replace(/\.js$/, '').split('/').pop().replace(/-/g, '_'),
+  clase(nm) { return HECHOS[nm] || RENOMBRA[nm] || (this.choca.has(nm) ? nm + 'DG' : nm); },
+  manoNew: {}, choca: new Set(), clases: new Set([]), datos: new Set(['CFG', 'WEAPON', 'KINDS', 'BOSSES', 'SCRIPTS', 'NPC', 'SPOTS', 'DOCS']), reserv: new Set(['JS', 'El', 'Lienzo', 'Dom', 'Almacen']),
+  manoProp(c, n) { if (COMPAT[c]) return COMPAT[c][n] || ANY; if (TIPOS[c]) return TIPOS[c][n] || ANY; if (this.manoClase.has(c)) return ANY; return null; },
+  fijo: () => false,
+  // Tipos que se saben y que la deducción ensucia
+  fija: { 'Player.gun': T(K.OBJ, { c: new Set(['Revolver', 'Carbine', 'Shotgun', 'BoltRifle']) }), 'Player.guns': T(K.DICT, { e: T(K.OBJ, { c: new Set(['Revolver', 'Carbine', 'Shotgun', 'BoltRifle']) }) }), 'Enemy.st': STR, 'Game.player': obj('Player'), 'Game.enemies': arr(obj('Enemy')) },
+  // Retoques al original antes de traducir: solo lo que en JS reescribe métodos sobre la marcha
+  parches: {
+    'art/scenery.js': [[/const \[f, g\] = mkCanvas\(SW, 110\).*\n.*\n    g\.putImageData\(im, 0, 0\); this\.fog = f;/, 'this.fog = this.niebla();']],
+    'ui/mapa.js': [[/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
+    'bosses.js': [[/^  (cuervo|horror|custodio)\((dt[^)]*)\)/gm, '  $1Suyo($2)']],
+    'boss-ventura.js': [[/^  ventura\((dt[^)]*)\)/gm, '  venturaSuyo($1)']],
+    'bravos.js': [[/return f\.call\(e, dt, p, dx, dy, ad\)/, 'return e[f](dt, p, dx, dy, ad)'], [/^for \(const k of \['cuervo'.*$/m, 'Object.assign(Enemy.prototype, {\n' + ['cuervo', 'horror', 'custodio', 'ventura'].map(k => `  ${k}(dt, p, dx, dy, ad) { return this.plus ? Bravo.own(this, '${k}Suyo', dt, p, dx, dy, ad) : this.${k}Suyo(dt, p, dx, dy, ad); },`).join('\n') + '\n});']],
+    'boss-seis.js': [[/^for \(const k of Object\.keys\(SCORE\)\) Enemy.*$/m, 'Object.assign(Enemy.prototype, {\n' + 'ruelas luna prieto grillo rosaura jonas maquinista sujeto falsario traidor'.split(' ').map(k => `  ${k}(dt, p, dx, dy, ad) { return Seis.think(this, dt, p, dx, dy, ad); },`).join('\n') + '\n});']],
+    'art/characters.js': [[/^  pose\(/m, '  poseBase('], [/^  arms\(/m, '  armsBase(']],
+    'gfx/porte.js': [[/^\{ const base = Hero\.pose; Hero\.pose = function \(p, v\) \{(.*)return base\.call\(this, p, v\); \}; \}/m, 'Object.assign(Hero, { pose(p, v) {$1return this.poseBase(p, v); } });']],
+    'art/armas.js': [[/^\{ const base = Hero\.arms; Hero\.arms = function \(g, p, v, q\) \{(.*)base\.call\(this, g, p, v, q\); \}; \}/m, 'Object.assign(Hero, { arms(g, p, v, q) {$1this.armsBase(g, p, v, q); } });']],
+    // Las cuentas que el original escribía como «get» en las fichas de los juegos pasan a ser funciones
+    'campaign/cantina.js': [
+      [/get mx\(\)/, 'mx()'], [/get my\(\)/, 'my()'], [/x = this\.mx, y = this\.my/g, 'x = this.mx(), y = this.my()'], [/get w\(\) \{ return 0\.13/, 'ancho() { return 0.13'], [/get pos\(\)/, 'pos()'], [/this\.pos\b(?!\()/g, 'this.pos()'],
+      [/^(    (?:push|draw|step)\(.*this\.z.*)$/gm, m => m.replace(/this\.w\b/g, 'this.ancho()')], [/get x\(\) \{ const p/, 'hoja() { const p'], [/get mul\(\)/, 'paga()'],
+      [/const x = this\.x, (i = this\.F|y = 80)/g, 'const x = this.hoja(), $1'], [/String\(this\.mul\)/, 'String(this.paga())'], [/M\.end\(this\.mul, `\$\{this\.n\} huecos/, 'M.end(this.paga(), `${this.n} huecos'], [/off: this\.mul \? '' : 'Al menos/, "off: this.paga() ? '' : 'Al menos"],
+    ],
+    'campaign/pueblo.js': [[/Object\.defineProperty\(SCRIPTS, 'censo'.*?\}\);/, "SCRIPTS.censo = [];"]],
+    'gfx/destrozos.js': [[/s\.add = n => \{.*?\}; return s; \}/, 'this.guarda = { L, Z, id }; return s; } this.guarda = null;'], [/^  at\(q\) \{/m, "  // Apunta un cacharro roto: en la campaña, además, en la partida guardada\n  apunta(n) { const G = this.guarda; if (G && !this.set.has(n) && G.L.length < 40) { G.L.push(n); G.Z[G.id] = G.L; } this.set.add(n); },\n  at(q) {"], [/this\.set\.add\(q\.n\)/g, 'this.apunta(q.n)']],
+    'revolver.js': [[/^if \(typeof module.*$/m, '']], 'weapons.js': [[/^if \(typeof module.*$/m, '']],
+  },
+};

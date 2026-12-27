@@ -1,0 +1,1 @@
+{ "name": "js2gd", "private": true, "description": "Traductor de los scripts de Deadwood Gospel a GDScript", "dependencies": { "acorn": "^8.14.0" } }

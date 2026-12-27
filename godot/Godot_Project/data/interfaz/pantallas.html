@@ -1,0 +1,83 @@
+<canvas id="game"></canvas>
+<div class="play-only" id="wave"></div>
+<canvas class="play-only word" id="rank" role="img"></canvas>
+<div class="play-only" id="gunbox" role="img"></div>
+<ol class="play-only" id="steps" aria-label="Guía de recarga"><li id="s1"></li><li id="s2"></li><li id="s3"></li><li id="s4"></li></ol>
+<div class="play-only" id="hint" role="status"></div>
+<div class="play-only" id="toast" role="status"><canvas class="word" id="toastA" role="img"></canvas><div id="toastB"></div></div>
+<div class="play-only" id="goal" role="status"></div>
+<div class="play-only" id="purse"><span data-icon="moneda"><b id="silver"></b><i id="gain"></i></span><span data-icon="alma" data-tone="violeta"><b id="souls"></b></span></div>
+<div class="play-only" id="timer" role="timer"></div>
+<div class="play-only" id="chrono"><span id="crono"></span><span id="split"></span></div>
+<div class="play-only" id="prompt"></div>
+<div class="play-only" id="place" role="status"><canvas class="word" id="placeA" role="img"></canvas><div id="placeB"></div></div>
+<div class="play-only" id="news" role="status"></div>
+<div class="play-only" id="jot" role="status"></div>
+<div class="play-only" id="esc"><kbd data-key="Escape">Esc</kbd>Pausa y controles</div>
+<div id="caption" role="status"></div>
+<section class="screen" id="title" data-view="inicio">
+  <div class="home">
+    <h1 aria-label="Deadwood Gospel"><canvas class="word" id="logo1"></canvas><canvas class="word" id="logo2"></canvas></h1>
+    <nav class="menu" aria-label="Menú principal">
+      <button id="go" class="big" data-snd=""><span class="lbl">Nueva partida</span></button>
+      <button id="new" data-snd="" hidden>Nueva partida</button>
+      <button data-go="partidas" data-snd="">Cargar partida</button>
+      <button data-go="capitulos" data-snd="">Capítulos</button>
+      <button data-go="oleadas" data-snd="">Modo Oleadas</button>
+      <button data-go="muescas" data-snd="">Las muescas</button>
+      <button id="openOpts" data-snd="">Opciones</button>
+      <button data-go="creditos" data-snd="">Créditos</button>
+      <button data-go="registro" id="account" data-snd="" hidden>Entrar en el registro</button>
+      <button data-go="salir" data-snd="">Salir</button>
+    </nav>
+    <p id="last"></p>
+    <p class="installs"></p>
+  </div>
+  <div class="view" data-name="registro"><h2><canvas class="word" data-word="Libro de registro"></canvas></h2><div id="ledger" aria-live="polite"></div></div>
+  <div class="view" data-name="partidas"><h2><canvas class="word" data-word="Cargar partida"></canvas></h2><p id="slotNote"></p><div id="slots"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="capitulos"><h2><canvas class="word" data-word="Capítulos"></canvas></h2><p id="actNote"></p><div id="acts"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="oleadas"><h2><canvas class="word" data-word="Modo Oleadas"></canvas></h2>
+    <p>Sin historia: el pueblo, una campana y los muertos que acudan. Aprendes una habilidad nueva entre oleada y oleada.</p><p id="best"></p>
+    <div class="acts"><button class="k-main" id="play" data-icon="campana" data-tone="hueso" data-snd="uiOk"><span class="lbl">Empezar</span></button><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div></div>
+  <div class="view" data-name="muescas"><h2><canvas class="word" data-word="Las muescas"></canvas></h2><div id="notches"></div><button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="creditos"><h2><canvas class="word" data-word="Créditos"></canvas></h2>
+    <p>Dibujo, música, voces y código hechos para este juego. Nada grabado en un estudio: los personajes hablan con una garganta sintetizada.</p>
+    <p>Las tipografías son de sus autores y se usan con licencia libre. La lista completa está en la carpeta <i>assets/fuentes</i>.</p>
+    <p class="dim">Seis hombres hicieron un pacto. Dicen que si escribes ese número en esta pantalla, alguien contesta.</p>
+    <button class="back k-side" data-icon="atras" data-snd=""><span class="lbl">Volver</span></button></div>
+  <div class="view" data-name="salir"><h2><canvas class="word" data-word="Salir"></canvas></h2><p id="bye">Tus partidas se guardan solas.</p>
+    <div class="acts"><button class="back k-main" data-icon="atras" data-tone="hueso" data-snd=""><span class="lbl">Quedarme</span></button><button class="k-danger" id="leave" data-icon="puerta" data-tone="rojo" data-snd="uiAtras"><span class="lbl">Cerrar el juego</span></button></div></div>
+</section>
+<section class="screen" id="pause"><div class="board">
+  <h2><canvas class="word" id="pauseT" role="img"></canvas></h2><p id="pauseWhere" class="dim"></p>
+  <div class="acts"><button class="k-main" id="resume" data-icon="tambor" data-tone="hueso" data-snd="uiAtras"><span class="lbl">Seguir</span></button><button class="k-side" id="pauseOpts" data-icon="engranaje" data-snd=""><span class="lbl">Opciones</span></button><button class="k-side" id="retreat" data-icon="vela"><span class="lbl"></span></button><button class="k-side" id="restart" data-icon="campana"><span class="lbl">Empezar de cero</span></button><button class="k-danger" id="quit" data-icon="puerta" data-tone="rojo"><span class="lbl">Volver a la portada</span></button></div>
+  <div class="keys" id="pauseHelp"></div>
+  <p class="tip">Si cargas cuando la aguja cruza la franja dorada, la bala entra fina: hace más daño y atraviesa.</p>
+</div></section>
+<section class="screen" id="opts" role="dialog" aria-label="Opciones"><div class="cabinet">
+  <header><h2><canvas class="word" data-word="Opciones"></canvas></h2><nav id="optTabs"></nav></header>
+  <div id="optBody"></div>
+  <footer><button class="k-main" id="optsBack" data-icon="atras" data-tone="hueso" data-snd=""><span class="lbl">Volver</span></button><button class="k-danger" id="optsReset" data-icon="aviso" data-tone="rojo" data-snd="uiEngrane"><span class="lbl">Opciones de fábrica</span></button><span id="optNote" role="status"></span></footer>
+</div></section>
+<aside id="debug" aria-label="Modo de pruebas"><div id="dbgTabs"></div><p id="dbgNote"></p><div id="dbgBody"></div><button class="main" id="dbgClose">Seguir jugando (F2)</button></aside>
+<section class="screen" id="dead"><div class="board">
+  <h2><canvas class="word" id="deadT" role="img"></canvas></h2>
+  <p id="deadInfo"></p>
+  <div class="acts"><button class="k-main" id="retry" data-icon="calavera" data-tone="hueso"><span class="lbl">Repetir la oleada</span></button><button class="k-side" id="again" data-icon="tambor"><span class="lbl">Volver a la práctica</span></button></div>
+</div></section>
+<section id="talk" role="dialog" aria-live="polite">
+  <canvas id="talkFace"></canvas><canvas id="talkOtro" hidden aria-hidden="true"></canvas><canvas class="word" id="talkWho" role="img"></canvas>
+  <p id="talkText"></p><div id="talkAsk"></div><span id="talkMore"><kbd data-key="KeyE">E</kbd>Seguir</span>
+</section>
+<section id="cine" role="dialog" aria-live="polite"><div class="lamina"><canvas id="cineArt"></canvas></div><p id="cineText"></p><span id="cineKeys"></span></section>
+<section class="screen" id="menu"><div class="sheet">
+  <header class="menuhead"><h2><canvas class="word" id="menuT" role="img"></canvas></h2><nav id="menuTabs"></nav></header>
+  <div id="menuBody"></div>
+  <footer><button class="k-side" id="menuBack" data-icon="atras" data-snd=""><span class="lbl">Cerrar</span></button><div id="menuPurse"></div></footer>
+</div></section>
+<section class="screen" id="fin"><div class="panel">
+  <h2><canvas class="word" id="finT" role="img"></canvas></h2>
+  <div id="finText"></div><p id="finStats" class="dim"></p>
+  <p class="dim">Deadwood Gospel. «La tierra recuerda lo que los hombres intentan enterrar.»</p>
+  <button class="k-main" id="finGo" data-icon="viaje" data-tone="hueso"><span class="lbl">Seguir explorando</span></button>
+</div></section>

@@ -1,0 +1,20 @@
+ui/ajustes.js:102 función desconocida: removeEventListener('click', eat, true), 400); } Opts.grab('Mouse' + e.button); } }, true)
+ui.js:95 nombre desconocido: Promise.race([Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f =
+ui.js:95 nombre desconocido: Promise.all(['34px Rye', '20px "IM Fell English"', '13px "v-kalam"'].map(f => document.fon
+ui.js:95 new desconocido: new Promise(r => setTimeout(r, 2000))]);   await Promise.race([Assets.load(), new Promise(
+ui.js:96 nombre desconocido: Promise.race([Assets.load(), new Promise(r => setTimeout(r, 6000))]);   Materials.boot(); 
+ui.js:96 new desconocido: new Promise(r => setTimeout(r, 6000))]);   Materials.boot(); World.build(); Game.player = 
+campaign/camp.js:179 catch con cuerpo: try { localStorage.setItem(this.key(this.slot), JSON.stringify(S)); this.saveFail = false;
+campaign/camp.js:180 catch con cuerpo: try { return this.check(JSON.parse(localStorage.getItem(this.key(n)))); } catch { return n
+art/decorado.js:96 se modifica lo que se recorre: for (const [id] of this.cache) if (!ROOMS[id] || ROOMS[id].biome === k) this.cache.delete(
+art/actors.js:120 nombre desconocido: t); continue; }       if (b.wave) { const s = Math.sign(b.vx); for (const [k, c] of [[3, P
+gfx/particulas.js:30 break dentro de switch: break; L(g, x - c, y - e, x + c, y + e, s > 2 ? 2 : 1, p.col); break; }         case 1: { 
+gfx/entorno.js:14 se modifica lo que se recorre: for (const [k, v] of this.golpes) v.t - dt > 0 ? v.t -= dt : this.golpes.delete(k); const 
+ui/controles.js:34 catch con cuerpo: try { return [...(navigator.getGamepads?.() || [])].find(p => p && p.connected) || null; }
+ui/controles.js:39 nombre desconocido: Boolean) || X || Y || RX || RY) { if (!this.on) Sfx.init(); this.use(true); } if (this.gra
+ui/tactil.js:43 nombre desconocido: history.state?.dw) history.pushState({ dw: 1 }, ''); } else this.drop(); Keys.paint(); UI.
+ui/tactil.js:43 nombre desconocido: history.pushState({ dw: 1 }, ''); } else this.drop(); Keys.paint(); UI.cache = {}; if (doc
+ui/tactil.js:53 nombre desconocido: history.pushState({ dw: 1 }, ''); if (Game.mode !== 'title') onKey({ code: 'Escape', preve
+ui/ajustes.js:69 catch con cuerpo: try { localStorage.setItem(this.KEY, JSON.stringify(o)); $('optNote').textContent = 'Guard
+ui/mapa.js:64 new desconocido: new AbortController()).signal });     let pinch = 0, flip = null; box.addEventListener('to
+secreto.js:6 catch con cuerpo: try { return !!localStorage.getItem(this.KEY); } catch { return this.mem; } },   key(e) { 

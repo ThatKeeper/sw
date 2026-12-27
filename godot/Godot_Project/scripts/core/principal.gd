@@ -1,0 +1,83 @@
+class_name Principal
+extends Node
+## Lo primero que se pone en marcha. Monta la interfaz, prepara las tablas del juego paso a paso y luego lleva el compás:
+## relojes, fotograma de partida, interfaz y presentación.
+
+signal listo
+static var yo: Principal
+var _paso := 0
+var _en_marcha := false
+var escala := 1.0 ## píxeles de ventana por unidad de interfaz
+var _lienzo: CanvasLayer
+var _interfaz: Node2D
+var _escena: Node2D ## la partida, ampliada a la ventana
+
+func _ready() -> void:
+	yo = self
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
+	_escena = Node2D.new()
+	_escena.name = "Partida"
+	add_child(_escena)
+	_lienzo = CanvasLayer.new()
+	_lienzo.layer = 10
+	add_child(_lienzo)
+	_interfaz = Node2D.new()
+	_lienzo.add_child(_interfaz)
+	get_window().size_changed.connect(_mide)
+	_mide()
+	Dom.monta(_interfaz.get_canvas_item())
+	Vista._arranca()
+	Composicion.monta(self)
+	Vista.screenG.hacia(_escena.get_canvas_item())
+
+func _mide() -> void:
+	var t := Vector2(get_window().size)
+	if t.x < 8 or t.y < 8: return
+	escala = 1.0
+	if Navegador.tactil:
+		escala = maxf(1.0, minf(t.x, t.y) / 400.0)
+	_interfaz.scale = Vector2.ONE * escala
+	Dom.ventana_mide(t.x / escala, t.y / escala, escala)
+	if _en_marcha:
+		MUi.mide()
+		Dom.ventana.dispatchEvent(Evento.new("resize"))
+
+func _process(dt: float) -> void:
+	if not _en_marcha:
+		_arranca()
+		return
+	JS.late(dt)
+	JS.cuadro()
+	_encaja()
+	Dom.cuadro()
+
+## El lienzo de la partida mide un múltiplo entero del dibujo; aquí se ajusta al hueco de la ventana
+func _encaja() -> void:
+	var k: float = Vista.w * Vista.s / Vista.dpr * escala / maxf(1.0, Vista.cv.width)
+	_escena.scale = Vector2(k, k)
+
+func _arranca() -> void:
+	var t := Time.get_ticks_msec()
+	while _paso < ArranqueDatos.PASOS and Time.get_ticks_msec() - t < 30:
+		ArranqueDatos.paso(_paso)
+		_paso += 1
+	if _paso < ArranqueDatos.PASOS: return
+	var t0 := Time.get_ticks_msec()
+	MUi.boot()
+	print_verbose("arranque: %d ms" % (Time.get_ticks_msec() - t0))
+	_en_marcha = true
+	listo.emit()
+
+func _input(e: InputEvent) -> void:
+	if _en_marcha: Entrada.suceso(e, escala)
+
+func _notification(q: int) -> void:
+	match q:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			if _en_marcha: Campana.save()
+			get_tree().quit()
+		NOTIFICATION_APPLICATION_PAUSED: if _en_marcha: Entrada.se_va(true)
+		NOTIFICATION_APPLICATION_RESUMED: if _en_marcha: Entrada.vuelve()
+		NOTIFICATION_APPLICATION_FOCUS_OUT: if _en_marcha: Entrada.se_va(false)
+		NOTIFICATION_WM_GO_BACK_REQUEST: if _en_marcha: Entrada.atras()
