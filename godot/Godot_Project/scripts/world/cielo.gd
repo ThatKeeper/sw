@@ -63,6 +63,7 @@ static func _arranca():
 	 }
 
 
+
 # --- Estado ---
 static func _get_S():
 	return Campana.S
@@ -93,10 +94,12 @@ static func _get_weather():
 			return q[0]
 	return JS.at(L, 0)[0]
 
+
 # Cuánto de noche es, de 0 a 1, para teñir
 static func _get_dusk():
 	var h = hour
 	return 1 if JS.lt(h, 5) or JS.ge(h, 21) else 1 - (JS.num(h) - 5) / 3.0 if JS.lt(h, 8) else 0 if JS.lt(h, 17.5) else (JS.num(h) - 17.5) / 3.5
+
 
 # --- Lo que cambia en la pelea ---
 static func _get_sense():
@@ -104,6 +107,7 @@ static func _get_sense():
 		return 1
 	var _t = { lluvia = 0.78, polvareda = 0.55, niebla = 0.6, tormenta = 0.85 }.get(weather)
 	return { noche = 0.72, alba = 0.9, tarde = 0.9, dia = 1 }.get(phase, NAN) * (_t if _t else 1)
+
 
 # cuánto yerran ellos
 static func _get_aim():
@@ -142,6 +146,7 @@ static func roll():
 	c.n = c.get("n", 0) + 1
 	c.t = MWorld.rnd(210, 420)
 
+
 # «de noche, llueve», para el rótulo del sitio y la pausa
 static func text():
 	if quiet or not out:
@@ -156,6 +161,7 @@ static func pace(e = null):
 	if K.get("boss"):
 		return 1
 	return 0.93 if weather == "lluvia" and not K.get("fly") and not K.get("ghost") else 1.08 if phase == "noche" and K.get("undead") else 1
+
 
 # Quién sale con este tiempo. Los de siempre conservan su número de orden para seguir muertos; los de más van al final
 static func foes(r = null, list = null):
@@ -191,6 +197,7 @@ static func foes(r = null, list = null):
 		put.call("wraith", 0, 0)
 	return L
 
+
 # Rayos: avisan en el suelo y no distinguen a nadie
 static func storm(dt = null):
 	Cielo.flash = max(0, flash - dt * 2.4)
@@ -216,6 +223,7 @@ static func storm(dt = null):
 			if not e.dead and abs(e.x - x) < 18 and abs(e.y - g.get("y", NAN)) < 60:
 				e.damage(45, { dir = 1, blast = true })
 	Juego.later(0.9, _f)
+
 
 # --- Esperar junto a la vela ---
 static func until(h = null):
@@ -291,6 +299,7 @@ static func dial(g = null, w = null, h = null, hour2 = null):
 	for i2 in 24:
 		MArtPixel.R(g, i2 * w / 24.0, h - 3, 1, 1 if i2 % 6 else 3, MArtPalette.PAL.bone[2])
 
+
 # Lo que dice la gente del tiempo: solo cuando no tienen nada mejor que contar, y una vez por cambio
 static func line(id = null):
 	var Q = MCampaignCielo.TIEMPO.get(JS.k(id))
@@ -314,44 +323,16 @@ static func line(id = null):
 		return null
 	return [{ do = func(): T[JS.k(id)] = key }] + JS.lista(Q.get(JS.k(k)))
 
+
 # --- Dibujo ---
 static func rain(on = null, k = 1):
-	if k == null:
-		k = 1
-	# un hilo de ruido filtrado que sube y baja
-	var c = Sonido.ctx
-	if not c:
-		return
-	if not hiss != null:
-		if not on:
-			return
-		var b = JS.metodo(c, "createBuffer", [1, JS.g(c, "sampleRate") * 2, JS.g(c, "sampleRate")])
-		var d = JS.metodo(b, "getChannelData", [0])
-		for i in range(ceili(JS.len(d))):
-			JS.put(d, i, JS.azar() * 2 - 1)
-		var s = JS.metodo(c, "createBufferSource", [])
-		var f = JS.metodo(c, "createBiquadFilter", [])
-		var g = JS.metodo(c, "createGain", [])
-		JS.put(s, "buffer", b)
-		JS.put(s, "loop", true)
-		JS.put(f, "type", "bandpass")
-		JS.put(JS.g(f, "frequency"), "value", 1800)
-		JS.put(JS.g(f, "Q"), "value", 0.4)
-		JS.put(JS.g(g, "gain"), "value", 0)
-		JS.metodo(JS.metodo(JS.metodo(s, "connect", [f]), "connect", [g]), "connect", [Sonido.out])
-		JS.metodo(s, "start", [])
-		Cielo.hiss = { f = f, g = g }
-	var w = hissW
-	if w == on and abs((hissK if hissK else 1) - k) < 0.12:
-		return
+	# un hilo de ruido filtrado que sube y baja con el tiempo que haga
+	if not Sonido.ctx: return
+	if k == null: k = 1
+	if hissW == on and absf((hissK if hissK else 1) - k) < 0.12: return
 	Cielo.hissW = on
 	Cielo.hissK = k
-	var _t = { lluvia = [1900, 0.05], polvareda = [520, 0.06], tormenta = [380, 0.05], niebla = [240, 0.02] }.get(on)
-	var _d = _t if _t != null else [600, 0]
-	var fr = JS.at(_d, 0)
-	var v = JS.at(_d, 1)
-	JS.metodo(JS.g(hiss.get("f"), "frequency"), "setTargetAtTime", [fr, JS.g(c, "currentTime"), 0.4])
-	JS.metodo(JS.g(hiss.get("g"), "gain"), "setTargetAtTime", [v * k, JS.g(c, "currentTime"), 0.7])
+	Sonido.siseo({ "lluvia": 1900, "polvareda": 520, "tormenta": 380, "niebla": 240 }.get(on, 0), { "lluvia": 0.05, "polvareda": 0.06, "tormenta": 0.05, "niebla": 0.02 }.get(on, 0.0) * k)
 
 static func tone(g = null, w = null, h = null, col = null, a = null):
 	if a <= 0:
@@ -409,4 +390,3 @@ static func air(g = null, cam = null, w = null, h = null):
 	# delante de todo
 	if Juego.camp:
 		Clima.aire(g, cam, w, h)
-

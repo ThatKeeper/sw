@@ -50,10 +50,11 @@ static func resize(w = null, h = null):
 	JS.llena(grid, MWorld.AIR)
 
 static func at(c = null, r = null):
-	return Salas.outside(room, c, r) if JS.lt(c, 0) or JS.ge(c, MWorld.MW) or JS.lt(r, 0) or JS.ge(r, MWorld.MH) else JS.at(grid, JS.mas(JS.num(r) * MWorld.MW, c))
+	if c < 0 or c >= MWorld.MW or r < 0 or r >= MWorld.MH: return Salas.outside(room, c, r)
+	return grid[int(r) * int(MWorld.MW) + int(c)]
 
 static func solid(c = null, r = null):
-	return JS.at(MWorld.SOLID, Mundo.at(c, r))
+	return MWorld.SOLID[at(c, r)]
 
 static func isPlat(c = null, r = null):
 	var t = Mundo.at(c, r)
@@ -61,6 +62,7 @@ static func isPlat(c = null, r = null):
 
 static func solidPx(x = null, y = null):
 	return Mundo.solid(floori(float(JS.num(x)) / MWorld.T), floori(float(JS.num(y)) / MWorld.T))
+
 
 # La arena original: el pueblo de Seis Tumbas
 static func build():
@@ -159,6 +161,7 @@ static func boxHits(l = null, t = null, r = null, b = null):
 				return true
 	return false
 
+
 # Mueve un cuerpo {x, y (pies), w, h, vx, vy}. Las plataformas solo frenan al caer.
 static func move(e = null, dt = null):
 	var hw = e.w / 2.0
@@ -202,6 +205,7 @@ static func move(e = null, dt = null):
 	if moviles.size():
 		Artes.pisa(e, y0)
 
+
 # Recorre una línea; step(x, y) puede devolver true para detenerla.
 static func ray(x = null, y = null, dx = null, dy = null, max_ = null, step = null):
 	for d in range(0, ceili(max_), 2):
@@ -222,4 +226,3 @@ static func _Mundo_spawns(_p = null):
 	var c = JS.at(_p, 0)
 	var r = JS.at(_p, 1)
 	return { x = c * MWorld.T + 8, y = r * MWorld.T }
-

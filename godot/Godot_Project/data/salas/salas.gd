@@ -8,6 +8,9 @@ extends RefCounted
 static var cells = null
 
 
+static var _bordes := {} ## sala -> salidas con su hueco ya medido
+
+
 static func _arranca():
 	pass
 
@@ -28,6 +31,7 @@ static func exits(r = null):
 		_t = JS.g(r, "exits")
 	return _t
 
+
 # Algunas salas tienen variante viva durante el prólogo (r.pro)
 static func live(r = null):
 	var _t2
@@ -44,6 +48,7 @@ static func live(r = null):
 static func sky(r = null):
 	return MDataBiomas.BIOME.get(JS.k(JS.g(r, "biome"))).get("sky")
 
+
 # Sala y salida al otro lado
 static func across(r = null, e = null):
 	if not cells != null:
@@ -57,6 +62,7 @@ static func across(r = null, e = null):
 	var side = { L = "R", R = "L", U = "D", D = "U" }.get(JS.k(JS.g(e, "side")))
 	var n = JS.num(y) - to.get("y", NAN) if side == "L" or side == "R" else JS.num(x) - to.get("x", NAN)
 	return { room = to, exit = JS.metodo(Salas.exits(to), "find", [func(q = null): return q.get("side") == side and q.get("n") == n]) }
+
 
 # Hueco de una salida en casillas: rango [a, b] (filas o columnas) y fila del suelo
 static func gap(r = null, e = null):
@@ -72,6 +78,7 @@ static func gap(r = null, e = null):
 	var open = Salas.sky(to.get("room")) if JS.t(_t2) else _t2
 	var over = JS.metodo(Salas.exits(r), "some", [func(q = null): return JS.eq(q.get("side"), JS.g(e, "side")) and q.get("n") == JS.num(JS.g(e, "n")) - 1])
 	return {"a": (top - (0 if over else 3) if JS.t(JS.g(e, "n")) else 0) if open else top + 11, "b": top + 14, "floor": top + MRooms.FLOOR, "open": open}
+
 
 # Las entradas altas siguen rectas: tablones desde la repisa hasta la columna 10, o hasta la entrada de enfrente si la sala es un pozo
 static func ledge(r = null, e = null, at = null):
@@ -91,21 +98,24 @@ static func ledge(r = null, e = null, at = null):
 
 static func outside(r = null, c = null, row = null):
 	# qué hay más allá del borde
-	if not r != null:
-		return MWorld.ROCK if JS.lt(c, 0) or JS.ge(c, MWorld.MW) else MWorld.AIR if JS.lt(row, 0) else MWorld.ROCK
-	for e in JS.lista(Salas.exits(r)):
-		var g = Salas.gap(r, e)
-		if JS.eq(JS.g(e, "side"), "L") and JS.lt(c, 0) or JS.eq(JS.g(e, "side"), "R") and JS.ge(c, MWorld.MW):
-			if JS.ge(row, g.get("a")) and JS.le(row, g.get("b")) or g.get("open") and JS.lt(row, 0) and JS.eq(JS.g(e, "n"), 0):
-				return MWorld.AIR
-		elif JS.eq(JS.g(e, "side"), "U") and JS.lt(row, 0) or JS.eq(JS.g(e, "side"), "D") and JS.ge(row, MWorld.MH):
-			if JS.ge(c, g.get("a")) and JS.le(c, g.get("b")):
-				return MWorld.AIR
+	if r == null: return MWorld.ROCK if c < 0 or c >= MWorld.MW else MWorld.AIR if row < 0 else MWorld.ROCK
+	var L = _bordes.get(r.id)
+	if L == null or not is_same(L[0], r):
+		L = [r, exits(r).map(func(e): return [e.side, gap(r, e), e.n]), sky(r)]
+		_bordes[r.id] = L
+	for e in L[1]:
+		var g: Dictionary = e[1]
+		match e[0]:
+			"L", "R":
+				if (c < 0 if e[0] == "L" else c >= MWorld.MW) and (row >= g.a and row <= g.b or g.get("open") and row < 0 and e[2] == 0): return MWorld.AIR
+			"U", "D":
+				if (row < 0 if e[0] == "U" else row >= MWorld.MH) and c >= g.a and c <= g.b: return MWorld.AIR
 	# A cielo abierto, lo que toca el borde superior (acantilados, verjas) sigue hacia arriba: no se salta por encima
-	return MWorld.AIR if JS.lt(row, 0) and JS.ge(c, 0) and JS.lt(c, MWorld.MW) and Salas.sky(r) and not JS.at(MWorld.SOLID, JS.at(Mundo.grid, c)) else MWorld.ROCK
+	return MWorld.AIR if row < 0 and c >= 0 and c < MWorld.MW and L[2] and not MWorld.SOLID[Mundo.grid[int(c)]] else MWorld.ROCK
 
 static func parse(s = null):
 	return JS.llenos(JS.metodo(s if JS.t(s) else "", "split", [";"]).map(func(q = null): return q.strip_edges())).map(func(q = null): return JS.parte(q, JS.re("\\s+", "")))
+
 
 # Construye la rejilla en World. flags: función que dice si una condición de la partida se cumple.
 static func build(r = null, has = null):
@@ -242,6 +252,7 @@ static func rand(id = null):
 		return JS.ushr(h[0], 0) / 4294967296.0
 	return _f
 
+
 # Identifica una pared rompible por su esquina superior izquierda declarada en ops
 static func chunk(c = null, r = null):
 	var room = Mundo.room
@@ -251,4 +262,3 @@ static func chunk(c = null, r = null):
 			if JS.ge(c, JS.at(n, 0)) and JS.le(c, JS.at(n, 2) if JS.at(n, 2) != null else JS.at(n, 0)) and JS.ge(r, JS.at(n, 1)) and JS.le(r, JS.at(n, 3) if JS.at(n, 3) != null else JS.at(n, 1)):
 				return (JS.s(JS.at(n, 0)) + "_") + JS.s(JS.at(n, 1))
 	return (JS.s(c) + "_") + JS.s(r)
-

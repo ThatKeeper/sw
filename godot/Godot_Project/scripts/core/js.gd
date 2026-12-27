@@ -26,7 +26,7 @@ static func g(o, k):
 				if k.is_valid_int(): return g(o, int(k))
 			return null
 		TYPE_STRING, TYPE_STRING_NAME:
-			if k is int or k is float: return o[int(k)] if k >= 0 and k < o.length() else null
+			if k is int or k is float: return String(o)[int(k)] if k >= 0 and k < o.length() else null
 			if (k is String or k is StringName):
 				if k == "length": return o.length()
 				if k.is_valid_int(): return g(o, int(k))
@@ -199,7 +199,9 @@ static func max_de(l):
 
 # ---- Azar y enteros de 32 bits ----
 static func semilla(n: int): _semilla = n & 0xffffffff
+static var usos := 0 ## cuántas veces se ha pedido azar (pruebas de paridad)
 static func azar() -> float:
+	usos += 1
 	if _semilla < 0: return _azar.randf()
 	# mulberry32, el mismo que usan las pruebas de la versión web
 	_semilla = (_semilla + 0x6d2b79f5) & 0xffffffff

@@ -5,7 +5,7 @@ extends RefCounted
 static func filas(alto: int, f: Callable) -> Array:
 	var r := []
 	r.resize(alto)
-	if alto < 24000:
+	if alto < 24:
 		for y in alto: r[y] = f.call(y)
 		return r
 	var t := WorkerThreadPool.add_group_task(func(y: int): r[y] = f.call(y), alto, -1, true, "hornos")

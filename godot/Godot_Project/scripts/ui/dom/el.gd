@@ -27,6 +27,7 @@ var ox := 0
 var oy := 0
 var flat = null
 var _lienzo = null
+var brillo = null ## [por, mas]: el dibujo se enseña más encendido de lo que está guardado (Luz.brillo)
 var _w := 300
 var _h := 150
 var directo_ := false ## se pinta en la tarjeta en cada fotograma (la partida), no punto a punto

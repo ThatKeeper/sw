@@ -1,0 +1,9 @@
+// Compara dos trazas y dice en qué orden y en qué dato se separan. Uso: node compara.js web[0-3].json godot[0-3].json
+const fs = require('fs'), J = f => JSON.parse(fs.readFileSync(f)), junta = re => Object.assign({}, ...process.argv.slice(2).filter(f => re.test(f) && fs.existsSync(f)).map(J)), A = junta(/web\d?\.json$/), B = junta(/godot\d?\.json$/), P = Object.fromEntries(JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../Godot_Project/tests/partidas.json'))).map(g => [g.id, g]));
+const N = ['x', 'y', 'vx', 'vy', 'vida', 'cargador', 'enemigos', 'balas', 'azar'], eq = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.02 : Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => eq(x, b[i])) : a === b || a == null && b == null; let bien = 0, total = 0;
+for (const id in B) {
+  const a = A[id], b = B[id]; if (!a) { console.log(id, 'no está en la web'); continue; } total++; let k = -1, q = -1; for (let i = 0; i < Math.max(a.T.length, b.T.length) && k < 0; i++) { if (!a.T[i] || !b.T[i] || typeof a.T[i] === 'string') { k = i; break; } q = N.findIndex((_, j) => !eq(a.T[i][j], b.T[i][j])); if (q >= 0) k = i; }
+  if (k === a.T.length - 1 && a.T.length === b.T.length && a.cae && b.cae) k = -1; /* los dos caen: cada uno lo anota a su manera */ if (k < 0) { bien++; continue; } let x = a.T[k] && a.T[k][q], y = b.T[k] && b.T[k][q]; if (q === 6 && x.length === y.length) { const j = x.findIndex((e, i) => !eq(e, y[i])); x = x[j]; y = y[j]; }
+  console.log((a.prep !== b.prep ? `[al cargar, azar ${a.prep}/${b.prep}] ` : '') + `${id}: orden ${k}/${a.T.length} ${JSON.stringify(P[id].camino[k - 1])} ${q < 0 ? 'fin distinto' : N[q]}: web ${JSON.stringify(x)}  godot ${JSON.stringify(y)}` + (a.gana ? (b.gana ? ' (ganan las dos)' : ' (solo gana la web)') : ''));
+}
+console.log(`idénticas ${bien} de ${total}`); process.exitCode = bien < total ? 1 : 0;

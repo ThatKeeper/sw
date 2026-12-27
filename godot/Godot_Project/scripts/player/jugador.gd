@@ -7,7 +7,7 @@ var y
 var inv = 0
 var dead = false
 var muzzle = 0
-var aim = 0
+var aim
 var dashT = 0
 var vx
 var vy = 0
@@ -35,8 +35,8 @@ var stepD = 0
 var holster = false
 var calm = 0
 var drawT = 0
-var mx0 = 0
-var my0 = 0
+var mx0
+var my0
 var kick = 0
 var hurtT = 0
 var coyote = 0

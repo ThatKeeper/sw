@@ -10,7 +10,7 @@ var st
 var stun = 0
 var t = 0
 var voxT = 0
-var quietT = 0
+var quietT
 var x
 var y
 var dead = false
@@ -30,7 +30,7 @@ var cd = 0
 var wasBroken = false
 var broken = 0
 var w = 0
-var idle = 0
+var idle
 var home
 var step = 0
 var wall = 0
@@ -50,12 +50,12 @@ var stepD = 0
 var bumped
 var onPlat = false
 var hitDone = false
-var aim = 0
+var aim
 var openFor = 0
 var turn = 0
-var ammo = 0
+var ammo
 var fired = false
-var rollCd = 0
+var rollCd
 var n = 0
 var rope = 0
 var caught = false
@@ -68,8 +68,8 @@ var chainN = 0
 var side = 0
 var loot = 0
 var flee = 0
-var bellCd = 0
-var phase = 0
+var bellCd
+var phase
 var duelAt = 0
 var duelDone = false
 var rang = false
@@ -77,10 +77,10 @@ var arm
 var tx
 var wait = 0
 var lastSt
-var lift = 0
+var lift
 var turns = 0
 var blew = false
-var blinkCd = 0
+var blinkCd
 var moved = false
 var plus = false
 var contraT = 0
@@ -105,18 +105,18 @@ var sinVer = 0
 var salta = false
 var mision
 var huye
-var miraT = 0
-var ve = false
+var miraT
+var ve
 var sinMiedo = false
 var tag
 var cubre
 var cubreT = 0
-var rodeaT = 0
-var altoT = 0
+var rodeaT
+var altoT
 var olio = false
 var quiebro = 0
 var fuera = false
-var idx = 0
+var idx
 var shadow = 0
 var minion = false
 var dropped
@@ -136,7 +136,7 @@ var lastNew
 var amb = false
 var fuse = 0
 var on
-var life = 0
+var life
 var was = 0
 var herido = false
 var elite = 0

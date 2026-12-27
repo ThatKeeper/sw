@@ -20,7 +20,7 @@ var kind
 var mods
 var skill = 0
 var ch
-var idx = 0
+var idx
 var state
 var t = 0
 var wantOpen = false

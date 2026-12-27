@@ -44,4 +44,4 @@ func _va(a):
 		print(p[0], " ms/cuadro ", (Time.get_ticks_msec() - t) / 40.0, " ordenes ", Vista.G.ordenes, " luces ", Composicion.lit)
 		await espera(6, true)
 		await foto(a[0] + "-" + p[0] + ".png")
-	quit()
+	Principal.yo.sale()

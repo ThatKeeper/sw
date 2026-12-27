@@ -134,6 +134,9 @@ func asoma(c: El, x: int, y: int, r: int, k: float) -> void:
 	if _asoma == null:
 		_asoma = ShaderMaterial.new()
 		_asoma.shader = load("res://shaders/asoma.gdshader")
+	var L = c.brillo
+	_asoma.set_shader_parameter("por", L[0] if L else Vector3.ONE)
+	_asoma.set_shader_parameter("mas", L[1] if L else Vector3.ZERO)
 	var i := _otro(_asoma.get_rid())
 	var t := c.textura()
 	var z := Vector2(t.get_size())

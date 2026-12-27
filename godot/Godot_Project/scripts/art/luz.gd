@@ -91,3 +91,9 @@ static func draw(g = null, t = null, inside = null):
 			Luz.halo(g, s.get("x", NAN) * MArtPixel.A, s.get("y", NAN) * MArtPixel.A, 24, MArtPalette.PAL.ember[1], 0.45)
 	for f2 in flashes:
 		Luz.reveal(g, f2.get("x"), f2.get("y"), f2.get("r", NAN) * (0.7 + 0.3 * f2.get("life", NAN) / f2.get("max", NAN)), min(1, f2.get("life", NAN) / f2.get("max", NAN) * 1.3) * MArtPalette.ART.flash * Perfiles.power)
+
+## Cómo se enciende el decorado bajo un farol: sobreexponer con un color (color-dodge) y sumarle otro. Por canal: mín(1, v · x + suma)
+static func brillo(a, b) -> Array:
+	var c := Color.html(a)
+	var d := Color.html(b)
+	return [Vector3(1.0 / (1.0 - c.r), 1.0 / (1.0 - c.g), 1.0 / (1.0 - c.b)), Vector3(d.r, d.g, d.b)]

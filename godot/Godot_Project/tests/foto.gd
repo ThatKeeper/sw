@@ -22,4 +22,4 @@ func _va(a):
 	print("ms/cuadro ", (Time.get_ticks_msec() - t) / float(a[1]), " modo ", Juego.mode, " ordenes ", Vista.G.ordenes, " vista ", Vista.w, "x", Vista.h, " s", Vista.s)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(a[0])
-	quit()
+	Principal.yo.sale()

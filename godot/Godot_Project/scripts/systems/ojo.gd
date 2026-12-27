@@ -111,7 +111,7 @@ static func fire():
 		m = marks.pop_front()
 		if not m != null:
 			return Ojo.close()
-		if not (m.get("o").get("dead") or JS.eq(m.get("o").get("on"), false) or m.get("o").get("life") <= 0):
+		if not (m.get("o").get("dead") or JS.eq(m.get("o").get("on"), false) or (m.get("o").get("life") if m.get("o").get("life") != null else 1) <= 0):
 			break
 	var p = Juego.player
 	var g = p.gun

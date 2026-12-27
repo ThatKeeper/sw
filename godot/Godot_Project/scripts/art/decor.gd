@@ -17,10 +17,14 @@ static var own
 static var lamps
 
 
+static var _borde: El
+
+
 static func _arranca():
 	cache = {}
 	backs = {}
 	own = { canvas = null, lit = null, stain = null }
+
 
 
 # --- Selección ---
@@ -76,6 +80,7 @@ static func room(r = null):
 			JS.put(c, "width", 1)
 	Decor.use(s)
 
+
 # En la campaña el muro este de la arena está abierto: se copia el decorado y se recorta el paso
 static func bakeArena():
 	var A0 = arenaSet
@@ -94,6 +99,7 @@ static func bakeArena():
 	var cp = _f_cp
 	var canvas = cp.call(A0.get("canvas"))
 	return { canvas = canvas, lit = cp.call(A0.get("lit")), stain = MArtPixel.mkCanvas(canvas.width, canvas.height), lamps = A0.get("lamps") }
+
 
 # top: de dónde cuelga; entonces lo pinta Entorno, que lo balancea
 static func lamp(x = null, y = null, r = null, col = null, kind = null, top = null):
@@ -132,20 +138,14 @@ static func bake(r = null, B = null):
 	var l = _d2[0]
 	var lg = _d2[1]
 	lg.drawImage(c, 0, 0)
-	lg.globalCompositeOperation = "color-dodge"
-	lg.fillStyle = "#8f8a78" if B.get("style") == "ceniza" or B.get("style") == "sillar" else "#a8764a"
-	lg.fillRect(0, 0, c.width, c.height)
-	lg.globalCompositeOperation = "lighter"
-	lg.fillStyle = "#26130a"
-	lg.fillRect(0, 0, c.width, c.height)
-	lg.globalCompositeOperation = "destination-in"
-	lg.drawImage(c, 0, 0)
+	l.brillo = Luz.brillo.call("#8f8a78" if B.get("style") == "ceniza" or B.get("style") == "sillar" else "#a8764a", "#26130a")
 	Scenery.lit = l
 	for k in lamps:
 		Luz.reveal(g, k.get("x", NAN) * MArtPixel.A, k.get("y", NAN) * MArtPixel.A, min(256, k.get("r", NAN)), 0.6)
 		if k.get("kind") and k.get("top") == null:
 			Scenery.lantern(g, k.get("x", NAN) * MArtPixel.A, k.get("y", NAN) * MArtPixel.A)
 	return { canvas = c, lit = l, stain = MArtPixel.mkCanvas(c.width, c.height), lamps = lamps }
+
 
 # Pared del fondo en interiores: tablones, azulejos o sillares
 static func wall(g = null, r = null, room2 = null, B = null):
@@ -192,6 +192,7 @@ static func wall(g = null, r = null, room2 = null, B = null):
 			y2 += 24
 			j += 1
 
+
 # A cielo abierto, los huecos con techo de roca enseñan tierra al fondo, no cielo
 static func pockets(g = null, r = null, B = null):
 	var K = B.get("rock")
@@ -219,21 +220,15 @@ static func pockets(g = null, r = null, B = null):
 		x += 1
 
 static func contact(g = null):
-	# sombra blanda donde la pared toca la roca: despega los planos
-	var y = 0
-	while y < MWorld.MH:
-		var x = 0
-		while x < MWorld.MW:
-			if JS.at(MWorld.SOLID, Mundo.at(x, y)):
-				x += 1
-				continue
-			if JS.at(MWorld.SOLID, Mundo.at(x, y - 1)):
-				for i in MArtScenery.Q:
-					for j in 12:
-						if (12 - j) * 1.1 > JS.at(MArtScenery.BAYER, (j & 3) * 4 + (i & 3)):
-							MArtPixel.R(g, x * MArtScenery.Q + i, y * MArtScenery.Q + j, 1, 1, "#07050699")
-			x += 1
-		y += 1
+	# sombra blanda donde la pared toca la roca: despega los planos. Es siempre la misma tira, así que se pinta una vez y se copia
+	var Q := int(MArtScenery.Q)
+	if _borde == null:
+		var _d = MArtPixel.mkCanvas(Q, 12)
+		_borde = _d[0]
+		for i in Q: for j in 12:
+			if (12 - j) * 1.1 > MArtScenery.BAYER[(j & 3) * 4 + (i & 3)]: MArtPixel.R(_d[1], i, j, 1, 1, "#07050699")
+	for y in int(MWorld.MH): for x in int(MWorld.MW):
+		if not MWorld.SOLID[Mundo.at(x, y)] and MWorld.SOLID[Mundo.at(x, y - 1)]: g.drawImage(_borde, x * Q, y * Q)
 
 static func branch(g = null, r = null, x = null, y = null, a = null, l = null, w = null, c = null, e = null):
 	if l < 6:
@@ -270,6 +265,7 @@ static func crate(g = null, r = null, px = null, py = null, s = null):
 		MArtPixel.R(g, px + a2, py + b2, 1, 1, MArtPalette.PAL.ink)
 	if r.call() < 0.6:
 		MArtPixel.P(g, MArtPalette.PAL.ink, [px + s * 0.55, py + s, px + s * 0.66, py + s - 6, px + s * 0.8, py + s])
+
 
 # --- Casillas ---
 static func tiles(g = null, r = null, room2 = null, B = null):
@@ -542,6 +538,7 @@ static func spikes(g = null, r = null, px = null, py = null, B = null):
 		if r.call() < 0.4:
 			MArtPixel.R(g, a - 1, py + MArtScenery.Q - h, 2, 6, MArtPalette.PAL.crimson[2])
 
+
 # --- Capas de fondo por ambiente (tres por sala, en caché) ---
 static func back(key = null, B = null):
 	var L3 = backs.get(key)
@@ -743,4 +740,3 @@ static func graves(bg = null):
 		[mk.call(far, JS.at(bg, 0), 420, 3), 0.12, JS.at(bg, 0)[0]], [mk.call(mid, JS.at(bg, 1), 470, 5), 0.27, JS.at(bg, 1)[0]],
 		[mk.call(near, JS.at(bg, 2), 498, 8), 0.46, JS.at(bg, 2)[0]],
 	]
-

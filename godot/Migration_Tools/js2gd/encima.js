@@ -30,5 +30,5 @@ module.exports = out => {
     for (const b of nuevas) s = s.replace(new RegExp(`^(static )?var ${b.n}( = .*)?\\n`, 'm'), ''); // la traducción la había declarado como dato
     out.set(p, s + nuevas.map(b => '\n' + une(b).trimEnd() + '\n').join(''));
   }
-  for (const [p, s] of out) out.set(p, s.replace(/((?:JS\.\w+\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))|\b[a-z]\w*) is String\b/g, 'JS.es_txt($1)').replace(/static func \$\(/g, () => 'static func pieza(').replace(/(?<!\w)(\w+\.)?\$\(/g, () => 'Dom.id(').replace(/\$of\b/g, 'de_la').replace(/: return ([\w.]+\.(?:append|push_front)\()/g, ': $1').replace(/^(\t+)return ((?:[\w.]|\.get\([^()]*\))+\.(?:append|push_front|append_array)\(.*\))$/gm, '$1$2\n$1return null'));
+  for (const [p, s] of out) out.set(p, s.replace(/JS\.g\(Sonido\.ctx, "state"\) != "running"/g, 'not Sonido.ctx').replace(/((?:JS\.\w+\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))|\b[a-z]\w*) is String\b/g, 'JS.es_txt($1)').replace(/static func \$\(/g, () => 'static func pieza(').replace(/(?<!\w)(\w+\.)?\$\(/g, () => 'Dom.id(').replace(/\$of\b/g, 'de_la').replace(/: return ([\w.]+\.(?:append|push_front)\()/g, ': $1').replace(/^(\t+)return ((?:[\w.]|\.get\([^()]*\))+\.(?:append|push_front|append_array)\(.*\))$/gm, '$1$2\n$1return null'));
 };

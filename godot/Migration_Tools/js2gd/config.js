@@ -36,6 +36,8 @@ const mano = {}; for (const [a, b] of Object.entries(HECHOS)) mano[a] = cls(b);
 Object.assign(mano, { innerWidth: FLT, innerHeight: FLT, devicePixelRatio: FLT, navigator: cls('Navegador'), location: cls('Lugar'), screen: cls('Pantalla'), artC: El, G: L, screenG: L, THEMES: T(K.DICT, { e: Q }), FOE_VOX: FVOX });
 const ref = { ...HECHOS, innerWidth: 'Dom.innerWidth', innerHeight: 'Dom.innerHeight', devicePixelRatio: 'Dom.devicePixelRatio', navigator: 'Navegador', location: 'Lugar', screen: 'Pantalla', artC: 'Vista.artC', G: 'Vista.G', screenG: 'Vista.screenG', FOE_VOX: 'Voces.FOE_VOX', THEMES: 'Orquesta.THEMES', onKey: 'Entrada.onKey' };
 const RENOMBRA = { Player: 'Jugador', Enemy: 'Enemigo', World: 'Mundo', Game: 'Juego', Camp: 'Campana', Render: 'Pintor', UI: 'Interfaz', Kit: 'Kit', Icons: 'Iconos', Light: 'Luz', Light2D: 'Luz2', Materials: 'Materiales', Sprites: 'Sprites', Rooms: 'Salas', Menus: 'Menus', Talk: 'Dialogo', Title: 'Portada', Touch: 'Tactil', Pad: 'Mando', Keys: 'Teclas', Opts: 'Opciones', Gfx: 'Perfiles', Particles: 'Particulas', Words: 'Rotulos', Hero: 'Forastero', Beasts: 'Bestiario', Folk: 'Vecinos', Moves: 'Movimientos', Nav: 'Navegacion', Eye: 'Ojo', Map: 'Mapa' };
+// La copia iluminada del decorado no se calcula punto a punto: la enciende el sombreador al mostrarla (Luz.brillo, asoma)
+const LUZ = [/lg\.globalCompositeOperation = 'color-dodge'; lg\.fillStyle = (.*?); lg\.fillRect\(0, 0, c\.width, c\.height\); lg\.globalCompositeOperation = 'lighter'; lg\.fillStyle = '#26130a'; lg\.fillRect\(0, 0, c\.width, c\.height\); lg\.globalCompositeOperation = 'destination-in'; lg\.drawImage\(c, 0, 0\);/, "l.brillo = Light.brillo($1, '#26130a');"];
 module.exports = {
   MANO, HECHOS, mano, ref, COMPAT,
   manoClase: new Set([...Object.values(HECHOS), ...Object.keys(COMPAT), 'Navegador', 'Lugar', 'Pantalla', 'Nube', 'Perfil', 'Pistas']),
@@ -50,7 +52,10 @@ module.exports = {
   fija: { 'Player.gun': T(K.OBJ, { c: new Set(['Revolver', 'Carbine', 'Shotgun', 'BoltRifle']) }), 'Player.guns': T(K.DICT, { e: T(K.OBJ, { c: new Set(['Revolver', 'Carbine', 'Shotgun', 'BoltRifle']) }) }), 'Enemy.st': STR, 'Game.player': obj('Player'), 'Game.enemies': arr(obj('Enemy')) },
   // Retoques al original antes de traducir: solo lo que en JS reescribe métodos sobre la marcha
   parches: {
-    'art/scenery.js': [[/const \[f, g\] = mkCanvas\(SW, 110\).*\n.*\n    g\.putImageData\(im, 0, 0\); this\.fog = f;/, 'this.fog = this.niebla();']],
+    'art/scenery.js': [[/const \[f, g\] = mkCanvas\(SW, 110\).*\n.*\n    g\.putImageData\(im, 0, 0\); this\.fog = f;/, 'this.fog = this.niebla();'], LUZ],
+    'art/decorado.js': [LUZ],
+    // Un enemigo no tiene «life»: en la web undefined <= 0 es falso
+    'campaign/ojo.js': [[/m\.o\.life <= 0\)/, '(m.o.life ?? 1) <= 0)']],
     'ui/mapa.js': [[/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
     'bosses.js': [[/^  (cuervo|horror|custodio)\((dt[^)]*)\)/gm, '  $1Suyo($2)']],
     'boss-ventura.js': [[/^  ventura\((dt[^)]*)\)/gm, '  venturaSuyo($1)']],

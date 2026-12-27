@@ -603,14 +603,7 @@ static func world():
 	var l3 = _d3[0]
 	var lg = _d3[1]
 	lg.drawImage(c, 0, 0)
-	lg.globalCompositeOperation = "color-dodge"
-	lg.fillStyle = "#a8764a"
-	lg.fillRect(0, 0, c.width, c.height)
-	lg.globalCompositeOperation = "lighter"
-	lg.fillStyle = "#26130a"
-	lg.fillRect(0, 0, c.width, c.height)
-	lg.globalCompositeOperation = "destination-in"
-	lg.drawImage(c, 0, 0)
+	l3.brillo = Luz.brillo.call("#a8764a", "#26130a")
 	Scenery.lit = l3
 	for k2 in JS.lista(lamps):
 		Luz.reveal(g, JS.num(JS.g(k2, "x")) * MArtPixel.A, JS.num(JS.g(k2, "y")) * MArtPixel.A, 92, 0.62)

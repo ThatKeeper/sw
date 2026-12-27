@@ -203,7 +203,7 @@ static func boot():
 		box2.addEventListener(k3, func(e = null): return Tactil.end(e), O_)
 	JS.addEventListener("resize", func(): return Tactil.measure() if on else on)
 	var _f = func():
-		if Sonido.ctx and JS.g(Sonido.ctx, "state") != "running":
+		if Sonido.ctx and not Sonido.ctx:
 			JS.metodo(Sonido.ctx, "resume", [])
 	JS.addEventListener("touchend", _f, { capture = true, passive = true })
 	# El botón de atrás de Android pausa o cierra el menú en vez de tirar la partida

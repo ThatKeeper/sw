@@ -29,6 +29,7 @@ func _ready() -> void:
 	Dom.monta(_interfaz.get_canvas_item())
 	Vista._arranca()
 	Composicion.monta(self)
+	Sonido._arranca()
 	Vista.screenG.hacia(_escena.get_canvas_item())
 
 func _mide() -> void:
@@ -51,6 +52,7 @@ func _process(dt: float) -> void:
 	JS.cuadro()
 	_encaja()
 	Dom.cuadro()
+	Sonido.cuadro(dt)
 
 ## El lienzo de la partida mide un múltiplo entero del dibujo; aquí se ajusta al hueco de la ventana
 func _encaja() -> void:
@@ -65,9 +67,21 @@ func _arranca() -> void:
 	if _paso < ArranqueDatos.PASOS: return
 	var t0 := Time.get_ticks_msec()
 	MUi.boot()
+	Sonido.init()
 	print_verbose("arranque: %d ms" % (Time.get_ticks_msec() - t0))
 	_en_marcha = true
 	listo.emit()
+
+## Se va del juego. Todo lo guardado ya está en disco (cada escritura cierra su archivo), así que termina el proceso de golpe:
+## Godot 4.7.2 corrompe su memoria al destruir las funciones anónimas de tantos guiones enlazados entre sí, y la salida normal acababa en un aviso de fallo.
+func sale(codigo := 0) -> void:
+	_en_marcha = false
+	set_process(false)
+	AudioServer.set_bus_mute(0, true)
+	if codigo: printerr("salida ", codigo)
+	print("adiós")
+	if OS.get_name() in ["iOS", "Web"]: get_tree().quit(codigo)
+	else: OS.kill(OS.get_process_id())
 
 func _input(e: InputEvent) -> void:
 	if _en_marcha: Entrada.suceso(e, escala)
@@ -76,7 +90,7 @@ func _notification(q: int) -> void:
 	match q:
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			if _en_marcha: Campana.save()
-			get_tree().quit()
+			sale()
 		NOTIFICATION_APPLICATION_PAUSED: if _en_marcha: Entrada.se_va(true)
 		NOTIFICATION_APPLICATION_RESUMED: if _en_marcha: Entrada.vuelve()
 		NOTIFICATION_APPLICATION_FOCUS_OUT: if _en_marcha: Entrada.se_va(false)

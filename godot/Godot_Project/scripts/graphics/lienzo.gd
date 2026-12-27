@@ -365,6 +365,9 @@ func asoma(c: El, x: int, y: int, r: int, k: float) -> void:
 	if R.size.x <= 0 or R.size.y <= 0: return
 	var a := S.get_region(R).get_data()
 	var q: PackedByteArray = Luz.disc(r, "").imagen().get_region(Rect2i(R.position - Vector2i(x, y), R.size)).get_data()
-	for i in range(3, a.size(), 4): a[i] = int(a[i] * q[i] * k / 255.0)
+	var L = c.brillo
+	for i in range(3, a.size(), 4):
+		if L and q[i]: for j in 3: a[i - 3 + j] = mini(255, int(minf(255.0, a[i - 3 + j] * L[0][j]) + L[1][j] * 255.0 + 0.5))
+		a[i] = int(a[i] * q[i] * k / 255.0)
 	img.blend_rect(Image.create_from_data(R.size.x, R.size.y, false, Image.FORMAT_RGBA8, a), Rect2i(Vector2i.ZERO, R.size), R.position)
 	v += 1

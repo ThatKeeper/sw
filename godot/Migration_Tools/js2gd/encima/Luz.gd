@@ -24,3 +24,9 @@ static func disc(r = null, col = null):
 static func reveal(g = null, x = null, y = null, r = null, k = null):
 	r = maxi(16, floori(r / 16.0 + 0.5) * 16)
 	if r <= 256: g.asoma(Scenery.lit, floori(x - r + 0.5), floori(y - r + 0.5), r, k)
+
+## Cómo se enciende el decorado bajo un farol: sobreexponer con un color (color-dodge) y sumarle otro. Por canal: mín(1, v · x + suma)
+static func brillo(a, b) -> Array:
+	var c := Color.html(a)
+	var d := Color.html(b)
+	return [Vector3(1.0 / (1.0 - c.r), 1.0 / (1.0 - c.g), 1.0 / (1.0 - c.b)), Vector3(d.r, d.g, d.b)]

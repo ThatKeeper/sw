@@ -42,4 +42,4 @@ static func frame(key):
 static func back(key):
 	if off or not idx.fondos.has(key): return null
 	return _hoja("fondo:" + key, idx.fondos[key])
-static func hush(): pass
+static func hush(): Sonido.hush()
