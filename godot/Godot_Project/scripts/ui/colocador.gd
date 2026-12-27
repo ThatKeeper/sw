@@ -31,8 +31,8 @@ static func _monta() -> void:
 	var m := El.new("div")
 	m.className = "mandos"
 	_nota = El.new("p")
-	m.append(_nota, Kit.btn("side", "Más pequeño", func(): _crece(-0.06), {}), Kit.btn("side", "Más grande", func(): _crece(0.06), {}),
-		Kit.btn("side", "Como venían", func(): _deshaz(), { icon = "atras" }), Kit.btn("main", "Guardar", func(): _cierra(true), {}), Kit.btn("danger", "Cancelar", func(): _cierra(false), {}))
+	m.append(_nota, Kit.btn("side", "Más pequeño", func(_e = null): _crece(-0.06), {}), Kit.btn("side", "Más grande", func(_e = null): _crece(0.06), {}),
+		Kit.btn("side", "Como venían", func(_e = null): _deshaz(), { icon = "atras" }), Kit.btn("main", "Guardar", func(_e = null): _cierra(true), {}), Kit.btn("danger", "Cancelar", func(_e = null): _cierra(false), {}))
 	for k in Tactil.PLACE:
 		var c := El.new("canvas")
 		c.width = 60
@@ -50,7 +50,7 @@ static func abierto() -> bool: return caja != null and caja.classList.contains("
 static func atras() -> void: _cierra(false)
 
 static func _pinta() -> void:
-	_nota.textContent = Idioma.t("Disposición %d. Arrastra cada botón a su sitio y tócalo para cambiarle el tamaño.") % n
+	_nota.textContent = "Disposición %d. Arrastra cada botón a su sitio y tócalo para cambiarle el tamaño." % n
 	for k in _dib:
 		var c: El = _dib[k]
 		var g = c.getContext("2d")

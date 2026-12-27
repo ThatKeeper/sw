@@ -131,7 +131,7 @@ static func marks():
 	_o.textContent = ("Personalizado" if n < 0 else JS.at([
 		"Lo esencial, como siempre se vio. Para equipos modestos.", "Luz viva, sombras y resplandor.",
 		"Relieve, materiales, niebla, reflejos y escenas con foco.", "Todo al máximo. Pide una buena tarjeta gráfica.",
-	], n)) + ((" Este equipo no puede con los efectos avanzados." if JS.t(Composicion.dead) else "") if JS.t(Composicion.context()) else " Este equipo no tiene WebGL 2: se usa la luz pintada.")
+	], n)) + ((" Este equipo no puede con los efectos avanzados." if JS.t(Composicion.dead) else "") if JS.t(Composicion.context()) else " Este equipo usa la luz pintada.")
 
 static func apply():
 	Opciones.read()

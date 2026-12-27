@@ -72,25 +72,28 @@ static func restaura(k, i: int) -> bool:
 static func guarda(k, v):
 	k = str(k)
 	v = JS.s(v)
-	if _mem.get(k) == v: return
+	if _mem.get(k) == v and falla == "": return
 	_mem[k] = v
 	var r := _ruta(k)
 	DirAccess.make_dir_recursive_absolute(r.get_base_dir())
 	var f := FileAccess.open(r + ".nuevo", FileAccess.WRITE)
 	if f == null:
-		falla = "No se pudo escribir (%s)" % error_string(FileAccess.get_open_error())
-		push_warning(falla)
+		_falla("No se pudo escribir (%s)" % error_string(FileAccess.get_open_error()))
 		return
 	f.store_string(JSON.stringify({ formato = FORMATO, suma = v.md5_text(), fecha = Time.get_datetime_string_from_system(true), juego = ProjectSettings.get_setting("application/config/version", "") }) + "\n" + v)
 	f.close()
 	if _abre(r + ".nuevo") == null: # disco lleno o escritura a medias: lo anterior se queda como estaba
-		falla = "La copia nueva no se lee bien"
-		push_warning(falla)
+		_falla("La copia nueva no se lee bien")
 		return
 	falla = ""
 	if _partida(k) and _abre(r) != null and _toca_copia(r): _rueda(r)
 	elif FileAccess.file_exists(r) and _abre(r) == null: DirAccess.rename_absolute(r, r + ".ilegible") # dañada o de otra versión: se aparta, no se pisa
 	DirAccess.rename_absolute(r + ".nuevo", r)
+
+static func _falla(q: String) -> void:
+	push_warning(q)
+	if falla == "" and Principal.yo and Principal.yo._en_marcha: Interfaz.say("No se ha podido guardar. Mira si queda sitio en el disco")
+	falla = q
 
 ## Una copia cada pocos minutos: si no, cinco guardados seguidos las gastarían todas
 static func _toca_copia(r: String) -> bool:

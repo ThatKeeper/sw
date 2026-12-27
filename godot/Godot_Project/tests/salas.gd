@@ -15,6 +15,7 @@ func _va(a):
 	RenderingServer.render_loop_enabled = false
 	while Principal.yo == null or not Principal.yo._en_marcha: await process_frame
 	Cine.off = true
+	Idioma.pon("es")
 	Sonido.quiet = true
 	Opciones.profile(int(a[1]))
 	Campana.start("pruebas", null)

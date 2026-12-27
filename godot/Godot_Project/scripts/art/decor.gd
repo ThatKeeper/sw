@@ -740,3 +740,8 @@ static func graves(bg = null):
 		[mk.call(far, JS.at(bg, 0), 420, 3), 0.12, JS.at(bg, 0)[0]], [mk.call(mid, JS.at(bg, 1), 470, 5), 0.27, JS.at(bg, 1)[0]],
 		[mk.call(near, JS.at(bg, 2), 498, 8), 0.46, JS.at(bg, 2)[0]],
 	]
+
+## Los letreros de las salas van horneados en el decorado: al cambiar de idioma se vuelve a hornear
+static func cambia_letra() -> void:
+	cache.clear()
+	if Juego.camp and Campana.room != null and biome != null: Decor.room(Campana.room)

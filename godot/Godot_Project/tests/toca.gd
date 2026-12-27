@@ -43,6 +43,7 @@ func _va() -> void:
 	while Principal.yo == null or not Principal.yo._en_marcha: await process_frame
 	Sonido.quiet = true
 	Cine.off = true
+	Idioma.pon("es")
 	root.size = Vector2i(2400, 1080)
 	Equipo._fuerza_bordes = [0.0, 0.0, 60.0, 90.0]
 	Principal.yo._mide()
@@ -79,7 +80,10 @@ func _va() -> void:
 	await cuadros(20)
 	await foto("tactil")
 	# Colocar los botones
-	Colocador.abre()
+	var pon := Dom.querySelectorAll("#optBody button").filter(func(b): return b.textContent.strip_edges() == "Colocar los botones")
+	pon[0].scrollIntoView()
+	await cuadros(4)
+	await toca(centro(pon[0]))
 	await cuadros(10)
 	ok(Colocador.abierto(), "se abre la colocación de botones")
 	var q0: Array = Colocador._sitio("salto")
@@ -91,9 +95,12 @@ func _va() -> void:
 	dedo(0, p0 + Vector2(-90, -70), false)
 	await cuadros(2)
 	await foto("coloca")
-	Colocador._crece(0.12)
-	Colocador._cierra(true)
-	await cuadros(3)
+	var mandos := func(t): return centro(Colocador.caja.querySelectorAll(".mandos button").filter(func(b): return b.textContent.strip_edges() == t)[0])
+	await toca(mandos.call("Más grande"))
+	await toca(mandos.call("Más grande"))
+	await toca(mandos.call("Guardar"))
+	await cuadros(6)
+	ok(not Colocador.abierto(), "«Guardar» cierra la colocación")
 	ok(Opciones.now.td == 1 and boton("salto").distance_to(p0 + Vector2(-90, -70)) < 3.0, "el botón se queda donde se deja, en «Mía 1»")
 	Opciones.reset()
 	await cuadros(3)

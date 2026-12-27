@@ -223,7 +223,7 @@ static func _caja(e: El, rid: RID, p: Vector2) -> void:
 			var f := c.fuente()
 			var z := c.cuerpo_i()
 			var t := ""
-			for o in e.children: if JS.eq(JS.s(o.value), JS.s(e.value)): t = o.textContent
+			for o in e.children: if JS.eq(JS.s(o.value), JS.s(e.value)): t = Idioma.t(o.textContent)
 			var y := R.position.y + (R.size.y + f.get_ascent(z) - f.get_descent(z)) / 2.0
 			f.draw_string(rid, Vector2(I.position.x + c.relleno[3], y), t, HORIZONTAL_ALIGNMENT_LEFT, I.size.x - c.cuerpo * 1.6, z, _col(c.color))
 			var a := Vector2(I.end.x - c.cuerpo * 0.75, R.get_center().y)
@@ -360,7 +360,7 @@ static func _control(e: El, rid: RID, R: Rect2) -> void:
 		if e.type == "password": t = "•".repeat(t.length())
 		var x = R.position.x + c.borde[3] + c.relleno[3]
 		var y := R.position.y + (R.size.y + f.get_ascent(z) - f.get_descent(z)) / 2.0
-		f.draw_string(rid, Vector2(x, y), t if t else JS.s(e.placeholder), HORIZONTAL_ALIGNMENT_LEFT, -1, z, _col(c.color if t else Color(c.color, 0.5)))
+		f.draw_string(rid, Vector2(x, y), t if t else Idioma.t(JS.s(e.placeholder)), HORIZONTAL_ALIGNMENT_LEFT, -1, z, _col(c.color if t else Color(c.color, 0.5)))
 		if Dom.activeElement == e: RenderingServer.canvas_item_add_rect(rid, Rect2(x + f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x + 1, y - f.get_ascent(z), 2, f.get_height(z)), _col(c.color))
 
 static func _texto(e: El, rid: RID, p: Vector2) -> void:

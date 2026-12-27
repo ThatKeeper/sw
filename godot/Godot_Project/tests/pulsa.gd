@@ -63,6 +63,7 @@ func _va() -> void:
 	root.size = Vector2i(1280, 720)
 	Sonido.quiet = true
 	Cine.off = true
+	Idioma.pon("es")
 	await cuadros(30)
 	# Portada con el teclado
 	await pulsa(KEY_DOWN)

@@ -22,7 +22,7 @@ static func text(g = null, s = null, x = null, y = null, col = null, k = 1):
 	if k == null:
 		k = 1
 	g.fillStyle = col
-	for ch in JS.s(s).to_upper():
+	for ch in Idioma.t(JS.s(s)).to_upper():
 		var m = S.get(ch)
 		if m:
 			for i in 15:
@@ -34,5 +34,5 @@ static func text(g = null, s = null, x = null, y = null, col = null, k = 1):
 static func mid(g = null, s = null, x = null, y = null, col = null, k = 1):
 	if k == null:
 		k = 1
-	return Pix.text(g, s, x - JS.s(s).length() * 2 * k, y, col, k)
+	return Pix.text(g, s, x - Idioma.t(JS.s(s)).length() * 2 * k, y, col, k)
 

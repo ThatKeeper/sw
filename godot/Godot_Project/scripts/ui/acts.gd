@@ -37,8 +37,8 @@ static func _arranca():
 
 static func max_():
 	var n = 1
-	var _t = JS.num(Almacen.lee(KEY))
-	n = MWorld.clamp(_t if _t else 1, 1, LIST.size())
+	var _t = Almacen.lee(KEY)
+	n = MWorld.clamp(JS.entero(_t if _t else 1), 1, LIST.size())
 	for s in [1, 2, 3]:
 		var S = Campana.read(s)
 		if S != null:
@@ -52,8 +52,8 @@ static func note(F = null):
 	var n = Acts.reached(F)
 	if n > (top if top else 1):
 		Acts.top = n
-		var _t = JS.num(Almacen.lee(KEY))
-		if (_t if _t else 1) < n:
+		var _t = Almacen.lee(KEY)
+		if JS.entero(_t if _t else 1) < n:
 			Almacen.guarda(KEY, n)
 
 # Estado al empezar el acto n: la historia cumplida hasta ahí, con los objetos que da el camino

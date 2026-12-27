@@ -11,6 +11,7 @@ func _va(a):
 	while Principal.yo == null or not Principal.yo._en_marcha: await process_frame
 	Principal.yo.set_process(false)
 	Cine.off = true
+	Idioma.pon("es")
 	Opciones.profile(2)
 	var S = Campana.blank()
 	S.flags.m_prologo = true

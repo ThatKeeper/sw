@@ -152,7 +152,7 @@ static func leave():
 		if JS.t(JS.g(JS.glob, "closed")):
 			return
 		var _o = Dom.id("bye")
-		_o.textContent = "El navegador no deja que una página se cierre sola. Tus partidas ya están guardadas: puedes cerrar esta pestaña."
+		_o.textContent = "Tus partidas ya están guardadas. Puedes cerrar el juego."
 		Sonido.quiet = true
 		if Recursos.hush != null:
 			Recursos.hush()

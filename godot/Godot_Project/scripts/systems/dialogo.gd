@@ -100,6 +100,7 @@ static func show(s = null):
 		s = JS.metodo(s, "slice", [1])
 	if kind == "npc" and not who2:
 		kind = "narr"
+	s = Idioma.t(s)
 	Dialogo.full = s
 	Dialogo.shown = 0
 	var b = Dom.id("talk")

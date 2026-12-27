@@ -20,6 +20,7 @@ static func boot():
 
 ## Los letreros pintados; se rehacen al cambiar de idioma
 static func rotulos() -> void:
+	for k in ["logo1", "logo2", "pauseT", "deadT"]: Dom.id(k).dataset.txt = ""
 	Interfaz.paint("logo1", "DEADWOOD", 74, MArtPalette.PAL.bone[4], MArtPalette.PAL.sand[3], 4)
 	Interfaz.paint("logo2", "GOSPEL", 74, MArtPalette.PAL.bone[4], MArtPalette.PAL.crimson[3], 4)
 	Interfaz.paint("pauseT", "Pausa", 40, MArtPalette.PAL.bone[4], MArtPalette.PAL.sand[3])

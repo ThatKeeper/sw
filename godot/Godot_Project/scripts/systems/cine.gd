@@ -34,13 +34,13 @@ static func play(id = null, then = null):
 	k.height = MCampaignCine.CH2
 	Cine.g = k.getContext("2d")
 	g.imageSmoothingEnabled = false
-	JS.v(Dom.id("cineKeys").replaceChildren, ([MUiKit.el("span", "", "Toca para seguir"), Kit.btn("side", "Saltar", func(_x = null): return Cine.skip(), { snd = "uiAtras" })] if Tactil.on else [Teclas.text("{KeyE} seguir. Escape, saltar")]).duplicate())
+	JS.v(Dom.id("cineKeys").replaceChildren, ([MUiKit.el("span", "", "Toca para seguir"), Kit.btn("side", "Saltar la escena", func(_x = null): return Cine.skip(), { snd = "uiAtras" })] if Tactil.on else [Teclas.text("{KeyE} seguir. Escape, saltar")]).duplicate())
 	Cine.next()
 
 static func next():
 	if not on != null:
 		return
-	if i >= 0 and shown < JS.at(on.get("shots"), i).get("txt").length() and t > 0.15:
+	if i >= 0 and shown < Idioma.t(JS.at(on.get("shots"), i).get("txt")).length() and t > 0.15:
 		Cine.shown = 10000
 		Cine.paint()
 		return
@@ -52,7 +52,7 @@ static func next():
 	Cine.last = null
 	var _o = Dom.id("cineText")
 	_o.textContent = ""
-	Dom.id("cineText").setAttribute("aria-label", JS.at(on.get("shots"), i).get("txt"))
+	Dom.id("cineText").setAttribute("aria-label", Idioma.t(JS.at(on.get("shots"), i).get("txt")))
 
 static func end():
 	var o = on
@@ -80,11 +80,11 @@ static func key(c = null):
 
 static func paint():
 	var s = JS.at(on.get("shots"), i)
-	var n = min(s.get("txt").length(), floori(shown))
+	var n = min(Idioma.t(s.get("txt")).length(), floori(shown))
 	if last != n:
 		Cine.last = n
 		var _o = Dom.id("cineText")
-		_o.textContent = JS.trozo(s.get("txt"), 0, n)
+		_o.textContent = JS.trozo(Idioma.t(s.get("txt")), 0, n)
 
 static func update(dt = null):
 	if not on != null:
@@ -93,7 +93,7 @@ static func update(dt = null):
 	Cine.t += dt
 	var was = floori(shown)
 	Cine.shown += dt * 34
-	if floori(shown) != was and was < s.get("txt").length() and was % 3 == 0:
+	if floori(shown) != was and was < Idioma.t(s.get("txt")).length() and was % 3 == 0:
 		Sonido.play("pluma")
 	Cine.paint()
 	var g2 = g

@@ -1,21 +1,62 @@
+; Configuración del proyecto. Se puede editar desde Proyecto > Configuración del proyecto.
+
 config_version=5
 
 [application]
 
 config/name="Deadwood Gospel"
-run/main_scene="res://scenes/principal.tscn"
+config/description="Metroidvania del oeste maldito. Seis nombres en una mesa, y uno es el tuyo."
 config/version="1.0.0"
-config/description="Western gótico de acción y exploración"
+run/main_scene="res://scenes/principal.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Deadwood Gospel"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/quit_on_go_back=false
+config/auto_accept_quit=false
+boot_splash/bg_color=Color(0.043, 0.024, 0.031, 1)
+boot_splash/image="res://assets/icono/arranque.png"
+boot_splash/stretch_mode=0
+config/icon="res://assets/icono/icono-512.png"
+config/windows_native_icon="res://assets/icono/windows.ico"
+
+[audio]
+
+driver/mix_rate=48000
+general/ios/session_category=0
+
+[debug]
+
+gdscript/warnings/enable=true
+settings/stdout/print_fps=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/handheld/orientation=4
+window/dpi/allow_hidpi=true
+window/energy_saving/keep_screen_on=true
+window/ios/hide_home_indicator=true
+window/ios/suppress_ui_gesture=true
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
+pointing/emulate_touch_from_mouse=false
+pointing/android/enable_long_press_as_right_click=false
+pointing/android/enable_pan_and_scale_gestures=false
+
+[internationalization]
+
+locale/fallback="es"
+locale/translations=PackedStringArray("res://localization/textos.en.translation")
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
-
-[display]
-
-window/size/viewport_width=1280
-window/size/viewport_height=720
-
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.043, 0.024, 0.031, 1)
+2d/snap/snap_2d_transforms_to_pixel=false

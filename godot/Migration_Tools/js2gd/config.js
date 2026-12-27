@@ -21,7 +21,7 @@ const COMPAT = {
   Vista: { s: FLT, w: INT, h: INT, sx: FLT, sy: FLT, W: FLT, H: FLT, res: FLT, hud: FLT, off: FLT, ox: FLT, oy: FLT, cv: El, g: L, fit: fn(NUL) },
 };
 // singletons escritos a mano: nombre en JS -> clase en Godot
-const HECHOS = { Input: 'Entrada', Sfx: 'Sonido', Assets: 'Recursos', Orquesta: 'Orquesta', Compo: 'Composicion', Cloud: 'Nube', Perfil: 'Perfil', Equipo: 'Equipo', Botones: 'Botones', Cues: 'Pistas', View: 'Vista', Reel: 'Carrete', document: 'Dom' };
+const HECHOS = { Input: 'Entrada', Sfx: 'Sonido', Assets: 'Recursos', Orquesta: 'Orquesta', Compo: 'Composicion', Cloud: 'Nube', Perfil: 'Perfil', Equipo: 'Equipo', Idioma: 'Idioma', Botones: 'Botones', Cues: 'Pistas', View: 'Vista', Reel: 'Carrete', document: 'Dom' };
 const N = fn(NUL), En = nul(obj('Enemy')), Q = T(K.DICT);
 const TIPOS = {
   Sonido: { from: En, ctx: BOOL, quiet: BOOL, heat: FLT, theme: STR, menu: STR, names: arr(STR), step: INT, vol: FLT, musicVol: FLT, out: ANY, init: N, buses: N, foe: N, noise: N, place: N, play: N, scene: N, setVol: N, talk: N, tone: N, ambience: N, menuTheme: N },
@@ -29,7 +29,7 @@ const TIPOS = {
   Orquesta: { descubre: N, eco: BOOL, entra: N, tick: N },
   Composicion: { on: BOOL, begin: N, end: N, lit: BOOL },
   Nube: { name: STR, tail: STR, view: fn(arr(El)), uid: fn(STR), back: N, boot: N, focus: N, gone: N, open: N, start: N, tick: N, touch: N },
-  Perfil: { n: fn(INT), add: fn(INT), mark: fn(BOOL), save: N, load: N, d: Q, dirty: BOOL }, Carrete: { frame: fn(ANY) },
+  Perfil: { n: fn(INT), add: fn(INT), mark: fn(BOOL), save: N, load: N, d: Q, dirty: BOOL }, Carrete: { frame: fn(ANY) }, Idioma: { t: fn(STR) },
 };
 const FVOX = T(K.DICT, { e: Q });
 const mano = {}; for (const [a, b] of Object.entries(HECHOS)) mano[a] = cls(b);
@@ -56,7 +56,10 @@ module.exports = {
     'art/decorado.js': [LUZ],
     // Un enemigo no tiene «life»: en la web undefined <= 0 es falso
     'campaign/ojo.js': [[/m\.o\.life <= 0\)/, '(m.o.life ?? 1) <= 0)']],
-    'campaign/dialogo.js': [[/typeof script === 'string' \? SCRIPTS\[script\]/, "script === 'censo' ? Pueblo.census() : typeof script === 'string' ? SCRIPTS[script]"]], // el censo se escribe al leerlo
+    'campaign/dialogo.js': [[/this\.full = s;/, 's = Idioma.t(s); this.full = s;'], [/typeof script === 'string' \? SCRIPTS\[script\]/, "script === 'censo' ? Pueblo.census() : typeof script === 'string' ? SCRIPTS[script]"]], // el censo se escribe al leerlo
+    // El texto se escribe letra a letra: se traduce antes de empezar
+    'campaign/cine.js': [[/Kit\.btn\('side', 'Saltar'/, "Kit.btn('side', 'Saltar la escena'"], [/this\.on\.shots\[this\.i\]\.txt/g, 'Idioma.t(this.on.shots[this.i].txt)'], [/\bs\.txt\b/g, 'Idioma.t(s.txt)']],
+    'ui.js': [[/\$\('restart'\)\.hidden = !!Game\.camp;/, "$('restart').hidden = !!Game.camp; $('guarda').hidden = !Game.camp || !!Trial.on;"], [/\+localStorage\.getItem\('seis-tumbas-mejor'\) \|\| 0/, "parseInt(localStorage.getItem('seis-tumbas-mejor') || 0)"], [/c\.setAttribute\('aria-label', txt\);/, "c.set_meta('rotulo', [id, txt, size, hi, low, th]); c.setAttribute('aria-label', Idioma.t(String(txt)));"]],
     'ui/cuadernos.js': [[/\(m\.reward \|\| \[\]\)\.map\(r => \{ const \[k, v\]/, "(m.reward || []).map(r => { const [k, v = '']"]],
     // En la web, abrir el mapa dentro de una sala de maña rompía: ninguna puerta lleva a ella. Se marca la última hoguera
     // Opciones propias de un programa instalado: ventana, sincronización, idioma, mandos, disposición táctil y copias de seguridad
@@ -66,14 +69,15 @@ module.exports = {
       [/ El iPhone no deja que una página vibre\./, ''], [/, \['tf', 'tactil'.*?\],$/m, ', ...Equipo.TACTIL,'],
       [/\['ai', 'juego'/, "...Equipo.MANDO, ...Equipo.JUEGO, ['ai', 'juego'"],
       [/ Touch\.full = o\.tf;/, ' Touch.full = false;'], [/ Game\.fpsMax = o\.fp;/, ' Equipo.aplica(o);'],
-      [/Keys\.PADS\[i\]/g, 'Botones.nombre(i)'], [/ para que el navegador lo vea/, ''], [/El navegador no deja guardar las opciones/, 'No se han podido guardar las opciones'], [/Este navegador no permite la pantalla completa/, 'Este equipo no permite la pantalla completa'],
+      [/Keys\.PADS\[i\]/g, 'Botones.nombre(i)'], [/ para que el navegador lo vea/, ''], [/El navegador no deja guardar las opciones/, 'No se han podido guardar las opciones'], [/Este equipo no tiene WebGL 2: se usa la luz pintada\./, 'Este equipo usa la luz pintada.'], [/Este navegador no permite la pantalla completa/, 'Este equipo no permite la pantalla completa'],
       [/' Este navegador no deja usar los efectos avanzados\.'/, "' Este equipo no puede con los efectos avanzados.'"],
       [/(this\.row\(k\)\[4\] = P\[k\];)/, '$1 Equipo.fabrica(this.LIST);'], [/( this\.keys\(\); this\.show\(this\.tab\);)/, ' Equipo.monta(box);$1'],
     ],
     'ui/controles.js': [[/return this\.PADS\[b\]; if \(code === 'Escape'\) return 'Inicio';/, "return Botones.nombre(b); if (code === 'Escape') return Botones.nombre(9);"], [/k\.textContent = this\.label\(k\.dataset\.key\);/, 'k.textContent = this.label(k.dataset.key); Botones.pon(k);'], [/Math\.abs\(v\) < 0\.28/, 'Math.abs(v) < Equipo.muerta']],
     'ui/kit.js': [[/k\.dataset\.key = code; return k;/, 'k.dataset.key = code; Botones.pon(k); return k;']],
     'ui/tactil.js': [[/const s = getComputedStyle\(this\.probe\), n = k => parseFloat\(s\[k\]\) \|\| 0;/, 'const n = k => Equipo.borde(k);'], [/const n = Math\.hypot\(this\.x, this\.y\), on = n > 0\.28/, 'const n = Math.hypot(this.x, this.y), on = n > Equipo.palanca'], [/far > this\.U \* 0\.3/, 'far > this.U * Equipo.arrastre']],
-    'portada.js': [[/return el\('div', 'slotrow', big, x\);/, "return Equipo.ranura(n, el('div', 'slotrow', big, x));"]],
+    'campaign/camp.js': [[/El navegador no deja guardar datos/, 'No se ha podido guardar. Mira si queda sitio en el disco']],
+    'portada.js': [[/\+localStorage\.getItem\(this\.KEY\) \|\| 1/g, '(parseInt(localStorage.getItem(this.KEY) || 1))'], [/El navegador no deja que una página se cierre sola\. Tus partidas ya están guardadas: puedes cerrar esta pestaña\./, 'Tus partidas ya están guardadas. Puedes cerrar el juego.'], [/return el\('div', 'slotrow', big, x\);/, "return Equipo.ranura(n, el('div', 'slotrow', big, x));"]],
     'ui/materiales.js': [[/Assets\.sheets\['fondo:' \+ key \+ '-' \+ i\]/, "Assets.back(key + '-' + i)"]], // los fondos se cargan al pedirlos
     'ui/mapa.js': [[/B = box\.getBoundingClientRect\(\), Q = q\.getBoundingClientRect\(\)/, 'B = box.caja_quieta(), Q = q.caja_quieta()'], [/here\(\) \{ const r = Camp\.room,/, 'here() { const r = Camp.room.trial ? ROOMS[Camp.S.rest.room] : Camp.room,'], [/let pinch = 0; box/, 'let pinch = 0, flip = null; box'], [/const flip = z =>/, 'flip = z =>']],
     'bosses.js': [[/^  (cuervo|horror|custodio)\((dt[^)]*)\)/gm, '  $1Suyo($2)']],
@@ -85,6 +89,7 @@ module.exports = {
     'art/armas.js': [[/^\{ const base = Hero\.arms; Hero\.arms = function \(g, p, v, q\) \{(.*)base\.call\(this, g, p, v, q\); \}; \}/m, 'Object.assign(Hero, { arms(g, p, v, q) {$1this.armsBase(g, p, v, q); } });']],
     // Las cuentas que el original escribía como «get» en las fichas de los juegos pasan a ser funciones
     'campaign/cantina.js': [
+      [/this\.w = pick\(this\.WORDS\)/, 'this.w = Idioma.t(pick(this.WORDS))'], [/for \(const ch of String\(s\)\.toUpperCase\(\)\)/, 'for (const ch of Idioma.t(String(s)).toUpperCase())'], [/x - String\(s\)\.length \* 2 \* k/, 'x - Idioma.t(String(s)).length * 2 * k'],
       [/begin\(id, n\) \{ this\.id = id;/, 'begin(id, n) { this.id = id; this._estrena(id);'], [/get mx\(\)/, 'mx()'], [/get my\(\)/, 'my()'], [/x = this\.mx, y = this\.my/g, 'x = this.mx(), y = this.my()'], [/get w\(\) \{ return 0\.13/, 'ancho() { return 0.13'], [/get pos\(\)/, 'pos()'], [/this\.pos\b(?!\()/g, 'this.pos()'],
       [/^(    (?:push|draw|step)\(.*this\.z.*)$/gm, m => m.replace(/this\.w\b/g, 'this.ancho()')], [/get x\(\) \{ const p/, 'hoja() { const p'], [/get mul\(\)/, 'paga()'],
       [/const x = this\.x, (i = this\.F|y = 80)/g, 'const x = this.hoja(), $1'], [/String\(this\.mul\)/, 'String(this.paga())'], [/M\.end\(this\.mul, `\$\{this\.n\} huecos/, 'M.end(this.paga(), `${this.n} huecos'], [/off: this\.mul \? '' : 'Al menos/, "off: this.paga() ? '' : 'Al menos"],

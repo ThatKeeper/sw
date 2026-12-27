@@ -7,40 +7,40 @@ extends RefCounted
 
 static func _arranca():
 	Interfaz._arranca()
-	_paso_13378()
-	_paso_13423()
-	_paso_13498()
-	_paso_13539()
-	_paso_13618()
-	_paso_13720()
-	_paso_13816()
-	_paso_13861()
-	_paso_13909()
+	_paso_13495()
+	_paso_13540()
+	_paso_13615()
+	_paso_13656()
+	_paso_13735()
+	_paso_13837()
+	_paso_13933()
+	_paso_13978()
+	_paso_14026()
 	JS.addEventListener("beforeunload", func(): return Campana.save())
 	JS.addEventListener("pagehide", func(): return Campana.save())
-	_paso_14089()
+	_paso_14215()
 
 
 static func pieza(id = null):
 	return Dom.getElementById(id)
 
-static func _paso_13378():
+static func _paso_13495():
 	var _o = Dom.id("menuBack")
 	_o.onclick = func(): return Menus.close()
 
-static func _paso_13423():
+static func _paso_13540():
 	var _o = Dom.id("talk")
 	_o.onclick = _f
 
-static func _paso_13498():
+static func _paso_13615():
 	var _o = Dom.id("finGo")
 	_o.onclick = func(): return Finale.end()
 
-static func _paso_13539():
+static func _paso_13656():
 	var _o = Dom.id("quit")
 	_o.onclick = _f_2
 
-static func _paso_13618():
+static func _paso_13735():
 	var _o = Dom.id("restart")
 	_o.onclick = _f_3
 	var _o2 = Dom.id("again")
@@ -48,23 +48,23 @@ static func _paso_13618():
 	var _o3 = Dom.id("play")
 	_o3.onclick = Dom.id("again").onclick
 
-static func _paso_13720():
+static func _paso_13837():
 	var _o = Dom.id("retry")
 	_o.onclick = _f_4
 
-static func _paso_13816():
+static func _paso_13933():
 	var _o = Dom.id("retreat")
 	_o.onclick = func(): return Campana.retreat()
 
-static func _paso_13861():
+static func _paso_13978():
 	var _o = Dom.id("resume")
 	_o.onclick = func(): return Juego.togglePause()
 
-static func _paso_13909():
-	var _t = JS.num(Almacen.lee("seis-tumbas-mejor"))
-	Juego.best = _t if _t else 0
+static func _paso_14026():
+	var _t = Almacen.lee("seis-tumbas-mejor")
+	Juego.best = JS.entero(_t if _t else 0)
 
-static func _paso_14089():
+static func _paso_14215():
 	if Juego.best:
 		var _o = Dom.id("best")
 		_o.textContent = "Tu mejor marca: oleada " + JS.s(Juego.best)
@@ -111,6 +111,7 @@ static func _f_4():
 
 ## Los letreros pintados; se rehacen al cambiar de idioma
 static func rotulos() -> void:
+	for k in ["logo1", "logo2", "pauseT", "deadT"]: Dom.id(k).dataset.txt = ""
 	Interfaz.paint("logo1", "DEADWOOD", 74, MArtPalette.PAL.bone[4], MArtPalette.PAL.sand[3], 4)
 	Interfaz.paint("logo2", "GOSPEL", 74, MArtPalette.PAL.bone[4], MArtPalette.PAL.crimson[3], 4)
 	Interfaz.paint("pauseT", "Pausa", 40, MArtPalette.PAL.bone[4], MArtPalette.PAL.sand[3])

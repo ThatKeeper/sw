@@ -68,9 +68,7 @@ static func modo_completo() -> int:
 static func idioma(n: int) -> void:
 	var s := OS.get_locale_language()
 	var l := ["es" if s in ["es", "ca", "gl", "eu"] else "en", "es", "en"][n] as String
-	if TranslationServer.get_locale() == l: return
-	TranslationServer.set_locale(l)
-	Idioma.cambia()
+	Idioma.pon(l)
 
 # ---- Bordes de la pantalla ----
 static var _fuerza_bordes = null ## para probar: [arriba, derecha, abajo, izquierda]
@@ -127,8 +125,14 @@ static func monta(box: El) -> void:
 		if q and q.closest(".opt"): q.closest(".opt").hidden = true
 	var t := El.new("div")
 	t.className = "dispone"
-	t.append(Kit.btn("side", "Colocar los botones", func(): Colocador.abre(), { icon = "mano" }))
+	t.append(Kit.btn("side", "Colocar los botones", func(_e = null): Colocador.abre(), { icon = "mano" }))
 	box.querySelector("[data-tab=tactil]").append(t)
+
+	var g: El = Kit.btn("side", "Guardar partida", func(_e = null):
+		Campana.save()
+		Interfaz.say("Partida guardada" if Almacen.falla == "" else "No se ha podido guardar. Mira si queda sitio en el disco"), { icon = "diario" })
+	g.id = "guarda"
+	Dom.id("quit").parentNode.insertBefore(g, Dom.id("restart"))
 
 # ---- Copias de seguridad en «Cargar partida» ----
 static func ranura(n, fila: El) -> El:
@@ -145,22 +149,22 @@ static func ranura(n, fila: El) -> El:
 	for c in L:
 		var S = JSON.parse_string(c.datos)
 		if not S is Dictionary or not S.has("room") or not MRooms.ROOMS.has(S.room): continue
-		var b: El = Kit.btn("side", Idioma.t(MRooms.ROOMS[S.room].name) + ". " + hace(c.fecha), func():
+		var b: El = Kit.btn("side", Idioma.t(MRooms.ROOMS[S.room].name) + ". " + hace(c.fecha), func(_e = null):
 			Almacen.restaura(k, c.i)
 			Portada.slots()
 			Interfaz.say("Copia recuperada"), { icon = "diario" })
 		lista.append(b)
 	if lista.children.size() < 2: return fila
-	var x: El = Kit.btn("side", "Copias", func(): lista.hidden = not lista.hidden, {})
+	var x: El = Kit.btn("side", "Copias", func(_e = null): lista.hidden = not lista.hidden, {})
 	fila.insertBefore(x, fila.lastElementChild)
 	caja.append(fila, lista)
 	return caja
 static func hace(f: float) -> String:
 	var m := maxi(0, int((Time.get_unix_time_from_system() - f) / 60.0))
 	if m < 1: return Idioma.t("Ahora mismo")
-	if m < 60: return Idioma.t("Hace %d min") % m
-	if m < 60 * 24: return Idioma.t("Hace %d h") % (m / 60)
-	return Idioma.t("Hace %d días") % (m / 1440)
+	if m < 60: return Idioma.t("Hace %d min" % m)
+	if m < 60 * 24: return Idioma.t("Hace %d h" % (m / 60))
+	return Idioma.t("Hace %d días" % (m / 1440))
 ## Al llegar a la portada: si hubo que tirar de una copia, se dice
 static func avisa() -> void:
 	if Almacen.recuperado.is_empty(): return

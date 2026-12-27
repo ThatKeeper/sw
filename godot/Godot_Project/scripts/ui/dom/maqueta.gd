@@ -48,7 +48,7 @@ static func _natural(e: El, mx: bool) -> float:
 	elif e.tag == "input": r = (13.0 if e.type == "checkbox" else c.cuerpo * 12.0) + _pb(c).x
 	elif e.tag == "select":
 		r = 0.0
-		for o in e.children: r = maxf(r, Letras.ancho_t(c, o.textContent))
+		for o in e.children: r = maxf(r, Letras.ancho_t(c, Idioma.t(o.textContent)))
 		r += _pb(c).x + c.cuerpo * 1.4
 	else: r = _nat_dentro(e, mx) + _pb(c).x
 	if c.max_w != null and not _pct(c.max_w): r = minf(r, Medida.de(c.max_w, 0.0))
@@ -109,7 +109,7 @@ static func _nat_hijo(q: El, c: Computo, mx: bool) -> float:
 	return _natural(q, mx) + _mg(q.cs, 1, 0.0) + _mg(q.cs, 3, 0.0)
 static func _nat_linea(q: El, c: Computo, mx: bool) -> float:
 	if q.tag == "#":
-		var t := _junta(q.txt)
+		var t := _junta(_txt(q))
 		if mx or c.sin_corte:
 			t = t.strip_edges() if q.padre() and q.padre().children_.size() == 1 else t
 			var u := Letras.ancho_t(c, t)
@@ -132,6 +132,12 @@ static func _nat_linea(q: El, c: Computo, mx: bool) -> float:
 
 static var _esp: RegEx = RegEx.create_from_string("[ \\n\\t\\r]+")
 static var _jt := {}
+## Lo que se lee, en el idioma elegido. El diálogo y las cinemáticas llegan ya traducidos y a medio escribir
+const DICHO := ["talkText", "cineText"]
+static func _txt(q: El) -> String:
+	if not Idioma.ingles: return q.txt
+	var p := q.padre()
+	return q.txt if p and p.attrs.get("id", "") in DICHO else Idioma.t(q.txt)
 static func _junta(t: String) -> String:
 	if not (t.contains("  ") or t.contains("\n") or t.contains("\t")): return t
 	var r = _jt.get(t)
@@ -282,7 +288,7 @@ static func _flujo(e: El, iw: float, ih: float) -> float:
 	if e.pseudo and c.contenido: tira.append(["t", c, c.contenido])
 	for q in _hijos(e):
 		if q.tag == "#":
-			_trocea(q.txt, c, tira)
+			_trocea(_txt(q), c, tira)
 			continue
 		if _fuera_de_flujo(q):
 			_aparta(q, ox, oy + y)
@@ -374,7 +380,7 @@ static func _en_tira(q: El, iw: float, r: Array) -> void:
 		r.append(["a", q, _mg(q.cs, 3, iw) + q.cs.relleno[3] + q.cs.borde[3]])
 		if q.pseudo and q.cs.contenido: _trocea(q.cs.contenido, q.cs, r)
 		for h in _hijos(q):
-			if h.tag == "#": _trocea(h.txt, q.cs, r)
+			if h.tag == "#": _trocea(_txt(h), q.cs, r)
 			elif _fuera_de_flujo(h): _aparta(h, 0, 0)
 			else: _en_tira(h, iw, r)
 		r.append(["z", q, _mg(q.cs, 1, iw) + q.cs.relleno[1] + q.cs.borde[1]])

@@ -26,6 +26,7 @@ func _va() -> void:
 	while Principal.yo == null or not Principal.yo._en_marcha: await process_frame
 	Sonido.quiet = true
 	Cine.off = true
+	Idioma.pon("es")
 	var S = Campana.blank()
 	S.flags.m_prologo = true
 	S.at = { obj = "r_seis" }
@@ -73,6 +74,27 @@ func _va() -> void:
 	ok(C.size() >= 4 and JSON.parse_string(C[2].datos).silver == 1003, "la lista de copias va de nueva a vieja")
 	ok(Almacen.restaura(k, C[2].i) and Campana.read(1).silver == 1003, "se vuelve a una copia")
 	ok(Almacen.copias(k).any(func(c): return JSON.parse_string(c.datos).silver == 1006), "y lo que había sigue entre las copias")
+	# con los botones de la portada y de la pausa
+	Juego.setMode("title")
+	Portada.slots()
+	var fila = Dom.querySelectorAll("#title button").filter(func(b): return b.textContent.strip_edges() == "Copias")
+	ok(fila.size() == 1, "la ranura enseña «Copias»")
+	if fila.size():
+		fila[0].click()
+		var lista = Dom.querySelector(".copias")
+		ok(not lista.hidden, "«Copias» despliega la lista")
+		var antes = Campana.read(1).silver
+		lista.querySelectorAll("button")[0].click()
+		ok(Campana.read(1).silver != antes, "tocar una copia la recupera (%s → %s)" % [antes, Campana.read(1).silver])
+	Campana.start(1, Campana.read(1))
+	if Juego.mode == "talk": Dialogo.close(true)
+	Campana.trans = null
+	Campana.S.silver = 1003
+	Juego.setMode("pause")
+	ok(not Dom.id("guarda").hidden, "la pausa enseña «Guardar partida»")
+	Dom.id("guarda").click()
+	Almacen._mem.clear()
+	ok(Campana.read(1).silver == 1003, "«Guardar partida» escribe en disco")
 	# versión anterior del formato
 	var v1 := JSON.stringify(Campana.read(1)).replace("1003", "777")
 	var viejo := Marshalls.utf8_to_base64(v1)

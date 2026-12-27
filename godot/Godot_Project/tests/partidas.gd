@@ -24,6 +24,7 @@ func _va(args):
 	Principal.yo.set_process(false)
 	Sonido.ctx = false # en la web de las pruebas tampoco hay sonido, y los gritos gastan azar
 	Cine.off = true
+	Idioma.pon("es")
 	Opciones.profile(2)
 	var L: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/partidas.json"))
 	var re := RegEx.create_from_string(args[1] if args.size() > 1 else ".")

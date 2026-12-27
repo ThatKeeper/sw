@@ -9,7 +9,9 @@ func _va(a):
 	var t = a[1].split("x")
 	root.size = Vector2i(int(t[0]), int(t[1]))
 	Cine.off = true
+	Idioma.pon("es")
 	Sonido.quiet = true
+	if OS.has_environment("EN"): Equipo.idioma(2)
 	for q in a.slice(2):
 		var i: int = q.find("=")
 		for e in q.substr(i + 1).split(";;"):

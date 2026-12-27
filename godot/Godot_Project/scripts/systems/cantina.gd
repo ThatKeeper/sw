@@ -811,7 +811,7 @@ static func _MCampaignCantina_JUEGOS_escarabajos_draw(g = null, t = null, _x = n
 		MArtPixel.D(g, x2 + 7, y + 17, 3, MArtPalette.PAL.ink)
 
 static func _MCampaignCantina_JUEGOS_ahorcado_start(M = null):
-	MCampaignCantina.JUEGOS.ahorcado.w = MWorld.pick(MCampaignCantina.JUEGOS.ahorcado.get("WORDS"))
+	MCampaignCantina.JUEGOS.ahorcado.w = Idioma.t(MWorld.pick(MCampaignCantina.JUEGOS.ahorcado.get("WORDS")))
 	MCampaignCantina.JUEGOS.ahorcado.u = {}
 	MCampaignCantina.JUEGOS.ahorcado.bad = 0
 	M.msg = JS.s(MCampaignCantina.JUEGOS.ahorcado.get("w").length()) + " letras."

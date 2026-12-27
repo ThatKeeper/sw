@@ -16,6 +16,7 @@ func espera(s: float) -> void: # tiempo de verdad: los altavoces no saben de fot
 func _va():
 	while Principal.yo == null or not Principal.yo._en_marcha: await process_frame
 	Cine.off = true
+	Idioma.pon("es")
 	Campana.start("pruebas", null)
 	Dialogo.live = false
 	if Juego.mode == "talk": Dialogo.close(true)

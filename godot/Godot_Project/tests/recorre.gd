@@ -64,6 +64,7 @@ func _va(args):
 	Principal.yo.set_process(false)
 	Sonido.ctx = false
 	Cine.off = true
+	Idioma.pon("es")
 	Opciones.profile(2)
 	todas = JSON.parse_string(FileAccess.get_file_as_string("res://tests/banderas.json"))
 	var re := RegEx.create_from_string(args[1] if args.size() > 1 and args[1] != "" else ".")
